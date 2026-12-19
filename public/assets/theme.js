@@ -1,0 +1,1 @@
+document.documentElement.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')

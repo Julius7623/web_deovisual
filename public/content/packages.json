@@ -1,0 +1,303 @@
+{
+ "note": "",
+ "items": [
+  {
+   "title": "Event & Ulang Tahun",
+   "subtitle": "Acara perusahaan, pesta, perayaan, dan ulang tahun.",
+   "columns": [
+    "Foto",
+    "Video",
+    "Include"
+   ],
+   "tabs": false,
+   "variants": [
+    {
+     "name": "",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "500k",
+        "600k",
+        "800k"
+       ]
+      },
+      {
+       "label": "6 jam",
+       "values": [
+        "1jt",
+        "1,2jt",
+        "1,7jt"
+       ]
+      },
+      {
+       "label": "8 jam",
+       "values": [
+        "1,3jt",
+        "1,5jt",
+        "2,3jt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Acara Budaya Bali",
+   "subtitle": "Upacara dan acara adat Bali.",
+   "columns": [
+    "Foto",
+    "Video",
+    "Include"
+   ],
+   "tabs": false,
+   "variants": [
+    {
+     "name": "",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "550k",
+        "650k",
+        "1jt"
+       ]
+      },
+      {
+       "label": "6 jam",
+       "values": [
+        "1,1jt",
+        "1,3jt",
+        "1,9jt"
+       ]
+      },
+      {
+       "label": "8 jam",
+       "values": [
+        "1,45jt",
+        "1,7jt",
+        "2,8jt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Photoshoot",
+   "subtitle": "Pilih jenis sesi.",
+   "columns": [
+    "Foto",
+    "Video",
+    "Include"
+   ],
+   "tabs": true,
+   "variants": [
+    {
+     "name": "Model",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "700k",
+        "800k",
+        "1,2jt"
+       ]
+      },
+      {
+       "label": "6 jam",
+       "values": [
+        "1,4jt",
+        "1,6jt",
+        "2,4jt"
+       ]
+      },
+      {
+       "label": "8 jam",
+       "values": [
+        "1,8jt",
+        "2,1jt",
+        "3,2jt"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Product",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "500k",
+        "600k",
+        "800k"
+       ]
+      },
+      {
+       "label": "6 jam",
+       "values": [
+        "1jt",
+        "1,2jt",
+        "1,8jt"
+       ]
+      },
+      {
+       "label": "8 jam",
+       "values": [
+        "1,3jt",
+        "1,6jt",
+        "2,4jt"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Villa / Property",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "750k",
+        "850k",
+        "1,4jt"
+       ]
+      },
+      {
+       "label": "6 jam",
+       "values": [
+        "1,5jt",
+        "1,7jt",
+        "2,8jt"
+       ]
+      },
+      {
+       "label": "8 jam",
+       "values": [
+        "2jt",
+        "2,2jt",
+        "3,5jt"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Maternity",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "500k",
+        "600k",
+        "800k"
+       ]
+      },
+      {
+       "label": "6 jam",
+       "values": [
+        "1jt",
+        "1,2jt",
+        "1,6jt"
+       ]
+      },
+      {
+       "label": "8 jam",
+       "values": [
+        "1,3jt",
+        "1,6jt",
+        "2,2jt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Creative Production",
+   "subtitle": "Sesi kreatif 3 jam.",
+   "columns": [
+    "Harga"
+   ],
+   "tabs": false,
+   "variants": [
+    {
+     "name": "Short film, durasi 10 menit ke atas",
+     "rows": [
+      {
+       "label": "Paket 1 hari",
+       "values": [
+        "2jt"
+       ]
+      },
+      {
+       "label": "Paket 2 hari",
+       "values": [
+        "3,5jt"
+       ]
+      },
+      {
+       "label": "Paket 3 hari",
+       "values": [
+        "5jt"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Content",
+     "rows": [
+      {
+       "label": "1 proyek",
+       "values": [
+        "400-800k"
+       ]
+      }
+     ]
+    }
+   ],
+   "note": "Harga dapat berubah menyesuaikan konsep, durasi video, kebutuhan produksi, dan tingkat kesulitan proyek."
+  },
+  {
+   "title": "Yearbook",
+   "subtitle": "Harga dihitung per orang.",
+   "columns": [
+    "Harga"
+   ],
+   "tabs": false,
+   "variants": [
+    {
+     "name": "",
+     "rows": [
+      {
+       "label": "Per orang",
+       "values": [
+        "100k"
+       ]
+      }
+     ]
+    }
+   ],
+   "note": "Booking minimal untuk 10 orang."
+  },
+  {
+   "title": "Mingle Booth",
+   "subtitle": "Durasi 3 jam.",
+   "columns": [
+    "Harga"
+   ],
+   "tabs": false,
+   "variants": [
+    {
+     "name": "",
+     "rows": [
+      {
+       "label": "3 jam",
+       "values": [
+        "1,2jt"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

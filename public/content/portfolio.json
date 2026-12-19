@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "title": "Yearbook Paradox",
+   "category": "Yearbook",
+   "image": "/foto/yearbook-paradox.webp",
+   "video": "",
+   "thumb": "/foto/thumb/yearbook-paradox.webp"
+  },
+  {
+   "title": "Graduation Karlina",
+   "category": "Graduation",
+   "image": "/foto/graduation-karlina.webp",
+   "video": "",
+   "thumb": "/foto/thumb/graduation-karlina.webp"
+  },
+  {
+   "title": "Metatah Ceremony",
+   "category": "Mingle Booth",
+   "image": "/foto/mingle-metatah.webp",
+   "video": "",
+   "thumb": "/foto/thumb/mingle-metatah.webp"
+  },
+  {
+   "title": "Ulang Tahun ke-17",
+   "category": "Ulang Tahun",
+   "image": "/foto/ulang-tahun-17.webp",
+   "video": "",
+   "thumb": "/foto/thumb/ulang-tahun-17.webp"
+  },
+  {
+   "title": "Upacara Ngaben",
+   "category": "Upacara",
+   "image": "/foto/upacara-ngaben.webp",
+   "video": "",
+   "thumb": "/foto/thumb/upacara-ngaben.webp"
+  }
+ ]
+}
