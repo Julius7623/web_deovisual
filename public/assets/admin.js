@@ -1,25 +1,61 @@
 const $=s=>document.querySelector(s);
 const el=(t,o={},k=[])=>{const e=document.createElement(t);for(const a in o){if(a==='text')e.textContent=o[a];else if(a==='className')e.className=o[a];else e.setAttribute(a,o[a])}[].concat(k).forEach(c=>c&&e.append(c));return e};
-const LAB={pending:'Menunggu',approved:'Tampil',hidden:'Disembunyikan'};
-let tok='',cur='pending';try{tok=sessionStorage.getItem('adm')||''}catch(_){}
+const KEY='adm';let tok='',cur='pending';
+const readTok=()=>{try{return localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||''}catch(_){return''}};
+const saveTok=(t,keep)=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);(keep?localStorage:sessionStorage).setItem(KEY,t)}catch(_){}};
+const clearTok=()=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch(_){}};
+/*API*/
 const call=async(p,o={})=>{try{const r=await fetch(p,{...o,headers:{...(o.headers||{}),authorization:'Bearer '+tok,'content-type':'application/json'}});let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}catch(_){return{ok:false,status:0,data:null}}};
+/*END API*/
+const STAT={
+ pending:{lab:'Menunggu',badge:'Menunggu persetujuan',cls:'wa',hint:'Ulasan baru. Belum tampil di web.',empty:['Belum ada ulasan baru','Kalau ada pengunjung yang menulis ulasan, muncul di sini.']},
+ approved:{lab:'Tampil',badge:'Tampil di web',cls:'ok',hint:'Ulasan ini sedang tampil di web untuk semua pengunjung.',empty:['Belum ada ulasan yang tampil','Ulasan yang kamu tampilkan akan muncul di sini dan di web.']},
+ hidden:{lab:'Tersembunyi',badge:'Disembunyikan',cls:'no',hint:'Tidak tampil di web, tapi masih tersimpan. Bisa ditampilkan lagi kapan saja.',empty:['Tidak ada ulasan yang disembunyikan','Ulasan yang kamu sembunyikan akan masuk ke sini.']}};
 const tgl=t=>new Date(t*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
-async function load(){
-  const r=await call('/api/admin/reviews?status='+cur);
-  if(!r.ok){$('#pn').hidden=true;$('#lg').hidden=false;$('#le').textContent=r.status===401?'Kata sandi salah.':r.status===503?'ADMIN_TOKEN belum diatur di Cloudflare.':'Tidak bisa terhubung ke server.';try{sessionStorage.removeItem('adm')}catch(_){}return}
-  $('#lg').hidden=true;$('#pn').hidden=false;
-  const c=r.data.counts,tabs=$('#tabs');tabs.replaceChildren();
-  for(const k of ['pending','approved','hidden']){const b=el('button',{className:'btn ghost sm',type:'button',text:`${LAB[k]} (${c[k]})`});if(k===cur)b.setAttribute('aria-current','true');b.onclick=()=>{cur=k;load()};tabs.append(b)}
-  const ls=$('#ls');ls.replaceChildren();
-  if(!r.data.items.length)ls.append(el('p',{className:'ad-meta',text:'Tidak ada ulasan di sini.'}));
-  for(const it of r.data.items){
-    const bt=el('div',{className:'ad-bt'});
-    const act=(label,fn,cls='ghost')=>{const b=el('button',{className:'btn sm '+cls,type:'button',text:label});b.onclick=fn;bt.append(b);return b};
-    if(it.status!=='approved')act('Setujui',async()=>{await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status:'approved'})});load()},'');
-    if(it.status!=='hidden')act('Sembunyikan',async()=>{await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status:'hidden'})});load()});
-    let armed=false;const del=act('Hapus',async()=>{if(!armed){armed=true;del.textContent='Yakin hapus?';return}await call('/api/admin/reviews/'+it.id,{method:'DELETE'});load()});
-    ls.append(el('article',{className:'rw-card'},[el('span',{className:'stars',role:'img','aria-label':it.rating+' dari 5'},[document.createTextNode('\u2605'.repeat(it.rating)),el('i',{text:'\u2605'.repeat(5-it.rating)})]),el('p',{text:it.text}),el('small',{},[el('b',{text:it.name}),document.createTextNode(' \u00B7 '+tgl(it.created_at)+' \u00B7 '+LAB[it.status])]),bt]));
-  }
-}
-$('#lg').onsubmit=e=>{e.preventDefault();tok=$('#tk').value.trim();try{sessionStorage.setItem('adm',tok)}catch(_){}$('#le').textContent='';load()};
-if(tok)load();
+const why=r=>r.status===401?'Kata sandi salah. Periksa lagi huruf besar dan kecilnya.':r.status===503?'Kata sandi admin belum diatur di Cloudflare. Hubungi pemilik web.':r.status===0?'Tidak bisa terhubung. Periksa internet kamu lalu coba lagi.':'Ada masalah di server. Coba lagi sebentar lagi.';
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
+const view=v=>{$('#loading').hidden=v!=='loading';$('#login').hidden=v!=='login';$('#panel').hidden=v!=='panel';$('#out').hidden=v!=='panel'};
+const logout=m=>{clearTok();tok='';view('login');$('#le').textContent=m||'';$('#tk').value=''};
+
+function draw(d){
+ const c=d.counts,tb=$('#tabs');tb.replaceChildren();
+ ['pending','approved','hidden'].forEach(k=>{const b=el('button',{type:'button',role:'tab',className:'tab'+(k===cur?' on':'')+(k==='pending'&&c.pending?' dot':''),'aria-selected':k===cur},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn',text:String(c[k])})]);b.onclick=()=>{cur=k;load()};tb.append(b)});
+ document.title=(c.pending?'('+c.pending+') ':'')+'Kelola Ulasan';
+ $('#hint').textContent=STAT[cur].hint;
+ const ls=$('#list');ls.replaceChildren();
+ if(!d.items.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));return}
+ d.items.forEach(it=>ls.append(card(it)))}
+
+function card(it){
+ const acts=el('div',{className:'acts'});
+ const add=(label,cls,fn)=>{const b=el('button',{type:'button',className:'b '+cls,text:label});b.onclick=async()=>{acts.querySelectorAll('button').forEach(x=>x.disabled=true);await fn()};acts.append(b);return b};
+ if(it.status==='pending'){add('Tampilkan di web','b-pri',()=>set(it,'approved','Ulasan dari '+it.name+' sekarang tampil di web.'));add('Jangan tampilkan','b-sec',()=>set(it,'hidden','Ulasan disembunyikan. Tidak akan tampil di web.'))}
+ if(it.status==='approved')add('Sembunyikan dari web','b-sec',()=>set(it,'hidden','Ulasan disembunyikan dari web.'));
+ if(it.status==='hidden')add('Tampilkan lagi di web','b-pri',()=>set(it,'approved','Ulasan dari '+it.name+' tampil lagi di web.'));
+ const del=add('Hapus','b-del',()=>remove(it));if(acts.children.length===2&&acts.firstChild.classList.contains('b-pri'))del.classList.add('wide');
+ const st=STAT[it.status];
+ return el('article',{className:'rc'},[
+  el('div',{className:'rc-h'},[el('span',{className:'stars',role:'img','aria-label':it.rating+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(it.rating)),el('i',{text:'\u2605'.repeat(5-it.rating)})]),el('span',{className:'badge '+st.cls,text:st.badge})]),
+  el('p',{className:'rc-t',text:it.text}),
+  el('p',{className:'rc-m'},[el('b',{text:it.name}),document.createTextNode(' \u00B7 '+tgl(it.created_at))]),acts])}
+
+async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok)toast(msg);else if(r.status===401){logout(why(r));return}else toast('Gagal menyimpan. Coba lagi.');load()}
+const confirmDel=it=>new Promise(res=>{const dlg=$('#dlg'),msg='Ulasan dari \u201C'+it.name+'\u201D akan dihapus selamanya dan tidak bisa dikembalikan. Kalau cuma tidak ingin ditampilkan, pilih \u201CSembunyikan\u201D saja.';
+ if(!dlg.showModal){res(confirm(msg));return}
+ $('#dp').textContent=msg;let done=false;const fin=v=>{if(done)return;done=true;if(dlg.open)dlg.close();res(v)};
+ $('#dn').onclick=()=>fin(false);$('#dy').onclick=()=>fin(true);dlg.oncancel=()=>fin(false);dlg.onclick=e=>{if(e.target===dlg)fin(false)};dlg.showModal();$('#dn').focus()});
+async function remove(it){if(!await confirmDel(it)){load();return}const r=await call('/api/admin/reviews/'+it.id,{method:'DELETE'});if(r.ok)toast('Ulasan dihapus.');else if(r.status===401){logout(why(r));return}else toast('Gagal menghapus. Coba lagi.');load()}
+
+async function load(){const r=await call('/api/admin/reviews?status='+cur);if(r.ok)draw(r.data);return r}
+
+$('#eye').onclick=()=>{const i=$('#tk'),s=i.type==='password';i.type=s?'text':'password';$('#eye').textContent=s?'Sembunyikan':'Tampilkan';$('#eye').setAttribute('aria-pressed',s)};
+$('#lg').onsubmit=async e=>{e.preventDefault();const v=$('#tk').value.trim(),b=$('#lgb'),er=$('#le');er.textContent='';
+ if(!v){er.textContent='Isi kata sandi dulu.';$('#tk').focus();return}
+ tok=v;b.disabled=true;b.textContent='Memeriksa\u2026';const r=await load();b.disabled=false;b.textContent='Masuk';
+ if(r.ok){saveTok(tok,$('#rm').checked);view('panel')}else{tok='';er.textContent=why(r)}};
+$('#out').onclick=()=>logout('');
+$('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.textContent='Perbarui';if(!r.ok)toast(why(r))};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)load()});
+
+tok=readTok();
+if(tok){view('loading');load().then(r=>{if(r.ok)view('panel');else{clearTok();tok='';view('login');$('#le').textContent=r.status===401?'Silakan masuk lagi.':why(r)}})}else view('login');

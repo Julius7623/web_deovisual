@@ -47,3 +47,18 @@ Zip tidak bisa diunggah langsung ke dashboard untuk proyek ini, karena ada Worke
 3. Buat repo GitHub (private boleh), unggah semua isi folder ini (hasil ekstrak zip, bukan zip-nya). Di GitHub, buka `wrangler.jsonc`, ganti `GANTI_DENGAN_ID_DARI_PERINTAH_d1_create` dengan Database ID, lalu commit.
 4. Dashboard > Workers & Pages > Worker `teswebdeo` > Settings > Builds > Connect, pilih repo tadi, biarkan pengaturan bawaan. Setiap commit akan otomatis di-deploy.
 5. Di Worker yang sama: Settings > Variables and Secrets > Add, Type: Secret, Name `ADMIN_TOKEN`, isi dengan sandi panjang (minimal 16 karakter). Itu sandi untuk halaman `/admin`.
+
+## Mengelola ulasan (untuk admin)
+1. Buka `https://alamat-webmu/admin` dan masukkan kata sandi admin (nilai `ADMIN_TOKEN` di Cloudflare).
+2. Tab **Menunggu** berisi ulasan baru yang belum tampil di web. Tekan **Tampilkan di web** kalau sudah sesuai, atau **Jangan tampilkan** kalau tidak pantas.
+3. Tab **Tampil** berisi ulasan yang sedang tampil di web, tab **Tersembunyi** berisi ulasan yang disembunyikan (masih tersimpan dan bisa ditampilkan lagi).
+4. **Hapus** menghapus ulasan selamanya, dan selalu meminta konfirmasi dulu.
+5. Centang "Ingat saya di perangkat ini" supaya tidak perlu mengetik kata sandi lagi di HP sendiri.
+
+Cara memastikan halaman admin sudah versi terbaru: di bagian bawah halaman harus tertulis **"Versi panel 3"**.
+Kalau tidak tertulis, berarti deploy terbaru belum aktif atau browser masih menyimpan file lama. Tunggu build Cloudflare selesai, lalu muat ulang paksa (Ctrl+Shift+R di komputer, atau tutup lalu buka lagi tab-nya di HP).
+
+## Batas isi kolom teks
+- Ulasan: minimal 10 dan maksimal 500 karakter.
+- Catatan pada form pesan: maksimal 300 karakter.
+Kolom membesar otomatis mengikuti isi, dan jumlah karakter ditampilkan di bawahnya.
