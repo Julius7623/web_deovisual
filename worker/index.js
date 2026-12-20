@@ -36,16 +36,13 @@ async function isAdmin(req, env) {
 }
 const int = (v, def, min, max) => Math.min(max, Math.max(min, Number.isFinite(+v) ? Math.trunc(+v) : def));
 
-async function readPublic(url, env) {
-  const limit = int(url.searchParams.get('limit') ?? 6, 6, 1, 20);
-  const offset = int(url.searchParams.get('offset') ?? 0, 0, 0, 2000);
-  const [stats, rows] = await env.DB.batch([
-    env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(AVG(rating),0) AS avg FROM reviews WHERE status='approved'"),
-    env.DB.prepare(
-      "SELECT id, name, rating, text, created_at FROM reviews WHERE status='approved' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
-    ).bind(limit, offset)
-  ]);
-  const stat = stats.results[0];
+async function listPublic(url, env) {
+  const limit = int(url.searchParams.get('limit'), 6, 1, 20);
+  const offset = int(url.searchParams.get('offset'), 0, 0, 2000);
+  const stat = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(AVG(rating),0) AS avg FROM reviews WHERE status='approved'").first();
+  const rows = await env.DB.prepare(
+    "SELECT id, name, rating, text, created_at FROM reviews WHERE status='approved' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
+  ).bind(limit, offset).all();
   return json(
     {
       count: stat.n,
@@ -53,36 +50,8 @@ async function readPublic(url, env) {
       items: rows.results.map((r) => ({ id: r.id, name: r.name, rating: r.rating, text: r.text, date: r.created_at })),
     },
     200,
-    'public, max-age=20'
+    'no-cache'
   );
-}
-
-// Simpan hasil baca publik sebentar di cache tiap lokasi Cloudflare.
-async function listPublic(url, env, ctx) {
-  const normalized = new URL(url.origin + url.pathname);
-  normalized.searchParams.set('limit', String(int(url.searchParams.get('limit') ?? 6, 6, 1, 20)));
-  normalized.searchParams.set('offset', String(int(url.searchParams.get('offset') ?? 0, 0, 0, 2000)));
-  const cache = globalThis.caches?.default;
-  if (!cache || !ctx?.waitUntil) return readPublic(normalized, env);
-  const key = new Request(normalized.toString());
-  try {
-    const hit = await cache.match(key);
-    if (hit) {
-      const headers = new Headers(hit.headers);
-      headers.set('cache-control', 'public, max-age=20');
-      return new Response(hit.body, {status: hit.status, headers});
-    }
-  } catch (_) {
-    // Pembacaan tetap berjalan jika cache tidak tersedia.
-  }
-  const response = await readPublic(normalized, env);
-  if (response.ok) {
-    const copy = response.clone();
-    const headers = new Headers(copy.headers);
-    headers.set('cache-control', 'public, max-age=30');
-    ctx.waitUntil(cache.put(key, new Response(copy.body, {status: copy.status, headers})).catch(() => {}));
-  }
-  return response;
 }
 
 async function submit(req, url, env) {
@@ -136,13 +105,13 @@ async function adminDelete(env, id) {
 }
 
 export default {
-  async fetch(req, env, ctx) {
+  async fetch(req, env) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
       if (path === '/api/reviews') {
-        if (req.method === 'GET') return await listPublic(url, env, ctx);
+        if (req.method === 'GET') return await listPublic(url, env);
         if (req.method === 'POST') return await submit(req, url, env);
         return json({ ok: false, message: 'Metode tidak didukung.' }, 405);
       }

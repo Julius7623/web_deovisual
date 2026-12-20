@@ -12,9 +12,9 @@
 /index.html
   Cache-Control: no-cache
 /assets/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: no-cache
 /content/*
-  Cache-Control: public, max-age=60
+  Cache-Control: no-cache
 /foto/*
   Cache-Control: public, max-age=604800
 /admin
