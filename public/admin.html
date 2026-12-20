@@ -1,8 +1,32 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin ulasan</title>
-<script src="/assets/theme.js"></script><link rel="stylesheet" href="/assets/style.css"><script src="/assets/admin.js" defer></script></head>
-<body><main class="ad">
-<h1 class="h2">Moderasi ulasan</h1>
-<form id="lg" class="rw-form"><label>Kata sandi admin<input type="password" id="tk" autocomplete="current-password" required></label><button class="btn" type="submit">Masuk</button><p class="er" id="le" role="alert"></p></form>
-<div id="pn" hidden><div class="ad-tabs" id="tabs"></div><div class="ad-list" id="ls"></div></div>
-</main></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin ulasan | Deo Visual</title>
+  <script src="/assets/theme.js?v=20261221"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=20261221">
+  <script src="/assets/admin.js?v=20261221" defer></script>
+</head>
+<body>
+  <main class="ad">
+    <p class="ad-kicker">Deo Visual · Admin</p>
+    <h1 class="h2">Moderasi ulasan</h1>
+    <p class="ad-intro">Periksa ulasan pelanggan dan pilih mana yang tampil di website.</p>
+    <form id="lg" class="ad-login">
+      <label>Kata sandi admin
+        <input type="password" id="tk" autocomplete="current-password" required>
+      </label>
+      <button class="btn" type="submit">Masuk ke admin</button>
+      <p class="er" id="le" role="alert"></p>
+    </form>
+    <div id="pn" hidden>
+      <p class="ad-toolbar">Pilih status ulasan</p>
+      <div class="ad-tabs" id="tabs" aria-label="Filter status ulasan"></div>
+      <p id="notice" class="ad-notice" role="status" aria-live="polite"></p>
+      <div class="ad-list" id="ls"></div>
+    </div>
+  </main>
+</body>
+</html>
