@@ -64,12 +64,12 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
   else vs.forEach(v=>{if(v.name)pb.append(el('p',{className:'vn',text:v.name}));pb.append(view(c,v))});
   if(c.note&&!(tot===1&&(c.columns||[]).length<=1))pb.append(el('p',{className:'cn',text:nb(c.note)}))};
  if(cats.length)seg($('#hp'),cats.map(c=>c.title),(i,init)=>init?showCat(i):swap($('#pb'),()=>showCat(i)));
- // ulasan (butuh /api dari Worker; kalau tidak ada, section tetap tersembunyi)
+ // ulasan (butuh /api dari Worker; kalau API tidak ada, section tetap tersembunyi)
  const api=(u,o)=>fetch(u,o).then(async r=>{let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}).catch(()=>({ok:false,status:0,data:null}));
  (async()=>{
   const rsec=$('#ulasan'),ask=location.hash==='#ulasan',r0=await api('/api/reviews?limit=6');
   if(!r0.ok||!r0.data||!Array.isArray(r0.data.items))return;
-  const D=r0.data;if(!D.count&&!ask)return;
+  const D=r0.data;
   rsec.hidden=false;
   const stars=n=>el('span',{className:'stars',role:'img','aria-label':n+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(n)),el('i',{text:'\u2605'.repeat(5-n)})]);
   const card=r=>{const d=new Date(r.date*1000);return el('article',{className:'rw-card'},[stars(r.rating),el('p',{text:r.text}),el('small',{},[el('b',{text:r.name}),document.createTextNode(' \u00B7 '+BL[d.getUTCMonth()].slice(0,3)+' '+d.getUTCFullYear())])])};
@@ -78,7 +78,7 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
    D.items.forEach(r=>$('#rl').append(card(r)));
    let off=D.items.length;
    if(off<D.count){const more=el('button',{className:'btn ghost',type:'button',text:'Lihat lebih banyak'});more.onclick=async()=>{more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));off+=r.data.items.length}if(!r.ok||off>=D.count)more.remove();else more.disabled=false};$('#ra').append(more)}
-  }else{$('#rs').remove();$('#rl').remove()}
+  }else{$('#rs').remove();$('#rl').replaceChildren(el('p',{className:'rw-none',text:'Belum ada ulasan.'}))}
   const rf=$('#rf'),wr=el('button',{className:'btn ghost',type:'button',text:'Tulis ulasan','aria-expanded':'false'});
   const openForm=o=>{rf.hidden=!o;wr.setAttribute('aria-expanded',o);if(o)rf.scrollIntoView({behavior:'smooth',block:'center'})};
   wr.onclick=()=>openForm(rf.hidden);$('#ra').prepend(wr);if(ask)openForm(true);

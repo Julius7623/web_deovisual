@@ -26,9 +26,9 @@ async function ipHash(ip, salt) {
 }
 // bandingkan token tanpa bocor lewat waktu respons
 async function isAdmin(req, env) {
-  const secret = env.ADMIN_TOKEN;
+  const secret = String(env.ADMIN_TOKEN || '').trim(); // abaikan spasi/baris baru yang ikut tersimpan
   if (!secret || secret.length < 16) return null; // admin nonaktif sampai token diset
-  const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const [a, b] = await Promise.all([sha256(given), sha256(secret)]);
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
