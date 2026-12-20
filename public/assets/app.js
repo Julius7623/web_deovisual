@@ -15,7 +15,7 @@ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach
 const rv=n=>io?io.observe(n):n.classList.add('in');
 // image dengan fade-in
 const okimg=u=>/^(\/(?!\/)|https?:\/\/)/.test(u||'');
-const img=(src,alt,eager)=>{const i=el('img',{className:'im',src:okimg(src)?src:'',alt:alt||'',loading:eager?'eager':'lazy',decoding:'async'});if(eager)i.setAttribute('fetchpriority','high');const f=()=>i.classList.add('ld');i.onload=f;i.onerror=()=>i.classList.add('ld','er');if(i.complete)f();return i};
+const img=(src,alt,eager,src2)=>{const i=el('img',{className:'im',src:okimg(src)?src:'',alt:alt||'',loading:eager?'eager':'lazy',decoding:'async'});if(src2&&okimg(src)&&okimg(src2)){i.setAttribute('srcset',src+' 480w, '+src2+' 800w');i.setAttribute('sizes','(min-width:1000px) 340px, (min-width:640px) calc((100vw - 76px)/3), calc((100vw - 60px)/2)')}i.setAttribute('fetchpriority',eager?'high':'low');const f=()=>i.classList.add('ld');i.onload=f;i.onerror=()=>i.classList.add('ld','er');if(i.complete)f();return i};
 // segmented control dengan thumb bergeser
 const SEGS=new Set();addEventListener('resize',()=>SEGS.forEach(s=>{if(s.box.isConnected)s.fn();else SEGS.delete(s)}));
 const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('ready');box.setAttribute('role','tablist');const th=el('i',{className:'th'});box.append(th);
@@ -44,9 +44,12 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
  // karya
  const items=P.items||[],used=[...new Set(items.map(i=>i.category).filter(Boolean))].sort((a,b)=>{const x=CATS.indexOf(a),y=CATS.indexOf(b);return(x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'id')});
  const hi=S.hero_image;if(hi)$('#hv').append(img(hi,'',true));
- const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();const fl=items.filter(i=>c==='Semua'||i.category===c);
+ let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();const fl=items.filter(i=>c==='Semua'||i.category===c);
   if(!fl.length)g.append(el('p',{className:'empty',text:'Belum ada karya di kategori ini.'}));
-  fl.forEach((i,k)=>{const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2),i.video?el('span',{className:'play',text:'Video'}):null]),el('b',{text:i.title}),el('small',{text:i.category})]);b.onclick=()=>{list=fl;show(k)};g.append(b)})};
+  fl.forEach((i,k)=>{const ph=el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2,i.thumb?i.thumb2:'') ,i.video?el('span',{className:'play',text:'Video'}):null]);if(/^#[0-9a-f]{6}$/i.test(i.color||''))ph.style.setProperty('--c',i.color);
+   const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[ph,el('b',{text:i.title}),el('small',{text:i.category})]);
+   b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});g.append(b)});
+  g.removeAttribute('aria-busy');if(first){first=0;[...g.children].forEach((n,k)=>{n.classList.add('rv');n.style.setProperty('--i',k%3);rv(n)})}};
  if(items.length>6)seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
  // harga
  
@@ -109,16 +112,27 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
 const lb=$('#lb'),FOC='button,iframe,[href],[tabindex]:not([tabindex="-1"])',INERT=['main','#hd','footer'];
 let opener=null,lbHist=false;
 const inert=on=>INERT.forEach(s=>{const n=$(s);if(n)n.inert=on});
-const pre=n=>{const i=list[(n+list.length)%list.length];if(i&&!yt(i.video)&&okimg(i.image))new Image().src=i.image};
+const warmed=new Map();
+const warm=u=>{if(!okimg(u)||warmed.has(u))return;const im=new Image();im.decoding='async';im.src=u;warmed.set(u,im)};
+const ready=u=>{const im=warmed.get(u);return!!(im&&im.complete&&im.naturalWidth)};
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tag=n=>{if(n){n.style.viewTransitionName='ph';n.setAttribute('data-vt','')}};
+const morph=fn=>{if(!document.startViewTransition||reduced())return fn();const root=document.documentElement;lb.classList.add('vt');root.classList.add('vt-photo');
+ const t=document.startViewTransition(fn),done=()=>{lb.classList.remove('vt');root.classList.remove('vt-photo');$$('[data-vt]').forEach(n=>{n.style.viewTransitionName='';n.removeAttribute('data-vt')})};t.finished.then(done,done)};
+const pre=n=>{const i=list[(n+list.length)%list.length];if(i&&!yt(i.video))warm(i.image)};
+function openLb(k,btn){const i=list[k],th=btn&&btn.querySelector('img');
+ if(th&&!yt(i.video)&&ready(i.image)&&th.getClientRects().length){tag(th);morph(()=>{th.style.viewTransitionName='';show(k);tag($('#lbc img'))})}else show(k)}
 function show(n){const first=!lb.classList.contains('on');if(first)opener=document.activeElement;cur=(n+list.length)%list.length;const i=list[cur],id=yt(i.video),im=el('img',{src:okimg(i.image)?i.image:'',alt:i.title||''});
  $('#lbc').replaceChildren(id?el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1',referrerpolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; fullscreen',title:i.title||'Video'}):im,el('p',{id:'lbt',text:(i.title||'')+(i.category?(i.title?' \u00B7 ':'')+i.category:'')+(list.length>1?' \u00B7 '+(cur+1)+' dari '+list.length:'')}));
  lb.classList.toggle('one',list.length<2);lb.classList.add('on');document.body.classList.add('lock');inert(true);
  if(first){if(!lbHist){history.pushState({lb:1},'');lbHist=true}setTimeout(()=>lb.classList.contains('on')&&lb.querySelector('.x').focus({preventScroll:true}),40)}
  if(list.length>1){pre(cur+1);pre(cur-1)}}
-const close=pop=>{if(!lb.classList.contains('on'))return;lb.classList.remove('on');document.body.classList.remove('lock');inert(false);
+const closeNow=pop=>{if(!lb.classList.contains('on'))return;lb.classList.remove('on');document.body.classList.remove('lock');inert(false);
  if(lbHist){lbHist=false;if(pop!==true)history.back()}
  if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null;
  setTimeout(()=>{if(!lb.classList.contains('on'))$('#lbc').replaceChildren()},350)};
+const close=pop=>{if(!lb.classList.contains('on'))return;const li=$('#lbc img'),g=$('#grid'),th=g&&g.children[cur]&&g.children[cur].querySelector('img'),r=th&&th.getBoundingClientRect();
+ if(li&&r&&r.bottom>0&&r.top<innerHeight&&!yt((list[cur]||{}).video)){tag(li);morph(()=>{li.style.viewTransitionName='';closeNow(pop);tag(th)})}else closeNow(pop)};
 addEventListener('popstate',()=>close(true));
 lb.onclick=e=>{const c=e.target.classList;if(e.target.id==='lb'||c.contains('x'))close();else if(c.contains('pv'))show(cur-1);else if(c.contains('nx'))show(cur+1)};
 let tx=0;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
@@ -143,8 +157,10 @@ const TAS=new Set();addEventListener('resize',()=>TAS.forEach(t=>t.isConnected?g
 $$('textarea[maxlength]').forEach(t=>{const max=+t.maxLength,min=+(t.dataset.min||0),cc=el('small',{className:'cc'},[el('span',{text:min?'Minimal '+min+' karakter':'Maksimal '+max+' karakter'}),el('span',{className:'cn2'})]),n=cc.lastChild;
  const upd=()=>{const l=t.value.length;n.textContent=l+'/'+max;cc.classList.toggle('near',l>=max*.9&&l<max);cc.classList.toggle('full',l>=max);grow(t)};
  t.addEventListener('input',upd);t.form&&t.form.addEventListener('reset',()=>setTimeout(upd));t.after(cc);TAS.add(t);upd()});
-const hd=$('#hd');addEventListener('scroll',()=>hd.classList.toggle('s',scrollY>20),{passive:true});
+const hd=$('#hd');let tk=0;const prog=()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;hd.style.setProperty('--p',h>0?Math.min(1,scrollY/h).toFixed(4):0);hd.classList.toggle('s',scrollY>20)};
+addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(prog)}},{passive:true});prog();
 if('IntersectionObserver'in window){
- const links=$$('#nv a');const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.hash==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}),{rootMargin:'-45% 0px -50% 0px'});
+ const nv=$('#nv'),pill=el('i',{className:'pill'});nv.prepend(pill);const place=()=>{const a=nv.querySelector('[aria-current]');if(!a||!nv.getClientRects().length){pill.style.opacity='0';return}pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)'};addEventListener('resize',place);
+ const links=$$('#nv a');const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.hash==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));place()}),{rootMargin:'-45% 0px -50% 0px'});
  ['karya','tentang','harga','kontak'].forEach(id=>so.observe($('#'+id)));
  }

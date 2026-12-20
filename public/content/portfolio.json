@@ -5,35 +5,45 @@
    "category": "Yearbook",
    "image": "/foto/yearbook-paradox.webp",
    "video": "",
-   "thumb": "/foto/thumb/yearbook-paradox.webp"
+   "thumb": "/foto/thumb/yearbook-paradox.webp",
+   "thumb2": "/foto/thumb/yearbook-paradox-2x.webp",
+   "color": "#ae8f83"
   },
   {
    "title": "Graduation Karlina",
    "category": "Graduation",
    "image": "/foto/graduation-karlina.webp",
    "video": "",
-   "thumb": "/foto/thumb/graduation-karlina.webp"
+   "thumb": "/foto/thumb/graduation-karlina.webp",
+   "thumb2": "/foto/thumb/graduation-karlina-2x.webp",
+   "color": "#1a1c17"
   },
   {
    "title": "Metatah Ceremony",
    "category": "Mingle Booth",
    "image": "/foto/mingle-metatah.webp",
    "video": "",
-   "thumb": "/foto/thumb/mingle-metatah.webp"
+   "thumb": "/foto/thumb/mingle-metatah.webp",
+   "thumb2": "/foto/thumb/mingle-metatah-2x.webp",
+   "color": "#cccbba"
   },
   {
    "title": "Ulang Tahun ke-17",
    "category": "Ulang Tahun",
    "image": "/foto/ulang-tahun-17.webp",
    "video": "",
-   "thumb": "/foto/thumb/ulang-tahun-17.webp"
+   "thumb": "/foto/thumb/ulang-tahun-17.webp",
+   "thumb2": "/foto/thumb/ulang-tahun-17-2x.webp",
+   "color": "#aab8bf"
   },
   {
    "title": "Upacara Ngaben",
    "category": "Upacara",
    "image": "/foto/upacara-ngaben.webp",
    "video": "",
-   "thumb": "/foto/thumb/upacara-ngaben.webp"
+   "thumb": "/foto/thumb/upacara-ngaben.webp",
+   "thumb2": "/foto/thumb/upacara-ngaben-2x.webp",
+   "color": "#888071"
   }
  ]
 }
