@@ -72,8 +72,7 @@ header.s::after{opacity:.9}
 .nav .ib{justify-self:end}
 nav{position:relative;display:flex;align-items:center;gap:var(--s1);font-size:.9375rem}
 nav a{position:relative;z-index:1;padding:var(--s2) 14px;border-radius:999px;color:var(--mute);transition:color var(--d1)}
-nav a[aria-current]{color:var(--text)}
-nav .pill{position:absolute;z-index:0;top:0;bottom:0;left:0;width:0;border-radius:999px;background:var(--sf2);opacity:0;transition:transform var(--d2) var(--out),width var(--d2) var(--out),opacity var(--d2)}
+nav a[aria-current]{color:var(--acc)}
 @media(max-width:700px){nav{display:none}.nav{grid-template-columns:1fr auto}}
 
 /* ---------- hero ---------- */
@@ -243,3 +242,5 @@ html.tx,html.tx *,html.tx *::before,html.tx *::after{transition:background-color
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
 @media(forced-colors:active){.btn.ghost{box-shadow:none;border:1.5px solid ButtonText}.seg button.on,.sp button.on{outline:2px solid Highlight}.seg .th{forced-color-adjust:none}header::after{background:Highlight}}
 .rw-none{margin-top:var(--s3)}
+
+@media(hover:hover){nav a[aria-current]:hover{color:var(--acc)}}

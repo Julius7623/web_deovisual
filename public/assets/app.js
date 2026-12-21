@@ -159,8 +159,18 @@ $$('textarea[maxlength]').forEach(t=>{const max=+t.maxLength,min=+(t.dataset.min
  t.addEventListener('input',upd);t.form&&t.form.addEventListener('reset',()=>setTimeout(upd));t.after(cc);TAS.add(t);upd()});
 const hd=$('#hd');let tk=0;const prog=()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;hd.style.setProperty('--p',h>0?Math.min(1,scrollY/h).toFixed(4):0);hd.classList.toggle('s',scrollY>20)};
 addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(prog)}},{passive:true});prog();
-if('IntersectionObserver'in window){
- const nv=$('#nv'),pill=el('i',{className:'pill'});nv.prepend(pill);const place=()=>{const a=nv.querySelector('[aria-current]');if(!a||!nv.getClientRects().length){pill.style.opacity='0';return}pill.style.opacity='1';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)'};addEventListener('resize',place);
- const links=$$('#nv a');const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.hash==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));place()}),{rootMargin:'-45% 0px -50% 0px'});
- ['karya','tentang','harga','kontak'].forEach(id=>so.observe($('#'+id)));
+{
+ const links=$$('#nv a'),map=[['karya'],['tentang'],['ulasan'],['harga'],['kontak']].map(([id])=>[$('#'+id),links.find(l=>l.hash==='#'+id)||null]);
+ let cur,lock=0,raf=0,lt=0;
+ const set=a=>{if(a===cur)return;cur=a;links.forEach(l=>l===a?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'))};
+ const spy=()=>{raf=0;if(lock)return;
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){set(links[links.length-1]);return}
+  const y=scrollY+innerHeight*.35;let a=null;
+  map.forEach(([s,l])=>{if(s&&!s.hidden&&s.offsetParent!==null&&s.getBoundingClientRect().top+scrollY<=y)a=l});
+  set(a)};
+ const go=()=>{if(!raf)raf=requestAnimationFrame(spy)};
+ const unlock=()=>{if(lock){lock=0;clearTimeout(lt);go()}};
+ links.forEach(l=>l.addEventListener('click',()=>{set(l);lock=1;clearTimeout(lt);lt=setTimeout(unlock,1200)}));
+ addEventListener('scrollend',unlock);['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{lock=0},{passive:true}));
+ addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);spy();setTimeout(spy,600);
  }
