@@ -62,7 +62,7 @@ let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceCh
  const view=(c,v)=>{const cols=c.columns||[],box=el('div');
   if(cols.length>1){const g=el('div',{className:'cards dyn p'});
    (v.rows||[]).forEach(r=>{const vs=r.values||[];const card=el('div',{className:'pc'},[el('h4',{text:nb(r.label)})]);
-    cols.forEach((n,i)=>{const hl=/include/i.test(n);card.append(el('div',{className:'pr'+(hl?' hl':'')},[el('span',{},[document.createTextNode(n),hl?el('small',{text:'Foto + video'}):null]),el('b',{text:fmt(val(vs[i]))})]))});
+    cols.forEach((n,i)=>{const hl=/include/i.test(n);card.append(el('div',{className:'pr'+(hl?' hl':'')},[el('span',{},[document.createTextNode(hl?'Paket lengkap':n),hl?el('small',{text:'Foto + video'}):null]),el('b',{text:fmt(val(vs[i]))})]))});
     card.append(el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan paket ini'}));g.append(card)});dyn(g,g.children.length,1,3,3);box.append(g)}
   else{const l=el('div',{className:'ls'});(v.rows||[]).forEach(r=>l.append(el('div',{className:'li'},[el('span',{text:nb(r.label)}),el('b',{text:fmt(val((r.values||[])[0]))}),el('a',{className:'btn sm',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan'})])));box.append(l)}
   return box};
@@ -145,7 +145,7 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==
  if(e.key==='Tab'){const f=[...lb.querySelectorAll(FOC)].filter(x=>!x.disabled&&x.getClientRects().length),a=document.activeElement,i=f.indexOf(a);if(!f.length)return;if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}});
 // tema
 const root=document.documentElement,tc=$('#tc');
-const sync=()=>tc.content=root.dataset.theme==='light'?'#faf7f1':'#0d0c0a';sync();
+const sync=()=>tc.content=root.dataset.theme==='light'?'#fbf8f0':'#100e09';sync();
 // ganti tema: crossfade satu layar penuh (View Transitions) agar semua elemen berubah serempak; cadangan: transisi warna halus
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(e){}}sync()};
 const switchTheme=(t,save)=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>setTheme(t,save));else{root.classList.add('tx');setTheme(t,save);setTimeout(()=>root.classList.remove('tx'),600)}};
