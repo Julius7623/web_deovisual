@@ -1,3 +1,4 @@
+import { listWorks, photo, adminWorks } from './works.js';
 // Deo Visual: API ulasan (Cloudflare Worker + D1). Semua file web lain disajikan sebagai static assets.
 const LIMIT = { nameMin: 2, nameMax: 40, textMin: 10, textMax: 500, perIpPerDay: 2, perHour: 20, body: 4096 };
 const URLISH = /https?:\/\/|www\.|[a-z0-9]\.(com|net|org|id|io|xyz|ru|cn|top|info|biz)\b/i;
@@ -114,6 +115,16 @@ export default {
         if (req.method === 'GET') return await listPublic(url, env);
         if (req.method === 'POST') return await submit(req, url, env);
         return json({ ok: false, message: 'Metode tidak didukung.' }, 405);
+      }
+      if (path === '/api/works' && req.method === 'GET') return await listWorks(env);
+      const pic = path.match(/^\/api\/works\/(\d+)\/(full|thumb)$/);
+      if (pic && req.method === 'GET') return await photo(env, Number(pic[1]), pic[2]);
+      const wm = path.match(/^\/api\/admin\/works(?:\/(\d+))?$/);
+      if (wm) {
+        const ok = await isAdmin(req, env);
+        if (ok === null) return fail(503, 'ADMIN_TOKEN belum diatur.');
+        if (!ok) return fail(401, 'Kata sandi salah.');
+        return await adminWorks(req, url, env, wm[1] && Number(wm[1]));
       }
       const m = path.match(/^\/api\/admin\/reviews(?:\/(\d+))?$/);
       if (m) {

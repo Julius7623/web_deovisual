@@ -304,3 +304,11 @@ input.bad,input.bad:focus,textarea.bad{border-color:#e5604f}
 
 /* cegah margin isi "melompat" saat overflow dilepas di akhir transisi */
 .sw:not(.grid){display:flow-root}
+
+/* video: baris sendiri, bingkai lebar 16:9 dengan tombol putar di tengah */
+.dyn>.vids{flex:0 0 100%;margin-top:var(--s5)}.vids h3{text-align:center;font-size:var(--fs-2);margin-bottom:var(--s4)}
+.vl{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s5) var(--s4)}.vl .item{width:100%;max-width:520px}
+@media(min-width:720px){.vl .item{width:calc(50% - var(--s4)/2)}}
+.vl .ph{aspect-ratio:16/9}.vl .ph::after{display:none}
+.vl .play{left:50%;top:50%;bottom:auto;width:60px;height:60px;padding:0;margin:-30px 0 0 -30px;border-radius:50%}
+.vl .play::before{content:"";position:absolute;left:23px;top:18px;border:12px solid transparent;border-left:18px solid #fff;border-right:0}
