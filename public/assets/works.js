@@ -32,10 +32,11 @@ $('#wu').onclick=async()=>{if(busy)return;const empty=queue.find(i=>!i.title.val
 const list=async()=>{const box=$('#wl'),r=await call('/api/works');const items=(r.data&&r.data.items)||[];
  if(!items.length){box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Belum ada foto yang diunggah'}),el('p',{text:'Foto yang kamu unggah muncul di sini.'})]));return}
  const send=async(id,method,body,ok)=>{const x=await call('/api/admin/works/'+id,{method,body:body&&JSON.stringify(body)});toast(x.ok?ok:'Gagal. Coba lagi.');if(x.ok)list()};
- box.replaceChildren(el('p',{className:'mu',text:items.length+' foto. Urutan di sini sama dengan di web.'}),...items.map((w,i)=>{const title=nameBox(w.title),cat=catBox(w.category),btn=(text,cls,fn)=>{const b=el('button',{type:'button',className:'b '+cls,text});b.onclick=fn;return b};
-  return el('article',{className:'rc'},[el('img',{className:'prev',src:w.thumb,alt:w.title,loading:'lazy'}),field(w.video?'Nama video':'Nama foto',title),field('Kategori',cat),
-   btn('Simpan perubahan','b-pri',()=>send(w.id,'PATCH',{title:title.value,category:cat.value},'Perubahan disimpan.')),
-   i?btn('Pindah ke paling depan','b-sec',()=>send(w.id,'PATCH',{front:true},'Foto dipindah ke depan.')):null,
-   btn(w.video?'Hapus video':'Hapus foto','b-del',()=>{if(confirm('Hapus foto "'+w.title+'" dari web?'))send(w.id,'DELETE',null,'Foto dihapus.')})].filter(Boolean))}))};
+ box.replaceChildren(...items.map((w,i)=>{const title=nameBox(w.title),cat=catBox(w.category),btn=(text,cls,fn)=>{const b=el('button',{type:'button',className:cls,text});b.onclick=fn;return b};
+  const head=el('summary',{},[el('img',{src:w.thumb,alt:'',loading:'lazy'}),el('span',{},[el('b',{text:w.title}),el('small',{text:(w.video?'Video · ':'')+w.category})]),el('em',{text:'Ubah'})]);
+  return el('details',{className:'wi'},[head,el('div',{},[field('Nama',title),field('Kategori',cat),
+   btn('Simpan','b b-pri',()=>send(w.id,'PATCH',{title:title.value,category:cat.value},'Perubahan disimpan.')),
+   el('div',{className:'row'},[i?btn('Pindah ke depan','lnk',()=>send(w.id,'PATCH',{front:true},'Dipindah ke depan.')):el('span'),
+    btn('Hapus','lnk red',()=>{if(confirm('Hapus "'+w.title+'" dari web?'))send(w.id,'DELETE',null,'Sudah dihapus.')})])])])}))};
 const show=w=>{$('#vw').hidden=!w;$('#vr').hidden=w;$('#mw').className='tab'+(w?' on':'');$('#mr').className='tab'+(w?'':' on');if(w)list()};
 $('#mw').onclick=()=>show(true);$('#mr').onclick=()=>show(false)})();

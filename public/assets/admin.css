@@ -96,3 +96,33 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .rc label{margin:0}.rc input[type=text],select{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 16px;background:var(--sf2);color:var(--tx);border:1.5px solid transparent;border-radius:14px;font:400 1.0625rem var(--f)}
 #wq{margin:14px 0}.wh{margin:28px 0 12px}
 .vf{margin-top:28px}.vf .b{margin-top:18px}.vf input[type=text]{padding:0 16px}
+
+/* tampilan ringkas */
+.menu{gap:4px;padding:4px;background:var(--sf2);border-radius:999px}.menu .tab{min-height:46px;border:0;border-radius:999px;background:none}.menu .tab.on{background:var(--bt)}
+.vf{margin:10px 0 0}.vf summary{list-style:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.vf summary::-webkit-details-marker{display:none}.vf .card{margin-top:10px}.vf .card>p{margin-top:0}
+.wh{font-size:1rem;color:var(--mu);font-weight:600}
+.wi{border-bottom:1px solid var(--line,rgba(128,128,128,.25))}
+.wi summary{display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer;list-style:none}.wi summary::-webkit-details-marker{display:none}
+.wi summary img{width:64px;height:64px;flex:none;object-fit:cover;border-radius:12px}
+.wi summary span{flex:1;min-width:0}.wi summary b,.wi summary small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wi summary small{color:var(--mu)}
+.wi em{font-style:normal;font-weight:600;color:var(--ac)}.wi[open] em{visibility:hidden}
+.wi>div{display:grid;gap:12px;padding:4px 0 16px}.wi label{margin:0}.wi input[type=text]{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 16px;background:var(--sf2);color:var(--tx);border:0;border-radius:14px;font:400 1.0625rem var(--f)}
+.wi .row{display:flex;justify-content:space-between}.wi .lnk{min-height:44px}.wi .red{color:#d9483b}
+#wl{gap:0}
+.top .sub{display:inline}
+
+/* bahasa desain: satu aksi utama, sisanya tautan tenang; daftar dalam satu kartu */
+.menu{margin-bottom:16px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid rgba(128,128,128,.25);margin:0}
+.tabs .tab{display:flex;flex:none;flex-direction:row;align-items:center;gap:6px;min-height:48px;padding:0;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mu)}
+.tabs .tab.on{background:none;color:var(--tx);border-bottom-color:var(--ac)}.tabs .tn{font-size:.875rem;opacity:.75}
+.bar{margin:4px 0 8px}.bar .hint{font-size:.875rem}
+.rc-d{font-size:.875rem;color:var(--mu)}
+.acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.acts .b{min-height:44px;padding:0 4px;background:none;border:0;width:auto}
+.acts .b-pri{width:100%;min-height:52px;background:var(--bt);margin-bottom:4px}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.add .pick,.add .vf,.add .vf summary{margin:0}
+.add .pick{min-height:52px;display:flex;align-items:center;justify-content:center}.add .vf summary{min-height:52px}
+.add .vf[open]{grid-column:1/-1}.add .vf .card{margin:10px 0 0}
+#wl{background:var(--sf2);border-radius:24px;padding:0 16px}.wi:last-child{border:0}.wh{margin:28px 0 10px}
+.wi>div input[type=text],.wi select{background:var(--bg,transparent);border:1.5px solid rgba(128,128,128,.3)}

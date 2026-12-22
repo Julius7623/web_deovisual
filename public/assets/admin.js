@@ -20,7 +20,7 @@ const logout=m=>{clearTok();tok='';view('login');$('#le').textContent=m||'';$('#
 function draw(d){
  const c=d.counts,tb=$('#tabs');tb.replaceChildren();
  ['pending','approved','hidden'].forEach(k=>{const b=el('button',{type:'button',role:'tab',className:'tab'+(k===cur?' on':'')+(k==='pending'&&c.pending?' dot':''),'aria-selected':k===cur},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn',text:String(c[k])})]);b.onclick=()=>{cur=k;load()};tb.append(b)});
- document.title=(c.pending?'('+c.pending+') ':'')+'Kelola Ulasan';
+ document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Studio';
  $('#hint').textContent=STAT[cur].hint;
  const ls=$('#list');ls.replaceChildren();
  if(!d.items.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));return}
@@ -35,9 +35,9 @@ function card(it){
  const del=add('Hapus','b-del',()=>remove(it));if(acts.children.length===2&&acts.firstChild.classList.contains('b-pri'))del.classList.add('wide');
  const st=STAT[it.status];
  return el('article',{className:'rc'},[
-  el('div',{className:'rc-h'},[el('span',{className:'stars',role:'img','aria-label':it.rating+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(it.rating)),el('i',{text:'\u2605'.repeat(5-it.rating)})]),el('span',{className:'badge '+st.cls,text:st.badge})]),
+  el('div',{className:'rc-h'},[el('span',{className:'stars',role:'img','aria-label':it.rating+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(it.rating)),el('i',{text:'\u2605'.repeat(5-it.rating)})]),el('span',{className:'rc-d',text:tgl(it.created_at)})]),
   el('p',{className:'rc-t',text:it.text}),
-  el('p',{className:'rc-m'},[el('b',{text:it.name}),document.createTextNode(' \u00B7 '+tgl(it.created_at))]),acts])}
+  el('p',{className:'rc-m'},[el('b',{text:it.name}),]),acts])}
 
 async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok)toast(msg);else if(r.status===401){logout(why(r));return}else toast('Gagal menyimpan. Coba lagi.');load()}
 const confirmDel=it=>new Promise(res=>{const dlg=$('#dlg'),msg='Ulasan dari \u201C'+it.name+'\u201D akan dihapus selamanya dan tidak bisa dikembalikan. Kalau cuma tidak ingin ditampilkan, pilih \u201CSembunyikan\u201D saja.';
