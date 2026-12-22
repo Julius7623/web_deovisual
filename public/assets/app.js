@@ -44,11 +44,15 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
  // karya
  const items=P.items||[],used=[...new Set(items.map(i=>i.category).filter(Boolean))].sort((a,b)=>{const x=CATS.indexOf(a),y=CATS.indexOf(b);return(x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'id')});
  const hi=S.hero_image;if(hi)$('#hv').append(img(hi,'',true));
- let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();const fl=items.filter(i=>c==='Semua'||i.category===c);
+ const countUp=(e,to)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const f=x=>x.toFixed(1).replace('.',',');e.textContent=f(0);
+ const o=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now(),s=now=>{const p=Math.min(1,(now-t0)/900);e.textContent=f(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s)});o.observe(e)};
+const cols=(n,max)=>n===4?Math.min(2,max):Math.min(n,max);
+const dyn=(box,n,m,t,d)=>{box.dataset.n=Math.min(n||1,5);box.style.setProperty('--c1',cols(n||1,m));box.style.setProperty('--c2',cols(n||1,t));box.style.setProperty('--c3',cols(n||1,d))};
+let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();const fl=items.filter(i=>c==='Semua'||i.category===c);
   if(!fl.length)g.append(el('p',{className:'empty',text:'Belum ada karya di kategori ini.'}));
   fl.forEach((i,k)=>{const ph=el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2,i.thumb?i.thumb2:'') ,i.video?el('span',{className:'play',text:'Video'}):null]);if(/^#[0-9a-f]{6}$/i.test(i.color||''))ph.style.setProperty('--c',i.color);
    const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[ph,el('b',{text:i.title}),el('small',{text:i.category})]);
-   b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});g.append(b)});
+   b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});g.append(b)});dyn(g,fl.length,2,3,3);
   g.removeAttribute('aria-busy');if(first){first=0;[...g.children].forEach((n,k)=>{n.classList.add('rv');n.style.setProperty('--i',k%3);rv(n)})}};
  if(items.length>6)seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
  // harga
@@ -56,10 +60,10 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
  const cats=K.items||[],ev=$('#ev');cats.forEach(c=>ev.append(el('option',{text:c.title})));ev.append(el('option',{text:'Lainnya'}));
  const order=(c,v,r)=>wa(`Halo ${B}, saya ingin memesan ${c.title}${v.name?' ('+v.name+')':''}, pilihan ${r.label}. Tanggal acara: `);
  const view=(c,v)=>{const cols=c.columns||[],box=el('div');
-  if(cols.length>1){const g=el('div',{className:'cards'});
+  if(cols.length>1){const g=el('div',{className:'cards dyn p'});
    (v.rows||[]).forEach(r=>{const vs=r.values||[];const card=el('div',{className:'pc'},[el('h4',{text:nb(r.label)})]);
     cols.forEach((n,i)=>{const hl=/include/i.test(n);card.append(el('div',{className:'pr'+(hl?' hl':'')},[el('span',{},[document.createTextNode(n),hl?el('small',{text:'Foto + video'}):null]),el('b',{text:fmt(val(vs[i]))})]))});
-    card.append(el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan paket ini'}));g.append(card)});box.append(g)}
+    card.append(el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan paket ini'}));g.append(card)});dyn(g,g.children.length,1,3,3);box.append(g)}
   else{const l=el('div',{className:'ls'});(v.rows||[]).forEach(r=>l.append(el('div',{className:'li'},[el('span',{text:nb(r.label)}),el('b',{text:fmt(val((r.values||[])[0]))}),el('a',{className:'btn sm',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan'})])));box.append(l)}
   return box};
  const showCat=n=>{const c=cats[n],pb=$('#pb'),vs=c.variants||[],tot=vs.reduce((a,v)=>a+(v.rows||[]).length,0);pb.replaceChildren(c.subtitle?el('p',{text:c.subtitle}):null);
@@ -78,10 +82,10 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
   const stars=n=>el('span',{className:'stars',role:'img','aria-label':n+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(n)),el('i',{text:'\u2605'.repeat(5-n)})]);
   const card=r=>{const d=new Date(r.date*1000);return el('article',{className:'rw-card'},[stars(r.rating),el('p',{text:r.text}),el('small',{},[el('b',{text:r.name}),document.createTextNode(' \u00B7 '+BL[d.getUTCMonth()].slice(0,3)+' '+d.getUTCFullYear())])])};
   if(D.count){
-   $('#rs').append(el('b',{text:D.avg.toFixed(1).replace('.',',')}),stars(Math.round(D.avg)),el('span',{text:'dari '+D.count+' ulasan'}));
-   D.items.forEach(r=>$('#rl').append(card(r)));
+   $('#rs').append(el('b',{text:D.avg.toFixed(1).replace('.',',')}),stars(Math.round(D.avg)),el('span',{text:'dari '+D.count+' ulasan'}));countUp($('#rs b'),D.avg);
+   D.items.forEach(r=>$('#rl').append(card(r)));dyn($('#rl'),$('#rl').children.length,1,2,3);
    let off=D.items.length;
-   if(off<D.count){const more=el('button',{className:'btn ghost',type:'button',text:'Lihat lebih banyak'});more.onclick=async()=>{more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));off+=r.data.items.length}if(!r.ok||off>=D.count)more.remove();else more.disabled=false};$('#ra').append(more)}
+   if(off<D.count){const more=el('button',{className:'btn ghost',type:'button',text:'Lihat lebih banyak'});more.onclick=async()=>{more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));dyn($('#rl'),$('#rl').children.length,1,2,3);off+=r.data.items.length}if(!r.ok||off>=D.count)more.remove();else more.disabled=false};$('#ra').append(more)}
   }else{$('#rs').remove();$('#rl').replaceChildren(el('p',{className:'rw-none',text:'Belum ada ulasan.'}))}
   const rf=$('#rf'),wr=el('button',{className:'btn ghost',type:'button',text:'Tulis ulasan','aria-expanded':'false'});
   const openForm=o=>{rf.hidden=!o;wr.setAttribute('aria-expanded',o);if(o){rf.querySelectorAll('textarea').forEach(grow);rf.scrollIntoView({behavior:'smooth',block:'center'})}};
@@ -93,7 +97,7 @@ Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/
    if(f.t.value.trim().length<10){f.t.focus();er.textContent='Ulasan minimal 10 karakter.';return}
    btn.disabled=true;lb.textContent='Mengirim\u2026';er.textContent='';
    const r=await api('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.n.value,rating:rate,text:f.t.value,website:f.website.value})});
-   if(r.ok){rf.replaceChildren(el('p',{className:'rw-ok',role:'status',text:'Terima kasih, ulasanmu sudah diterima dan akan tampil setelah dikonfirmasi.'}))}
+   if(r.ok){const ok=el('p',{className:'rw-ok',role:'status'});ok.innerHTML='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';ok.append(document.createTextNode('Terima kasih, ulasanmu sudah diterima dan akan tampil setelah dikonfirmasi.'));rf.replaceChildren(ok)}
    else{er.textContent=(r.data&&r.data.message)||'Gagal mengirim. Coba lagi nanti.';btn.disabled=false;lb.textContent='Kirim ulasan'}};
  })();
  // tentang
@@ -146,7 +150,7 @@ const sync=()=>tc.content=root.dataset.theme==='light'?'#faf7f1':'#0d0c0a';sync(
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(e){}}sync()};
 const switchTheme=(t,save)=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>setTheme(t,save));else{root.classList.add('tx');setTheme(t,save);setTimeout(()=>root.classList.remove('tx'),600)}};
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
-$("#tt").onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true);
+$("#tt").onclick=()=>{const t=$('#tt');t.classList.remove('spin');void t.offsetWidth;t.classList.add('spin');switchTheme(root.dataset.theme==='light'?'dark':'light',true)};
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
 // jaring pengaman: konten yang sudah di layar tidak boleh tetap transparan kalau IntersectionObserver macet
 const rescue=()=>$$('.rv:not(.in)').forEach(n=>{const r=n.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)n.classList.add('in')});
@@ -161,16 +165,17 @@ const hd=$('#hd');let tk=0;const prog=()=>{tk=0;const h=document.documentElement
 addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(prog)}},{passive:true});prog();
 {
  const links=$$('#nv a'),map=[['karya'],['tentang'],['ulasan'],['harga'],['kontak']].map(([id])=>[$('#'+id),links.find(l=>l.hash==='#'+id)||null]);
- let cur,lock=0,raf=0,lt=0;
+ let cur,lock=0,raf=0,lt=0,pref=null;
  const set=a=>{if(a===cur)return;cur=a;links.forEach(l=>l===a?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'))};
  const spy=()=>{raf=0;if(lock)return;
+  if(pref){const m=map.find(q=>q[1]===pref),t=m&&m[0]?m[0].getBoundingClientRect().top:-999;if(t>-40&&t<innerHeight*.6){set(pref);return}pref=null}
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){set(links[links.length-1]);return}
-  const y=scrollY+innerHeight*.35;let a=null;
+  const y=scrollY+((document.querySelector('header')||{}).offsetHeight||64)+40;let a=null;
   map.forEach(([s,l])=>{if(s&&!s.hidden&&s.offsetParent!==null&&s.getBoundingClientRect().top+scrollY<=y)a=l});
   set(a)};
  const go=()=>{if(!raf)raf=requestAnimationFrame(spy)};
  const unlock=()=>{if(lock){lock=0;clearTimeout(lt);go()}};
- links.forEach(l=>l.addEventListener('click',()=>{set(l);lock=1;clearTimeout(lt);lt=setTimeout(unlock,1200)}));
- addEventListener('scrollend',unlock);['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{lock=0},{passive:true}));
+ links.forEach(l=>l.addEventListener('click',()=>{set(l);pref=l;lock=1;clearTimeout(lt);lt=setTimeout(unlock,1200)}));
+ addEventListener('scrollend',unlock);['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{lock=0;pref=null},{passive:true}));
  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);spy();setTimeout(spy,600);
  }
