@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d0c0a" id="tc"><title>Kelola Ulasan</title>
-<script src="/assets/theme.js"></script><link rel="stylesheet" href="/assets/admin.css?v=3"><script src="/assets/admin.js?v=3" defer></script></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#100e09" id="tc"><title>Kelola Ulasan</title>
+<script src="/assets/theme.js"></script><link rel="stylesheet" href="/assets/admin.css?v=4"><script src="/assets/admin.js?v=4" defer></script></head>
 <body>
 <header class="top"><div class="top-in"><b>Deo Visual</b><span class="sub">Kelola Ulasan</span><a class="lnk" href="/" target="_blank" rel="noopener noreferrer">Lihat web</a><button class="lnk" id="out" type="button" hidden>Keluar</button></div></header>
 <main class="adm">
@@ -18,19 +18,18 @@
 <button class="b b-pri b-lg" id="lgb" type="submit">Masuk</button>
 <p class="msg err" id="le" role="alert"></p>
 </form>
-<details class="help"><summary>Lupa kata sandi?</summary><p class="mu">Kata sandi ini diatur oleh pemilik web di Cloudflare (nama pengaturannya ADMIN_TOKEN). Minta pemilik web untuk mengirimkannya kepadamu.</p></details>
+<details class="help"><summary>Lupa kata sandi?</summary><p class="mu">Minta kata sandi ke pemilik web. Perhatikan huruf besar dan kecilnya.</p></details>
 </section>
 
 <section id="panel" hidden>
 <div class="intro">
 <h1>Ulasan dari pengunjung</h1>
-<p class="mu">Ulasan baru <b>belum tampil</b> di web sampai kamu menyetujuinya. Buka tab <b>Menunggu</b>, baca ulasannya, lalu tekan <b>Tampilkan di web</b> kalau sudah sesuai.</p>
+<ol class="steps"><li>Buka tab <b>Menunggu</b>.</li><li>Baca ulasannya.</li><li>Tekan <b>Tampilkan di web</b> kalau sudah sesuai.</li></ol>
 </div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Kelompok ulasan"></div>
 <div class="bar"><p class="hint" id="hint"></p><button class="lnk" id="rf" type="button">Perbarui</button></div>
 <div class="list" id="list"></div>
 </section>
-<p class="ver">Versi panel 3</p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

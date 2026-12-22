@@ -76,3 +76,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @media(min-width:640px){.adm{padding-top:32px}.tab{min-height:68px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(forced-colors:active){.b,.tab{border-color:ButtonText}.tab.on{outline:2px solid Highlight}}
+
+/* kolom sandi: tombol berada di samping teks, tidak menumpuk */
+.pw{display:flex;align-items:center;background:var(--sf2);border:1.5px solid transparent;border-radius:16px;padding-right:4px}
+.pw:focus-within{border-color:var(--ac)}
+.pw input[type=password],.pw input[type=text]{flex:1;min-width:0;padding:0 8px 0 16px;background:none;border:0}
+.pw .lnk{position:static;flex:none}
+.chk{min-height:44px}
+.chk input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--mu);border-radius:8px;display:grid;place-content:center}
+.chk input:checked{background:var(--bt);border-color:var(--bt)}
+.chk input:checked::after{content:"";width:6px;height:12px;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.card,.rc,.empty{border-radius:24px}
+.steps{margin:0;padding:14px 16px 14px 38px;background:var(--sf2);border-radius:16px}.steps li+li{margin-top:6px}
+.acts{grid-template-columns:1fr}.acts .b{min-height:52px}

@@ -29,7 +29,7 @@ const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('r
  pick(first,false);fn(first,true);requestAnimationFrame(()=>{mv();ov();requestAnimationFrame(()=>box.classList.add('ready'))});SEGS.add({box,fn:()=>{mv();ov()}})};
 const stag=b=>b.querySelectorAll('.sg,.vn,.pc,.one,.ls,.cn,.item').forEach((n,i)=>n.style.animationDelay=Math.min(i,5)*50+'ms');
 const swap=(box,fn)=>{clearTimeout(box._a);clearTimeout(box._b);const h=box.offsetHeight;box.style.height=h+'px';box.style.overflow='hidden';box.classList.add('out');
- box._a=setTimeout(()=>{fn();stag(box);box.classList.add('go');box.style.height='auto';const nh=box.offsetHeight;box.style.height=h+'px';void box.offsetHeight;box.style.height=nh+'px';box.classList.remove('out');box._b=setTimeout(()=>{box.style.height='';box.style.overflow=''},420)},200)};
+ box._a=setTimeout(()=>{fn();stag(box);box.classList.add('go');box.style.height='auto';const nh=box.offsetHeight;box.style.height=h+'px';void box.offsetHeight;box.style.height=nh+'px';box.classList.remove('out');box._b=setTimeout(()=>{box.style.height='';box.style.overflow=''},420)},130)};
 let list=[],cur=0;
 Promise.all([get('/content/settings.json'),get('/content/portfolio.json'),get('/content/packages.json')]).then(([S,P,K])=>{
  const B=S.brand||'Studio',num=(()=>{let n=String(S.whatsapp||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n})();
@@ -179,3 +179,10 @@ addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(prog)}},{passi
  addEventListener('scrollend',unlock);['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{lock=0;pref=null},{passive:true}));
  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);spy();setTimeout(spy,600);
  }
+
+/* garis merah hanya setelah tombol ditekan, hilang begitu diisi */
+const unbad=t=>{t.classList.remove('bad');const m=t.closest('label');m&&m.querySelector('.bad-msg')?.remove()};
+document.addEventListener('invalid',e=>{e.preventDefault();const t=e.target,l=t.closest('label');unbad(t);t.classList.add('bad');
+ if(l){const m=document.createElement('span');m.className='bad-msg';m.setAttribute('role','alert');m.textContent='Bagian ini belum diisi dengan benar.';l.append(m)}
+ if(t===t.form?.querySelector(':invalid'))t.focus()},true);
+document.addEventListener('input',e=>{if(e.target.classList.contains('bad'))unbad(e.target)});

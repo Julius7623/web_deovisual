@@ -98,7 +98,6 @@ img.im{opacity:0;transition:opacity var(--d3) var(--out),transform var(--d2) var
 @keyframes pulse{50%{opacity:.55}}
 .sw{transition:height var(--d2) var(--ease)}
 .js .sw.out{opacity:0!important;transition:opacity var(--d1) var(--ease),height var(--d2) var(--ease)}
-.go>h3,.go>p,.go .sg,.go .vn,.go .pc,.go .one,.go .ls,.go .cn,.go .item{animation:up var(--d3) var(--out) both}
 
 /* ---------- kontrol segmen ---------- */
 .head{display:flex;flex-direction:column;align-items:center;gap:20px;margin-bottom:var(--s6)}
@@ -190,7 +189,6 @@ form{text-align:left;display:grid;gap:var(--s4);background:var(--sf);border:1px 
 label{font-size:.875rem;font-weight:500;color:var(--mute);display:grid;gap:var(--s2)}
 input,select,textarea{background:var(--sf2);border:1.5px solid transparent;color:var(--text);padding:13px var(--s4);font:400 1.0625rem var(--f);letter-spacing:-.011em;width:100%;border-radius:var(--r-md);min-height:52px;appearance:none;-webkit-appearance:none;transition:border-color var(--d1),background var(--d1),box-shadow var(--d1)}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:42px}
-input:user-invalid{border-color:#e5604f}
 input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
 form>*,label,input,select,textarea{min-width:0}
 textarea{resize:none;overflow:hidden;display:block}
@@ -261,7 +259,6 @@ html.tx,html.tx *,html.tx *::before,html.tx *::after{transition:background-color
 @keyframes draw{to{stroke-dashoffset:0}}
 .js .rv .stars{clip-path:inset(0 100% 0 0);transition:clip-path var(--d3) var(--out) .2s}
 .js .rv.in .stars{clip-path:inset(0 0 0 0)}
-.pn.in .pr.hl{animation:glow 1.8s var(--io) .5s 1}
 .sp button.on{animation:pop var(--d2) var(--out)}
 .ib.spin svg{animation:spin var(--d3) var(--out)}
 .ck{display:block;margin:0 auto 10px;width:44px;height:44px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -298,3 +295,12 @@ body{line-height:1.55}
 
 /* satu latar untuk semua segmen; pemisahnya cukup garis */
 .band,footer{background:var(--bg)}
+
+/* ganti harga: cukup pudar halus, tanpa geser berurutan */
+.sw{transition:height .32s var(--io),opacity .28s var(--io)}
+.js .sw.out{transition:height .32s var(--io),opacity .12s linear}
+input.bad,input.bad:focus,textarea.bad{border-color:#e5604f}
+.bad-msg{color:#ff9a8a;font-size:.875rem}:root[data-theme=light] .bad-msg{color:#b3261e}
+
+/* cegah margin isi "melompat" saat overflow dilepas di akhir transisi */
+.sw:not(.grid){display:flow-root}
