@@ -35,6 +35,20 @@ async function isAdmin(req, env) {
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
+// batasi tebakan kata sandi: 8 kali salah = tunggu 15 menit (per alamat IP)
+let authTable = false;
+async function guard(req, env) {
+  if (!authTable) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_fail (ip TEXT NOT NULL, at INTEGER NOT NULL)').run(); authTable = true; }
+  const ok = await isAdmin(req, env);
+  if (ok === null) return fail(503, 'ADMIN_TOKEN belum diatur.');
+  const now = Math.floor(Date.now() / 1000), ip = await ipHash(req.headers.get('cf-connecting-ip') || 'unknown', env.IP_SALT);
+  const f = await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_fail WHERE ip = ? AND at > ?').bind(ip, now - 900).first();
+  if (f.n >= 8) return fail(429, 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
+  if (ok) return null;
+  await env.DB.prepare('DELETE FROM auth_fail WHERE at <= ?').bind(now - 900).run();
+  await env.DB.prepare('INSERT INTO auth_fail (ip, at) VALUES (?, ?)').bind(ip, now).run();
+  return fail(401, 'Kata sandi salah.');
+}
 const int = (v, def, min, max) => Math.min(max, Math.max(min, Number.isFinite(+v) ? Math.trunc(+v) : def));
 
 async function listPublic(url, env) {
@@ -121,16 +135,14 @@ export default {
       if (pic && req.method === 'GET') return await photo(env, Number(pic[1]), pic[2]);
       const wm = path.match(/^\/api\/admin\/works(?:\/(\d+))?$/);
       if (wm) {
-        const ok = await isAdmin(req, env);
-        if (ok === null) return fail(503, 'ADMIN_TOKEN belum diatur.');
-        if (!ok) return fail(401, 'Kata sandi salah.');
+        const denied = await guard(req, env);
+        if (denied) return denied;
         return await adminWorks(req, url, env, wm[1] && Number(wm[1]));
       }
       const m = path.match(/^\/api\/admin\/reviews(?:\/(\d+))?$/);
       if (m) {
-        const ok = await isAdmin(req, env);
-        if (ok === null) return fail(503, 'ADMIN_TOKEN belum diatur.');
-        if (!ok) return fail(401, 'Kata sandi salah.');
+        const denied = await guard(req, env);
+        if (denied) return denied;
         const id = m[1] && Number(m[1]);
         if (!id && req.method === 'GET') return await adminList(url, env);
         if (id && req.method === 'PATCH') return await adminSet(req, env, id);

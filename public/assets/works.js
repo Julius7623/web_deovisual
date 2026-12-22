@@ -36,7 +36,7 @@ const list=async()=>{const box=$('#wl'),r=await call('/api/works');const items=(
   const arrow=(dir,off,label)=>{const b=el('button',{type:'button',className:'mv '+dir,'aria-label':label+' '+w.title});b.disabled=off;b.onclick=async()=>{box.querySelectorAll('.mv').forEach(x=>x.disabled=true);const x=await call('/api/admin/works/'+w.id,{method:'PATCH',body:JSON.stringify({move:dir})});if(!x.ok)toast('Gagal memindahkan. Coba lagi.');list()};return b};
   const edit=el('div',{className:'wx'},[field('Nama',title),field('Kategori',cat),
    btn('Simpan','b b-pri',()=>send(w.id,'PATCH',{title:title.value,category:cat.value},'Perubahan disimpan.')),
-   btn('Hapus dari web','b del',()=>{if(confirm('Hapus "'+w.title+'" dari web?'))send(w.id,'DELETE',null,'Sudah dihapus.')})]);edit.hidden=true;
+   btn('Hapus dari web','b del',async()=>{if(await ask('Hapus "'+w.title+'"?','Akan hilang dari web dan tidak bisa dikembalikan.','Ya, hapus',true))send(w.id,'DELETE',null,'Sudah dihapus.')})]);edit.hidden=true;
   const ub=btn('Ubah','ub',()=>{edit.hidden=!edit.hidden;ub.textContent=edit.hidden?'Ubah':'Tutup'});
   return el('div',{className:'wi'},[el('div',{className:'wt'},[el('div',{className:'mvs'},[arrow('up',!i,'Naikkan'),arrow('down',i===items.length-1,'Turunkan')]),el('img',{src:w.thumb,alt:'',loading:'lazy'}),el('span',{},[el('b',{text:w.title}),el('small',{text:(w.video?'Video · ':'')+w.category})]),ub]),edit])}))};
 $('#vo').onclick=()=>{const p=$('#vp');p.hidden=!p.hidden;$('#vo').setAttribute('aria-expanded',String(!p.hidden));$('#vo').textContent=p.hidden?'Upload Video':'Tutup Video'};

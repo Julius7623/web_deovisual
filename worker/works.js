@@ -45,17 +45,17 @@ export async function listWorks(env) {
   return reply({ seeded: true, items: r.results.map((w) => ({ ...w, video: w.video ? 'https://youtu.be/' + w.video : '', image: `/api/works/${w.id}/full`, thumb: `/api/works/${w.id}/thumb` })) });
 }
 export async function photo(env, id, size) {
-  await table(env);
   const col = size === 'full' ? 'full' : 'thumb';
   const r = await env.DB.prepare(`SELECT ${col} AS img FROM works WHERE id = ?`).bind(id).first();
   if (!r) return no(404, 'Foto tidak ditemukan.');
-  return new Response(new Uint8Array(r.img), { headers: { 'content-type': new Uint8Array(r.img)[0] === 255 ? 'image/jpeg' : 'image/webp', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
+  return new Response(new Uint8Array(r.img), { headers: { 'content-type': new Uint8Array(r.img)[0] === 255 ? 'image/jpeg' : 'image/webp', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
 }
 // hanya dipanggil setelah kata sandi admin dicek
 export async function adminWorks(req, url, env, id) {
   await table(env);
   if (req.method !== 'GET' && req.headers.get('origin') !== url.origin) return no(403, 'Permintaan ditolak.');
   if (!id && req.method === 'POST') {
+    if (Number(req.headers.get('content-length') || 0) > 1400000) return no(413, 'File terlalu besar.');
     const f = await req.formData();
     const title = clean(f.get('title'), 60), category = clean(f.get('category'), 30);
     const link = f.get('video');
