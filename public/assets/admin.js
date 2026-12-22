@@ -20,7 +20,7 @@ const logout=m=>{clearTok();tok='';view('login');$('#le').textContent=m||'';$('#
 function draw(d){
  const c=d.counts,tb=$('#tabs');tb.replaceChildren();
  ['pending','approved','hidden'].forEach(k=>{const b=el('button',{type:'button',role:'tab',className:'tab'+(k===cur?' on':'')+(k==='pending'&&c.pending?' dot':''),'aria-selected':k===cur},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn',text:String(c[k])})]);b.onclick=()=>{cur=k;load()};tb.append(b)});
- document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Studio';
+ document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Dashboard';
  $('#hint').textContent=STAT[cur].hint;
  const ls=$('#list');ls.replaceChildren();
  if(!d.items.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));return}

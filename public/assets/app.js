@@ -52,7 +52,9 @@ let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceCh
   if(!fl.length)g.append(el('p',{className:'empty',text:'Belum ada karya di kategori ini.'}));
   fl.forEach((i,k)=>{const ph=el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2,i.thumb?i.thumb2:'') ,i.video?el('span',{className:'play','aria-hidden':'true'}):null]);if(/^#[0-9a-f]{6}$/i.test(i.color||''))ph.style.setProperty('--c',i.color);
    const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[ph,el('b',{text:i.title}),el('small',{text:i.category})]);
-   b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});(i.video?vl:g).append(b)});if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,nv?3:fl.length,2,3,3);
+   b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});(i.video?vl:g).append(b)});const extra=c==='Semua'?[...g.querySelectorAll(':scope>.item')].slice(12):[];
+if(extra.length){extra.forEach(x=>x.hidden=true);const m=el('button',{type:'button',className:'btn ghost more-ph',text:'Lihat lebih banyak'});m.onclick=()=>{extra.forEach(x=>{x.hidden=false;x.classList.add('in')});m.remove()};g.append(m)}
+if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,nv?3:fl.length,2,3,3);
   g.removeAttribute('aria-busy');if(first){first=0;[...g.children].forEach((n,k)=>{n.classList.add('rv');n.style.setProperty('--i',k%3);rv(n)})}};
  if(items.length>6)seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
  // harga

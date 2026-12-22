@@ -76,7 +76,16 @@ export async function adminWorks(req, url, env, id) {
   }
   if (id && req.method === 'PATCH') {
     const b = await req.json().catch(() => ({})), title = clean(b.title, 60);
-    if (b.front) await env.DB.prepare('UPDATE works SET pos = (SELECT COALESCE(MAX(pos),0)+1 FROM works) WHERE id = ?').bind(id).run();
+    if (b.move === 'up' || b.move === 'down') {
+      const ids = (await env.DB.prepare('SELECT id FROM works ORDER BY pos DESC, id DESC').all()).results.map((r) => Number(r.id));
+      const i = ids.indexOf(id), k = i + (b.move === 'up' ? -1 : 1);
+      if (i >= 0 && k >= 0 && k < ids.length) {
+        [ids[i], ids[k]] = [ids[k], ids[i]];
+        // satu perintah untuk menomori ulang semua; isinya hanya angka dari database
+        await env.DB.prepare(`UPDATE works SET pos = CASE id ${ids.map((v, n) => `WHEN ${v} THEN ${ids.length - n}`).join(' ')} ELSE pos END`).run();
+      }
+    }
+    else if (b.front) await env.DB.prepare('UPDATE works SET pos = (SELECT COALESCE(MAX(pos),0)+1 FROM works) WHERE id = ?').bind(id).run();
     else {
       const category = clean(b.category, 30);
       if (!title || !category) return no(400, 'Nama dan kategori wajib diisi.');

@@ -312,3 +312,7 @@ input.bad,input.bad:focus,textarea.bad{border-color:#e5604f}
 .vl .ph{aspect-ratio:16/9}.vl .ph::after{display:none}
 .vl .play{left:50%;top:50%;bottom:auto;width:60px;height:60px;padding:0;margin:-30px 0 0 -30px;border-radius:50%}
 .vl .play::before{content:"";position:absolute;left:23px;top:18px;border:12px solid transparent;border-left:18px solid #fff;border-right:0}
+
+/* galeri: baris terakhir rata kiri, "Semua" diringkas */
+#grid:has(>.item:nth-child(3)){justify-content:flex-start}
+#grid>.item[hidden]{display:none}#grid>.more-ph{margin:var(--s3) auto 0}
