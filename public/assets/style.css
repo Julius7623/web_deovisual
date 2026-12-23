@@ -350,3 +350,6 @@ footer{color:var(--mute);font-size:.8125rem;border-top:.5px solid var(--hair)}
 .btn,.hero .btn,#ra .btn,#grid .btn,.rw-form .btn,.li .btn,.pc .btn,.one .btn,form .btn,.lnk.btn{border-radius:var(--rb)!important}
 .seg{border-radius:14px}.seg .th,.seg button{border-radius:10px!important}
 .ib,#lb .x,#lb .pv,#lb .nx,.x,.pv,.nx{border-radius:var(--rb)!important}
+
+/* ketuk dua kali tidak memperbesar; cubit dua jari tetap bisa */
+*{touch-action:manipulation}

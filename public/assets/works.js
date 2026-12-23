@@ -12,7 +12,7 @@ const shrink=async(file,side,limit,quality)=>{const {lib,def}=await encoder(),bm
 const field=(text,node)=>el('label',{text},[node]);
 const nameBox=v=>{const i=el('input',{type:'text',maxlength:'60',placeholder:'Contoh: Wisuda Ayu'});i.value=v||'';return i};
 const catBox=v=>{const c=el('select',{},[...new Set([...CATS,v||CATS[0]])].map(c=>el('option',{text:c})));c.value=v||CATS[0];return c};
-const paint=()=>{const q=$('#wq');q.replaceChildren(...queue.map(it=>it.node));$('#wu').hidden=!queue.length;$('#wu').textContent='Unggah '+queue.length+' foto ke web'};
+const paint=()=>{const q=$('#wq');q.replaceChildren(...queue.map(it=>it.node));$('#wu').hidden=!queue.length;$('#wu').textContent='Upload '+queue.length+' foto ke web'};
 $('#vc').append(...CATS.map(c=>el('option',{text:c})));
 $('#vb').onclick=async()=>{const u=$('#vu'),t=$('#vt'),b=$('#vb');if(!u.value.trim()||!t.value.trim()){toast('Isi link dan nama video dulu.');(u.value.trim()?t:u).focus();return}
  b.disabled=true;b.textContent='Menambahkan…';const d=new FormData();d.append('video',u.value.trim());d.append('title',t.value.trim());d.append('category',$('#vc').value);
@@ -26,11 +26,11 @@ $('#wf').onchange=async e=>{const files=[...e.target.files];e.target.value='';
   catch(_){toast('Foto "'+f.name+'" tidak bisa dibuka. Coba format JPG.')}}};
 $('#wu').onclick=async()=>{if(busy)return;const empty=queue.find(i=>!i.title.value.trim());if(empty){toast('Isi nama foto dulu.');empty.title.focus();return}
  busy=true;const btn=$('#wu');btn.disabled=true;let ok=0;
- for(const it of [...queue]){btn.textContent='Mengunggah… jangan tutup halaman';const d=new FormData();d.append('title',it.title.value.trim());d.append('category',it.cat.value);d.append('full',it.full,'f.webp');d.append('thumb',it.thumb,'t.webp');
-  const r=await fetch('/api/admin/works',{method:'POST',headers:auth(),body:d}).catch(()=>null);if(!r||!r.ok){toast('Gagal mengunggah. Cek internet lalu coba lagi.');break}queue=queue.filter(x=>x!==it);ok++}
+ for(const it of [...queue]){btn.textContent='Sedang upload… jangan tutup halaman';const d=new FormData();d.append('title',it.title.value.trim());d.append('category',it.cat.value);d.append('full',it.full,'f.webp');d.append('thumb',it.thumb,'t.webp');
+  const r=await fetch('/api/admin/works',{method:'POST',headers:auth(),body:d}).catch(()=>null);if(!r||!r.ok){toast('Gagal upload. Cek internet lalu coba lagi.');break}queue=queue.filter(x=>x!==it);ok++}
  busy=false;btn.disabled=false;paint();if(ok)toast(ok+' foto sudah tampil di web.');list()};
 const list=async()=>{const box=$('#wl'),r=await call('/api/works');const items=(r.data&&r.data.items)||[];
- if(!items.length){box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Belum ada foto yang diunggah'}),el('p',{text:'Foto yang kamu unggah muncul di sini.'})]));return}
+ if(!items.length){box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Belum ada karya'}),el('p',{text:'Foto dan video yang kamu upload muncul di sini.'})]));return}
  const send=async(id,method,body,ok)=>{const x=await call('/api/admin/works/'+id,{method,body:body&&JSON.stringify(body)});toast(x.ok?ok:'Gagal. Coba lagi.');if(x.ok)list()};
  const zone=(title,hint,rows,isAll)=>{const z=el('div',{className:'zone'},rows);z.dataset.all=isAll?'1':'';return[el('h3',{className:'zh',text:title}),el('p',{className:'zp',text:hint}),z]};
  const row=w=>{const title=nameBox(w.title),cat=catBox(w.category),btn=(text,cls,fn)=>{const b=el('button',{type:'button',className:cls,text});b.onclick=fn;return b};

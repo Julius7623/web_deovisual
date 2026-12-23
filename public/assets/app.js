@@ -53,7 +53,7 @@ let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceCh
   fl.forEach((i,k)=>{const ph=el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2,i.thumb?i.thumb2:'') ,i.video?el('span',{className:'play','aria-hidden':'true'}):null]);if(/^#[0-9a-f]{6}$/i.test(i.color||''))ph.style.setProperty('--c',i.color);
    const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[ph,el('b',{text:i.title}),el('small',{text:i.category})]);
    b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});(i.video?vl:g).append(b)});const extra=c==='Semua'?[...g.querySelectorAll(':scope>.item')].slice(12):[];
-if(extra.length){extra.forEach(x=>x.hidden=true);const m=el('button',{type:'button',className:'btn ghost more-ph',text:'Lihat lebih banyak'});m.onclick=()=>{const open=extra[0].hidden;extra.forEach(x=>{x.hidden=!open;x.classList.add('in')});m.textContent=open?'Tampilkan lebih sedikit':'Lihat lebih banyak';m.classList.toggle('quiet',open);m.classList.toggle('ghost',!open);if(!open)$('#karya')?.scrollIntoView({behavior:'smooth'})};g.append(m)}
+if(extra.length){extra.forEach(x=>x.hidden=true);const m=el('button',{type:'button',className:'btn ghost more-ph',text:'Lihat lebih banyak'});m.onclick=()=>{const open=extra[0].hidden,y=m.getBoundingClientRect().top;extra.forEach(x=>{x.hidden=!open;x.classList.add('in')});m.textContent=open?'Tampilkan lebih sedikit':'Lihat lebih banyak';m.classList.toggle('quiet',open);m.classList.toggle('ghost',!open);if(!open)scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})};g.append(m)}
 if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,nv?3:fl.length,2,3,3);
   g.removeAttribute('aria-busy');if(first){first=0;[...g.children].forEach((n,k)=>{n.classList.add('rv');n.style.setProperty('--i',k%3);rv(n)})}};
  if(items.length>6||items.some(i=>i.inall===0))seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
@@ -92,7 +92,7 @@ if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,
     const sync=()=>{const shut=cards().some(x=>x.hidden);more.hidden=!shut&&off>=D.count;less.hidden=cards().filter(x=>!x.hidden).length<=first;fit()};
     // yang sudah dimuat cukup disembunyikan atau dibuka lagi, tanpa mengunduh ulang
     more.onclick=async()=>{const shut=cards().filter(x=>x.hidden);if(shut.length){shut.forEach(x=>x.hidden=false);sync();return}more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));off+=r.data.items.length;if(!r.data.items.length)off=D.count}more.disabled=false;sync()};
-    less.onclick=()=>{cards().forEach((x,i)=>x.hidden=i>=first);sync();$('#ulasan').scrollIntoView({behavior:'smooth'})};
+    less.onclick=()=>{const y=less.getBoundingClientRect().top;cards().forEach((x,i)=>x.hidden=i>=first);sync();scrollBy({top:more.getBoundingClientRect().top-y,behavior:'instant'})};
     $('#ra').append(more,less)}
   }else{$('#rs').remove();$('#rl').replaceChildren(el('p',{className:'rw-none',text:'Belum ada ulasan.'}))}
   const rf=$('#rf'),wr=el('button',{className:'btn ghost',type:'button',text:'Tulis ulasan','aria-expanded':'false'});
@@ -105,7 +105,7 @@ if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,
    if(f.t.value.trim().length<10){f.t.focus();er.textContent='Ulasan minimal 10 karakter.';return}
    btn.disabled=true;lb.textContent='Mengirim\u2026';er.textContent='';
    const r=await api('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.n.value,rating:rate,text:f.t.value,website:f.website.value})});
-   if(r.ok){const ok=el('p',{className:'rw-ok',role:'status'});ok.innerHTML='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';ok.append(document.createTextNode('Terima kasih, ulasanmu sudah diterima dan akan tampil setelah dikonfirmasi.'));rf.replaceChildren(ok)}
+   if(r.ok){const ok=el('p',{className:'rw-ok',role:'status'});ok.innerHTML='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';ok.append(document.createTextNode('Terima kasih, ulasanmu sudah diterima dan akan muncul setelah kami setujui.'));rf.replaceChildren(ok)}
    else{er.textContent=(r.data&&r.data.message)||'Gagal mengirim. Coba lagi nanti.';btn.disabled=false;lb.textContent='Kirim ulasan'}};
  })();
  // tentang

@@ -195,3 +195,6 @@ h1.lt{text-align:center;font-size:clamp(2.125rem,1.4rem + 3vw,3.25rem);font-weig
 .pw input[type=password],.pw input[type=text]{background:none}
 input:focus,select:focus,.pw:focus-within{border-color:var(--ac)!important;outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent)}
 .pw input:focus{box-shadow:none}
+
+/* ketuk dua kali tidak memperbesar; cubit dua jari tetap bisa */
+*{touch-action:manipulation}
