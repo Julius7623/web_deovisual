@@ -170,3 +170,28 @@ h1.lt{font-size:2.125rem;line-height:1.15;letter-spacing:-.03em;margin:8px 0 16p
 /* konfirmasi muncul dari bawah, seperti lembar aksi iOS */
 @media(max-width:600px){dialog#dlg{margin:auto auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:none;border-radius:22px}.dl-b{display:flex;flex-direction:column-reverse;gap:8px}.dl-b .b{width:100%;min-height:52px}}
 .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30}
+
+/* satu bentuk tombol: persegi bersudut membulat */
+.b,.add .pick,.add #vo,.ub,.mv,.toast,dialog#dlg .b,.pw .lnk{border-radius:12px!important}
+.menu{border-radius:18px}.menu .tab{border-radius:14px}
+
+/* ===== diselaraskan dengan web utama ===== */
+.top{background:color-mix(in srgb,var(--bg) 72%,transparent)}
+.top-in b{font-size:1.125rem;font-weight:700;letter-spacing:-.03em}
+h1.lt{text-align:center;font-size:clamp(2.125rem,1.4rem + 3vw,3.25rem);font-weight:700;letter-spacing:-.028em;margin:20px 0}
+.login h1,.center h1{text-align:center;font-size:2.125rem;letter-spacing:-.028em}
+/* segmen status sama dengan kontrol kategori di web */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:3px;border:0;border-radius:14px;background:var(--sf2)}
+.tabs .tab{justify-content:center;min-height:40px;border:0;border-radius:10px;font-size:.9375rem}
+.tabs .tab.on{background:var(--bg);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+:root[data-theme=dark] .tabs .tab.on{background:#4a4231}
+.bar{margin:12px 0}
+/* kartu, tombol, dan isian memakai ukuran yang sama dengan web */
+.card,.rc,.empty,.zone{background:var(--sf);border-radius:20px}
+.zone:empty{background:none}.wi.drag{background:var(--sf2)}
+.b{min-height:48px}
+.b-sec{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.rc input[type=text],.wx input[type=text],.wx select,.vf input[type=text],select,.pw,#vp input[type=text]{background:var(--sf2);border:1.5px solid transparent;border-radius:12px;min-height:52px}
+.pw input[type=password],.pw input[type=text]{background:none}
+input:focus,select:focus,.pw:focus-within{border-color:var(--ac)!important;outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent)}
+.pw input:focus{box-shadow:none}

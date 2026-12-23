@@ -340,3 +340,13 @@ section:not(.hero){border-top:.5px solid var(--hair)}
 .pr+.pr{border-top:.5px solid var(--hair)}.pr.hl{border-radius:var(--r-sm);border-top:0}
 input,select,textarea{border-radius:var(--r-sm)!important}
 footer{color:var(--mute);font-size:.8125rem;border-top:.5px solid var(--hair)}
+
+/* tombol untuk menutup: lebih tenang daripada tombol membuka */
+.btn.quiet{background:none;border-color:transparent;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+.rw-card[hidden],.btn[hidden]{display:none!important}
+
+/* satu bentuk tombol: persegi bersudut membulat */
+:root{--rb:12px}
+.btn,.hero .btn,#ra .btn,#grid .btn,.rw-form .btn,.li .btn,.pc .btn,.one .btn,form .btn,.lnk.btn{border-radius:var(--rb)!important}
+.seg{border-radius:14px}.seg .th,.seg button{border-radius:10px!important}
+.ib,#lb .x,#lb .pv,#lb .nx,.x,.pv,.nx{border-radius:var(--rb)!important}

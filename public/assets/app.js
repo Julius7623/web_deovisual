@@ -53,7 +53,7 @@ let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceCh
   fl.forEach((i,k)=>{const ph=el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2,i.thumb?i.thumb2:'') ,i.video?el('span',{className:'play','aria-hidden':'true'}):null]);if(/^#[0-9a-f]{6}$/i.test(i.color||''))ph.style.setProperty('--c',i.color);
    const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[ph,el('b',{text:i.title}),el('small',{text:i.category})]);
    b.onclick=()=>{list=fl;openLb(k,b)};b.addEventListener('pointerenter',()=>warm(i.image),{once:true});b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});(i.video?vl:g).append(b)});const extra=c==='Semua'?[...g.querySelectorAll(':scope>.item')].slice(12):[];
-if(extra.length){extra.forEach(x=>x.hidden=true);const m=el('button',{type:'button',className:'btn ghost more-ph',text:'Lihat lebih banyak'});m.onclick=()=>{extra.forEach(x=>{x.hidden=false;x.classList.add('in')});m.remove()};g.append(m)}
+if(extra.length){extra.forEach(x=>x.hidden=true);const m=el('button',{type:'button',className:'btn ghost more-ph',text:'Lihat lebih banyak'});m.onclick=()=>{const open=extra[0].hidden;extra.forEach(x=>{x.hidden=!open;x.classList.add('in')});m.textContent=open?'Tampilkan lebih sedikit':'Lihat lebih banyak';m.classList.toggle('quiet',open);m.classList.toggle('ghost',!open);if(!open)$('#karya')?.scrollIntoView({behavior:'smooth'})};g.append(m)}
 if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,nv?3:fl.length,2,3,3);
   g.removeAttribute('aria-busy');if(first){first=0;[...g.children].forEach((n,k)=>{n.classList.add('rv');n.style.setProperty('--i',k%3);rv(n)})}};
  if(items.length>6||items.some(i=>i.inall===0))seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
@@ -87,10 +87,16 @@ if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,
    $('#rs').append(el('b',{text:D.avg.toFixed(1).replace('.',',')}),stars(Math.round(D.avg)),el('span',{text:'dari '+D.count+' ulasan'}));countUp($('#rs b'),D.avg);
    D.items.forEach(r=>$('#rl').append(card(r)));dyn($('#rl'),$('#rl').children.length,1,2,3);
    let off=D.items.length;
-   if(off<D.count){const more=el('button',{className:'btn ghost',type:'button',text:'Lihat lebih banyak'});more.onclick=async()=>{more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));dyn($('#rl'),$('#rl').children.length,1,2,3);off+=r.data.items.length}if(!r.ok||off>=D.count)more.remove();else more.disabled=false};$('#ra').append(more)}
+   if(off<D.count){const first=off,more=el('button',{className:'btn ghost',type:'button',text:'Lihat lebih banyak'}),less=el('button',{className:'btn quiet',type:'button',text:'Tampilkan lebih sedikit'});less.hidden=true;
+    const cards=()=>[...$('#rl').children],fit=()=>dyn($('#rl'),cards().filter(x=>!x.hidden).length,1,2,3);
+    const sync=()=>{const shut=cards().some(x=>x.hidden);more.hidden=!shut&&off>=D.count;less.hidden=cards().filter(x=>!x.hidden).length<=first;fit()};
+    // yang sudah dimuat cukup disembunyikan atau dibuka lagi, tanpa mengunduh ulang
+    more.onclick=async()=>{const shut=cards().filter(x=>x.hidden);if(shut.length){shut.forEach(x=>x.hidden=false);sync();return}more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));off+=r.data.items.length;if(!r.data.items.length)off=D.count}more.disabled=false;sync()};
+    less.onclick=()=>{cards().forEach((x,i)=>x.hidden=i>=first);sync();$('#ulasan').scrollIntoView({behavior:'smooth'})};
+    $('#ra').append(more,less)}
   }else{$('#rs').remove();$('#rl').replaceChildren(el('p',{className:'rw-none',text:'Belum ada ulasan.'}))}
   const rf=$('#rf'),wr=el('button',{className:'btn ghost',type:'button',text:'Tulis ulasan','aria-expanded':'false'});
-  const openForm=o=>{rf.hidden=!o;wr.setAttribute('aria-expanded',o);if(o){rf.querySelectorAll('textarea').forEach(grow);rf.scrollIntoView({behavior:'smooth',block:'center'})}};
+  const openForm=o=>{rf.hidden=!o;wr.setAttribute('aria-expanded',o);wr.textContent=o?'Batal menulis':'Tulis ulasan';wr.className='btn '+(o?'quiet':'ghost');if(o){rf.querySelectorAll('textarea').forEach(grow);rf.scrollIntoView({behavior:'smooth',block:'center'})}};
   wr.onclick=()=>openForm(rf.hidden);$('#ra').prepend(wr);if(ask)openForm(true);
   let rate=0;const sp=$('#sp'),sb=[1,2,3,4,5].map(n=>{const b=el('button',{type:'button',role:'radio','aria-checked':'false','aria-label':n+' bintang',text:'\u2605'});b.onclick=()=>{rate=n;sb.forEach((x,k)=>{x.classList.toggle('on',k<n);x.setAttribute('aria-checked',k===n-1)});$('#er').textContent=''};sp.append(b);return b});
   rf.onsubmit=async e=>{e.preventDefault();const f=e.target,er=$('#er'),btn=$('#rsb'),lb=btn.firstElementChild;
