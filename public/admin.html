@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#100e09" id="tc"><title>Deo Visual Dashboard</title>
-<script src="/assets/theme.js"></script><link rel="stylesheet" href="/assets/admin.css?v=10"><script src="/assets/admin.js?v=7" defer></script><script src="/assets/works.js?v=8" defer></script></head>
+<script src="/assets/theme.js"></script><link rel="stylesheet" href="/assets/admin.css?v=11"><script src="/assets/admin.js?v=7" defer></script><script src="/assets/works.js?v=8" defer></script></head>
 <body>
 <header class="top"><div class="top-in"><b>Deo Visual</b><span class="sub">Dashboard</span><a class="lnk" href="/" target="_blank" rel="noopener noreferrer">Lihat web</a><button class="lnk" id="out" type="button" hidden>Keluar</button></div></header>
 <main class="adm">
@@ -23,12 +23,12 @@
 
 <section id="panel" hidden>
 <div class="menu"><button type="button" class="tab on" id="mr">Ulasan</button><button type="button" class="tab" id="mw">Karya</button></div>
-<div id="vr">
+<div id="vr"><h1 class="lt">Ulasan</h1>
 <div class="tabs" id="tabs" role="tablist" aria-label="Kelompok ulasan"></div>
 <div class="bar"><p class="hint" id="hint"></p><button class="lnk" id="rf" type="button">Perbarui</button></div>
 <div class="list" id="list"></div>
 </div>
-<div id="vw" hidden>
+<div id="vw" hidden><h1 class="lt">Karya</h1>
 <div class="add"><label class="b b-pri b-lg pick">Upload Foto<input type="file" id="wf" accept="image/*" multiple></label><button type="button" class="b b-sec b-lg" id="vo" aria-expanded="false" aria-controls="vp">Upload Video</button><div class="card" id="vp" hidden>
 <label for="vu">Link YouTube</label><input type="text" id="vu" inputmode="url" autocapitalize="off" placeholder="https://youtu.be/...">
 <label for="vt">Nama video</label><input type="text" id="vt" maxlength="60" placeholder="Contoh: Cinematic Ngaben">
@@ -37,7 +37,7 @@
 </div>
 <div class="list" id="wq"></div>
 <button type="button" class="b b-pri b-lg" id="wu" hidden></button>
-<h2 class="wh">Atur karya</h2>
+
 <div class="list" id="wl"></div>
 </div>
 </section>

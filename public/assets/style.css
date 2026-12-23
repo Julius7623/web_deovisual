@@ -316,3 +316,27 @@ input.bad,input.bad:focus,textarea.bad{border-color:#e5604f}
 /* galeri: baris terakhir rata kiri, "Semua" diringkas */
 #grid:has(>.item:nth-child(3)){justify-content:flex-start}
 #grid>.item[hidden]{display:none}#grid>.more-ph{margin:var(--s3) auto 0}
+
+/* ===== bahasa desain ala Apple: tenang, lega, hierarki jelas ===== */
+:root{--r:20px;--r-sm:12px;--sec:clamp(64px,9vw,112px);--fs-1:clamp(2.125rem,1.4rem + 3vw,3.25rem);--hair:color-mix(in srgb,var(--text) 12%,transparent)}
+html{-webkit-font-smoothing:antialiased}
+body{font-size:1.0625rem}
+.band,footer{border:0}.wrap+.wrap,main>section+section{border-top:0}
+section:not(.hero){border-top:.5px solid var(--hair)}
+.h2{font-weight:700;letter-spacing:-.028em;margin-bottom:8px}
+.lead{color:var(--mute);font-size:clamp(1.0625rem,1rem + .4vw,1.3125rem)}
+.hero h1{letter-spacing:-.045em;line-height:1}
+.btn{min-height:48px;border-radius:999px;font-weight:600;letter-spacing:-.01em;transition:transform .2s,opacity .2s}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.ghost{border-color:transparent;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+/* kontrol segmen gaya iOS */
+@media(min-width:720px){.seg{background:var(--sf2);border-radius:12px;padding:3px}
+.seg .th{border-radius:9px;background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+:root[data-theme=dark] .seg .th{background:#4a4231}
+.seg button{border-radius:9px;min-height:36px;font-size:.9375rem}.seg button.on{color:var(--text);font-weight:600}}
+@media(max-width:719px){.seg button{border-radius:12px}}
+.ph{border-radius:18px}.item b{letter-spacing:-.01em}
+.pc,.one,.ls,.rw-grid>*,.rw-form,form.cp,.cp{border-color:transparent;border-radius:var(--r)}
+.pr+.pr{border-top:.5px solid var(--hair)}.pr.hl{border-radius:var(--r-sm);border-top:0}
+input,select,textarea{border-radius:var(--r-sm)!important}
+footer{color:var(--mute);font-size:.8125rem;border-top:.5px solid var(--hair)}

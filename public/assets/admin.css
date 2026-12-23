@@ -148,3 +148,25 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .grip{flex:none;width:44px;height:52px;border:0;background:none;color:var(--mu);cursor:grab;touch-action:none;-webkit-touch-callout:none;display:grid;place-content:center}
 .grip::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 -7px currentColor,0 7px currentColor}
 .drag .grip{cursor:grabbing;color:var(--ac)}.wt img{-webkit-user-drag:none}
+
+/* ===== Dashboard gaya iOS ===== */
+:root{--hair:color-mix(in srgb,var(--tx) 12%,transparent)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.006em}
+.top{-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--hair)}
+h1.lt{font-size:2.125rem;line-height:1.15;letter-spacing:-.03em;margin:8px 0 16px}
+/* tab bar di bawah, mudah dijangkau jempol */
+.menu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100% - 32px));margin:0;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.3);border:.5px solid var(--hair)}
+#panel{padding-bottom:110px}
+.card,.rc,.empty{border-color:transparent;border-radius:18px}
+.b,.add .pick,.add #vo{border-radius:14px}.b:active{transform:scale(.98);opacity:.85}
+.b-sec{border-color:transparent;background:color-mix(in srgb,var(--ac) 15%,transparent)}
+.zone{border-radius:16px}.wi{border-bottom:.5px solid var(--hair)}.wi:last-child{border-bottom:0}
+.ub{border:0;background:none;padding:0 6px}
+.zh{font-size:.8125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:24px 16px 6px}
+.zp{margin:0 16px;padding:0}
+#wl .zp{margin-bottom:8px}
+.wt b{font-weight:600}
+.toast{border-radius:999px}
+/* konfirmasi muncul dari bawah, seperti lembar aksi iOS */
+@media(max-width:600px){dialog#dlg{margin:auto auto calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:none;border-radius:22px}.dl-b{display:flex;flex-direction:column-reverse;gap:8px}.dl-b .b{width:100%;min-height:52px}}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30}
