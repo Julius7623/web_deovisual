@@ -65,11 +65,11 @@ if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,
   if(cols.length>1){const g=el('div',{className:'cards dyn p'});
    (v.rows||[]).forEach(r=>{const vs=r.values||[];const card=el('div',{className:'pc'},[el('h4',{text:nb(r.label)})]);
     cols.forEach((n,i)=>{const hl=/include/i.test(n);card.append(el('div',{className:'pr'+(hl?' hl':'')},[el('span',{},[document.createTextNode(hl?'Paket lengkap':n),hl?el('small',{text:'Foto + video'}):null]),el('b',{text:fmt(val(vs[i]))})]))});
-    card.append(el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan paket ini'}));g.append(card)});dyn(g,g.children.length,1,3,3);box.append(g)}
-  else{const l=el('div',{className:'ls'});(v.rows||[]).forEach(r=>l.append(el('div',{className:'li'},[el('span',{text:nb(r.label)}),el('b',{text:fmt(val((r.values||[])[0]))}),el('a',{className:'btn sm',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan'})])));box.append(l)}
+    card.append(el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Booking paket ini'}));g.append(card)});dyn(g,g.children.length,1,3,3);box.append(g)}
+  else{const l=el('div',{className:'ls'});(v.rows||[]).forEach(r=>l.append(el('div',{className:'li'},[el('span',{text:nb(r.label)}),el('b',{text:fmt(val((r.values||[])[0]))}),el('a',{className:'btn sm',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Booking'})])));box.append(l)}
   return box};
  const showCat=n=>{const c=cats[n],pb=$('#pb'),vs=c.variants||[],tot=vs.reduce((a,v)=>a+(v.rows||[]).length,0);pb.replaceChildren(c.subtitle?el('p',{text:c.subtitle}):null);
-  if(tot===1&&(c.columns||[]).length<=1){const v=vs.find(x=>(x.rows||[]).length),r=v.rows[0];pb.append(el('div',{className:'one'},[el('span',{text:nb(r.label)}),el('b',{text:fmt(val((r.values||[])[0]))}),c.note?el('em',{className:'nt',text:nb(c.note)}):null,el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Pesan'})]))}
+  if(tot===1&&(c.columns||[]).length<=1){const v=vs.find(x=>(x.rows||[]).length),r=v.rows[0];pb.append(el('div',{className:'one'},[el('span',{text:nb(r.label)}),el('b',{text:fmt(val((r.values||[])[0]))}),c.note?el('em',{className:'nt',text:nb(c.note)}):null,el('a',{className:'btn',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Booking'})]))}
   else if(c.tabs&&vs.length>1){const sg=el('div',{className:'seg sg'}),box=el('div',{className:'sw'});pb.append(sg,box);seg(sg,vs.map(v=>v.name),(k,init)=>init?box.replaceChildren(view(c,vs[k])):swap(box,()=>box.replaceChildren(view(c,vs[k]))))}
   else vs.forEach(v=>{if(v.name)pb.append(el('p',{className:'vn',text:v.name}));pb.append(view(c,v))});
   if(c.note&&!(tot===1&&(c.columns||[]).length<=1))pb.append(el('p',{className:'cn',text:nb(c.note)}))};
