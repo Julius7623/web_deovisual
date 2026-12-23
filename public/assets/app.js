@@ -48,7 +48,7 @@ Promise.all([get('/content/settings.json'),Promise.all([get('/content/portfolio.
  const o=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now(),s=now=>{const p=Math.min(1,(now-t0)/900);e.textContent=f(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s)});o.observe(e)};
 const cols=(n,max)=>n===4?Math.min(2,max):Math.min(n,max);
 const dyn=(box,n,m,t,d)=>{box.dataset.n=Math.min(n||1,5);box.style.setProperty('--c1',cols(n||1,m));box.style.setProperty('--c2',cols(n||1,t));box.style.setProperty('--c3',cols(n||1,d))};
-let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();const fl=items.filter(i=>c==='Semua'||i.category===c),nv=fl.filter(i=>i.video).length,vl=nv?el('div',{className:'vl'}):null;
+let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();const pick=items.filter(i=>i.inall!==0),fl=c==='Semua'?(pick.length?pick:items):items.filter(i=>i.category===c),nv=fl.filter(i=>i.video).length,vl=nv?el('div',{className:'vl'}):null;
   if(!fl.length)g.append(el('p',{className:'empty',text:'Belum ada karya di kategori ini.'}));
   fl.forEach((i,k)=>{const ph=el('div',{className:'ph'},[img(i.thumb||i.image,i.title,k<2,i.thumb?i.thumb2:'') ,i.video?el('span',{className:'play','aria-hidden':'true'}):null]);if(/^#[0-9a-f]{6}$/i.test(i.color||''))ph.style.setProperty('--c',i.color);
    const b=el('button',{className:'item',type:'button','aria-label':'Buka '+(i.title||'karya')},[ph,el('b',{text:i.title}),el('small',{text:i.category})]);
@@ -56,7 +56,7 @@ let first=1;const draw=n=>{const c=['Semua',...used][n],g=$('#grid');g.replaceCh
 if(extra.length){extra.forEach(x=>x.hidden=true);const m=el('button',{type:'button',className:'btn ghost more-ph',text:'Lihat lebih banyak'});m.onclick=()=>{extra.forEach(x=>{x.hidden=false;x.classList.add('in')});m.remove()};g.append(m)}
 if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));dyn(g,nv?3:fl.length,2,3,3);
   g.removeAttribute('aria-busy');if(first){first=0;[...g.children].forEach((n,k)=>{n.classList.add('rv');n.style.setProperty('--i',k%3);rv(n)})}};
- if(items.length>6)seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
+ if(items.length>6||items.some(i=>i.inall===0))seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));else{$('#flt').remove();draw(0)}
  // harga
  
  const cats=K.items||[],ev=$('#ev');cats.forEach(c=>ev.append(el('option',{text:c.title})));ev.append(el('option',{text:'Lainnya'}));

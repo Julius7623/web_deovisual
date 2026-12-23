@@ -139,3 +139,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #wl{grid-template-columns:minmax(0,1fr)}#wl>*{min-width:0}.wx{grid-template-columns:minmax(0,1fr)}
 .wt b{white-space:normal;line-height:1.3}@media(max-width:420px){.wt{gap:10px}.wt img{width:52px;height:52px}.ub{padding:0 12px}}
 @media(max-width:400px){.top .sub{font-size:.875rem;margin-left:-4px}.top a,.top button{padding-left:8px;padding-right:8px}}
+
+/* geser untuk mengurutkan */
+#wl{background:none;padding:0}.zh{margin:14px 0 0;font-size:1rem}.zp{margin:2px 0 8px;font-size:.875rem;color:var(--mu)}
+.zone{background:var(--sf2);border-radius:20px;padding:0 6px 0 14px;min-height:64px}.zone:empty{border:2px dashed rgba(128,128,128,.4);background:none}
+.wi{position:relative;user-select:none;-webkit-user-select:none}.wi input{user-select:text;-webkit-user-select:text}
+.wi.drag{z-index:5;background:var(--sf2);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);border-color:transparent}
+.grip{flex:none;width:44px;height:52px;border:0;background:none;color:var(--mu);cursor:grab;touch-action:none;-webkit-touch-callout:none;display:grid;place-content:center}
+.grip::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 -7px currentColor,0 7px currentColor}
+.drag .grip{cursor:grabbing;color:var(--ac)}.wt img{-webkit-user-drag:none}

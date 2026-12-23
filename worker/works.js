@@ -13,6 +13,7 @@ async function setup(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS works (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, category TEXT NOT NULL, full BLOB NOT NULL, thumb BLOB NOT NULL)').run();
   await env.DB.prepare('ALTER TABLE works ADD COLUMN pos INTEGER NOT NULL DEFAULT 0').run().catch(() => {});
   await env.DB.prepare('ALTER TABLE works ADD COLUMN video TEXT').run().catch(() => {});
+  await env.DB.prepare('ALTER TABLE works ADD COLUMN inall INTEGER NOT NULL DEFAULT 1').run().catch(() => {});
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS flags (name TEXT PRIMARY KEY)').run();
   if (await env.DB.prepare("SELECT 1 FROM flags WHERE name = 'seeded'").first()) return;
   const get = async (p) => { const r = await env.ASSETS.fetch(new Request('https://a.local' + p)); if (!r.ok) throw new Error('aset ' + p); return r; };
@@ -41,7 +42,7 @@ async function cover(id) {
 }
 export async function listWorks(env) {
   await table(env);
-  const r = await env.DB.prepare('SELECT id, title, category, video FROM works ORDER BY pos DESC, id DESC').all();
+  const r = await env.DB.prepare('SELECT id, title, category, video, inall FROM works ORDER BY pos DESC, id DESC').all();
   return reply({ seeded: true, items: r.results.map((w) => ({ ...w, video: w.video ? 'https://youtu.be/' + w.video : '', image: `/api/works/${w.id}/full`, thumb: `/api/works/${w.id}/thumb` })) });
 }
 export async function photo(env, id, size) {
@@ -74,18 +75,19 @@ export async function adminWorks(req, url, env, id) {
     await env.DB.prepare('INSERT INTO works (title, category, full, thumb, video, pos) VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(pos),0)+1 FROM works))').bind(title, category, full, thumb, video).run();
     return reply({ ok: true }, 201);
   }
+  // urutan baru hasil geser, plus mana saja yang tampil di "Semua"
+  if (!id && req.method === 'PATCH') {
+    const b = await req.json().catch(() => ({}));
+    const ids = (a) => (Array.isArray(a) ? [...new Set(a)].filter((v) => Number.isInteger(v) && v > 0).slice(0, 300) : []);
+    const order = ids(b.order), all = ids(b.all);
+    if (!order.length) return no(400, 'Urutan kosong.');
+    // aman disisipkan langsung: semua nilai sudah dipastikan bilangan bulat
+    await env.DB.prepare(`UPDATE works SET pos = CASE id ${order.map((v, n) => `WHEN ${v} THEN ${order.length - n}`).join(' ')} ELSE pos END, inall = CASE WHEN id IN (${all.join(',') || 0}) THEN 1 ELSE 0 END WHERE id IN (${order.join(',')})`).run();
+    return reply({ ok: true });
+  }
   if (id && req.method === 'PATCH') {
     const b = await req.json().catch(() => ({})), title = clean(b.title, 60);
-    if (b.move === 'up' || b.move === 'down') {
-      const ids = (await env.DB.prepare('SELECT id FROM works ORDER BY pos DESC, id DESC').all()).results.map((r) => Number(r.id));
-      const i = ids.indexOf(id), k = i + (b.move === 'up' ? -1 : 1);
-      if (i >= 0 && k >= 0 && k < ids.length) {
-        [ids[i], ids[k]] = [ids[k], ids[i]];
-        // satu perintah untuk menomori ulang semua; isinya hanya angka dari database
-        await env.DB.prepare(`UPDATE works SET pos = CASE id ${ids.map((v, n) => `WHEN ${v} THEN ${ids.length - n}`).join(' ')} ELSE pos END`).run();
-      }
-    }
-    else if (b.front) await env.DB.prepare('UPDATE works SET pos = (SELECT COALESCE(MAX(pos),0)+1 FROM works) WHERE id = ?').bind(id).run();
+    if (b.front) await env.DB.prepare('UPDATE works SET pos = (SELECT COALESCE(MAX(pos),0)+1 FROM works) WHERE id = ?').bind(id).run();
     else {
       const category = clean(b.category, 30);
       if (!title || !category) return no(400, 'Nama dan kategori wajib diisi.');
