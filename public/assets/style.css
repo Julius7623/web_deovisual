@@ -233,44 +233,6 @@ nav#nv a[aria-current]::after{
 
 @media(max-width:740px){nav#nv{display:none}}
 
-/* ---------- Bottom Bar Mobile ---------- */
-.mbnav{display:none}
-@media(max-width:740px){
-  .mbnav{
-    position:fixed;left:0;right:0;bottom:-160px;z-index:45;
-    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
-    padding:4px 4px calc(164px + env(safe-area-inset-bottom,0px));
-    background:var(--bg);
-    border-top:1px solid var(--hair);
-    -webkit-transform:translateZ(0);
-    transform:translateZ(0);
-    box-shadow:0 36px 0 0 var(--bg);
-  }
-  .mbnav::before{
-    content:"";position:absolute;left:0;right:0;bottom:100%;height:10px;
-    background:linear-gradient(to top,var(--f1) 0%,var(--f2) 45%,transparent 100%);
-    pointer-events:none;
-  }
-  .mbnav::after{
-    content:"";position:absolute;left:0;right:0;top:50px;bottom:-160px;z-index:-1;
-    background:var(--bg);pointer-events:none;
-  }
-  .mbnav a{
-    position:relative;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    min-height:48px;color:var(--mute);
-    font-size:.71875rem;font-weight:400;
-    transition:color var(--d1),transform .12s var(--ease);
-  }
-  .mbnav a:active{transform:scale(.94)}
-  .mbnav a svg{width:18px;height:18px}
-  .mbnav a[aria-current]{color:var(--text);font-weight:500}
-  .mbnav a[aria-current]::before{
-    content:"";position:absolute;top:-5px;left:28%;right:28%;
-    height:2px;background:var(--text);border-radius:2px;
-  }
-}
-
 /* ---------- Hero ---------- */
 .hero{
   padding:calc(var(--hdr) + env(safe-area-inset-top) + clamp(20px,3.2vw,42px)) 0 clamp(36px,4.8vw,56px);
@@ -842,7 +804,7 @@ input.bad,input.bad:focus,textarea.bad,textarea.bad:focus{border-color:var(--bad
 .toast.is-err{background:#b92b21;color:#fff}
 @media(max-width:740px){
   .toast{
-    left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));
+    left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
     transform:translate(-50%,14px);max-width:calc(100vw - 32px);
   }
   .toast.show{transform:translate(-50%,0)}
@@ -853,9 +815,6 @@ footer{
   padding:20px 0 calc(20px + env(safe-area-inset-bottom));
   border-top:1px solid var(--hair);
   color:var(--mute);font-size:.8125rem;
-}
-@media(max-width:740px){
-  footer{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 }
 .ft-grid{
   display:flex;align-items:center;justify-content:space-between;

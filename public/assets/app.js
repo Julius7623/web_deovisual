@@ -355,7 +355,7 @@ Promise.all([
   if(!r0.ok||!r0.data||!Array.isArray(r0.data.items))return;
   const D=r0.data;
   rsec.hidden=false;
-  const nvu=$('#nvu'),mbu=$('#mbu');if(nvu)nvu.hidden=false;if(mbu)mbu.hidden=false;
+  const nvu=$('#nvu');if(nvu)nvu.hidden=false;
   const stars=n=>el('span',{className:'stars',role:'img','aria-label':n+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(n)),el('i',{text:'\u2605'.repeat(5-n)})]);
   const card=r=>{
    const d=new Date(r.date*1000);
@@ -480,7 +480,7 @@ Promise.all([
 });
 
 // lightbox dengan ikon jelas & slide arah (display:none saat tertutup agar tidak memengaruhi chrome browser)
-const lb=$('#lb'),FOC='button,iframe,[href],[tabindex]:not([tabindex="-1"])',INERT=['main','#hd','footer','#mbnav'];
+const lb=$('#lb'),FOC='button,iframe,[href],[tabindex]:not([tabindex="-1"])',INERT=['main','#hd','footer'];
 let opener=null,lbHist=false,lbTm;
 const inert=on=>INERT.forEach(s=>{const n=$(s);if(n)n.inert=on});
 const warmed=new Map();
@@ -591,9 +591,9 @@ const hd=$('#hd');let tk=0;
 const onScr=()=>{tk=0;hd.classList.toggle('s',scrollY>12)};
 addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(onScr)}},{passive:true});onScr();
 
-// scroll-spy desktop & mobile nav
+// scroll-spy desktop nav
 {
- const allLinks=[...$$('#nv a'),...$$('#mbnav a')];
+ const allLinks=$$('#nv a');
  const ids=['karya','tentang','ulasan','harga','kontak'];
  let curId=null,lock=0,raf=0,lt=0,prefId=null;
  const set=id=>{
