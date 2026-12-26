@@ -33,11 +33,10 @@ function card(it){
  if(it.status==='approved')add('Sembunyikan dari web','b-sec',async()=>{if(await ask('Sembunyikan ulasan?','Ulasan hilang dari web, tapi masih tersimpan.','Ya, sembunyikan'))await set(it,'hidden','Ulasan disembunyikan dari web.');else load()});
  if(it.status==='hidden')add('Tampilkan lagi di web','b-pri',()=>set(it,'approved','Ulasan dari '+it.name+' tampil lagi di web.'));
  const del=add('Hapus','b-del',()=>remove(it));if(acts.children.length===2&&acts.firstChild.classList.contains('b-pri'))del.classList.add('wide');
- const st=STAT[it.status];
  return el('article',{className:'rc'},[
   el('div',{className:'rc-h'},[el('span',{className:'stars',role:'img','aria-label':it.rating+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(it.rating)),el('i',{text:'\u2605'.repeat(5-it.rating)})]),el('span',{className:'rc-d',text:tgl(it.created_at)})]),
   el('p',{className:'rc-t',text:it.text}),
-  el('p',{className:'rc-m'},[el('b',{text:it.name}),]),acts])}
+  el('p',{className:'rc-m'},[el('b',{text:it.name})]),acts])}
 
 async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok)toast(msg);else if(r.status===401){logout(why(r));return}else toast('Gagal menyimpan. Coba lagi.');load()}
 const ask=(head,msg,yes,danger)=>new Promise(res=>{const dlg=$('#dlg');if(!dlg.showModal){res(confirm(head+' '+msg));return}
@@ -57,6 +56,13 @@ $('#lg').onsubmit=async e=>{e.preventDefault();const v=$('#tk').value.trim(),b=$
 $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu kata sandi untuk masuk lagi.','Ya, keluar'))logout('')};
 $('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.textContent='Perbarui';if(!r.ok)toast(why(r))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)load()});
+
+// sinkronisasi tema terang/gelap dengan halaman utama
+const root=document.documentElement,tc=$('#tc');
+const syncTheme=()=>{if(tc)tc.content=root.dataset.theme==='light'?'#fbf8f1':'#0f0d08'};syncTheme();
+const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
+const tbtn=$('#tt');if(tbtn)tbtn.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true);
+addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
 
 tok=readTok();
 if(tok){view('loading');load().then(r=>{if(r.ok)view('panel');else{clearTok();tok='';view('login');$('#le').textContent=r.status===401?'Silakan masuk lagi.':why(r)}})}else view('login');
