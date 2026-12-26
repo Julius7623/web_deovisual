@@ -43,25 +43,7 @@ async function setup(env) {
   await env.DB.prepare('ALTER TABLE works ADD COLUMN inall INTEGER NOT NULL DEFAULT 1').run().catch(() => {});
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_works_order ON works (pos DESC, id DESC)').run().catch(() => {});
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS flags (name TEXT PRIMARY KEY)').run();
-  if (await env.DB.prepare("SELECT 1 FROM flags WHERE name = 'seeded'").first()) return;
-  const get = async (p) => {
-    const r = await env.ASSETS.fetch(new Request('https://a.local' + p));
-    if (!r.ok) throw new Error('aset ' + p);
-    return r;
-  };
-  const { items = [] } = await (await get('/content/portfolio.json')).json();
-  const stmts = [env.DB.prepare("INSERT INTO flags (name) VALUES ('seeded')")];
-  for (const [i, w] of items.entries()) {
-    const full = await (await get(w.image)).arrayBuffer();
-    const thumb = await (await get(w.thumb2 || w.thumb || w.image)).arrayBuffer();
-    stmts.push(
-      env.DB.prepare('INSERT INTO works (title, category, full, thumb, pos) VALUES (?, ?, ?, ?, ?)')
-        .bind(w.title, w.category, full, thumb, -i - 1)
-    );
-  }
-  await env.DB.batch(stmts).catch((e) => {
-    if (!/UNIQUE/i.test(e.message)) throw e;
-  });
+  await env.DB.prepare("INSERT OR IGNORE INTO flags (name) VALUES ('seeded')").run();
 }
 
 async function ensureTable(env) {

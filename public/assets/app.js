@@ -85,7 +85,7 @@ let list=[],listBtns=[],cur=0;
 
 Promise.all([
  get('/content/settings.json'),
- get('/api/works').then(b=>b&&b.seeded?b:get('/content/portfolio.json')),
+ get('/api/works'),
  get('/content/packages.json')
 ]).then(([S,P,K])=>{
  const B=S.brand||'Studio',num=(()=>{let n=String(S.whatsapp||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n})();
@@ -421,27 +421,6 @@ Promise.all([
   };
  })();
 
- // tentang: 2 kolom seimbang tanpa teks berulang
- const ab=$('#ab');
- const left=el('div',{className:'ab-side'},[
-  el('h2',{className:'h2',text:S.about_title||'Tentang'}),
-  el('p',{className:'ab-txt',text:S.about_text||''})
- ]);
- const caps=el('div',{className:'ab-caps'},[
-  ['ic-cal','Event & Adat','Ulang tahun, acara kantor, upacara adat Bali.'],
-  ['ic-cam','Photoshoot','Model, produk, villa, wisuda, yearbook.'],
-  ['ic-vid','Produksi Kreatif','Film pendek & konten media sosial.']
- ].map(([iconId,t,d])=>el('div',{className:'ab-cap'},[
-  el('div',{className:'ab-cap-h'},[ic(iconId,'ic-s'),el('b',{text:t})]),
-  el('p',{text:d})
- ])));
-
- const right=el('div',{className:'ab-body'},[
-  S.about_image?el('div',{className:'ab-media'},[img(S.about_image,B)]):null,
-  caps
- ]);
- ab.append(left,right);
-
  // booking: tanggal interaktif, pratinjau pesan live, validasi spesifik
  const t0=new Date();
  const syncDate=()=>{const has=!!dt.value;dw.classList.toggle('has',has);dh.textContent=has?tgl(dt.value):'Opsional';if(dcl)dcl.hidden=!has;syncPreview()};
@@ -474,7 +453,6 @@ Promise.all([
  $('#ft').textContent='\u00A9 '+new Date().getFullYear()+' '+B;
  // aktifkan fade scroll halus per kelompok elemen di bawah layar awal
  reveal($$('#karya .item'),true);
- reveal([$('#ab .ab-side'),...$$('#ab .ab-cap')],true);
  reveal($$('#pb .pc'),true);
  reveal([$('#kontak .cg-info'),$('#f')],true);
 });
@@ -594,7 +572,7 @@ addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(onScr)}},{pass
 // scroll-spy desktop nav
 {
  const allLinks=$$('#nv a');
- const ids=['karya','tentang','ulasan','harga','kontak'];
+ const ids=['karya','ulasan','harga','kontak'];
  let curId=null,lock=0,raf=0,lt=0,prefId=null;
  const set=id=>{
   if(id===curId)return;curId=id;
