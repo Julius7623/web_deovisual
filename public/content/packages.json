@@ -3,7 +3,7 @@
   "items": [
     {
       "title": "Event & Ulang Tahun",
-      "subtitle": "Acara kantor, pesta, perayaan, dan ulang tahun.",
+      "subtitle": "Acara kantor, pesta, dan ulang tahun.",
       "columns": [
         "Foto saja",
         "Video saja",
@@ -85,7 +85,7 @@
     },
     {
       "title": "Photoshoot",
-      "subtitle": "Pilih apa yang mau difoto.",
+      "subtitle": "Pilih jenis sesi foto.",
       "columns": [
         "Foto saja",
         "Video saja",
@@ -213,7 +213,7 @@
     },
     {
       "title": "Creative Production",
-      "subtitle": "Untuk film pendek dan konten.",
+      "subtitle": "Film pendek dan konten media sosial.",
       "columns": [
         "Harga"
       ],
@@ -254,11 +254,11 @@
           ]
         }
       ],
-      "note": "Harga dapat berubah menyesuaikan konsep, durasi video, kebutuhan produksi, dan tingkat kesulitan proyek."
+      "note": "Harga menyesuaikan konsep, durasi, dan kebutuhan produksi."
     },
     {
       "title": "Yearbook",
-      "subtitle": "Foto buku tahunan sekolah. Harga per orang.",
+      "subtitle": "Buku tahunan sekolah, hitung per orang.",
       "columns": [
         "Harga"
       ],

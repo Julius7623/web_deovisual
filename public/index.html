@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Deo Visual | Foto, Video &amp; Produksi Kreatif</title>
 <meta name="description" content="Deo Visual: jasa foto dan video di Bali. Dokumentasi event, ulang tahun, upacara adat Bali, photoshoot, dan produksi kreatif.">
-<meta name="theme-color" content="#0e0e0e" id="tc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230e0e0e'/%3E%3Ctext x='32' y='41' font-family='system-ui,-apple-system,sans-serif' font-size='24' font-weight='600' fill='%23f4f4f2' text-anchor='middle' letter-spacing='-1'%3EDV%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Deo Visual">
@@ -16,11 +15,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/assets/theme.js"></script>
+<script src="/assets/theme.js?v=2"></script>
 <link rel="preload" href="/content/settings.json" as="fetch" crossorigin>
 <link rel="preload" href="/content/packages.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="/assets/style.css">
-<script src="/assets/app.js" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=3">
+<script src="/assets/app.js?v=3" defer></script>
 </head>
 <body>
 <svg class="hs" width="0" height="0" aria-hidden="true">
@@ -73,14 +72,16 @@
   <section class="hero" id="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="tg" id="tag"><span>Foto</span><span>Video</span><span>Produksi Kreatif</span></p>
+        <div class="hero-meta">
+          <span class="hero-loc"><svg class="ic-s" aria-hidden="true"><use href="#ic-pin"/></svg><span id="hloc">Bali</span></span>
+          <p class="tg" id="tag"><span>Foto</span><span>Video</span><span>Produksi Kreatif</span></p>
+        </div>
         <h1 id="h1">Deo Visual</h1>
-        <p class="i" id="intro">Foto dan video untuk acara, upacara adat Bali, photoshoot, dan produksi kreatif.</p>
+        <p class="i" id="intro">Dokumentasi acara, upacara adat Bali, photoshoot, dan produksi kreatif.</p>
         <div class="cta">
           <a class="btn" id="hwa" href="#" target="_blank" rel="noopener noreferrer"><svg class="wi" aria-hidden="true"><use href="#wi"/></svg>Chat WhatsApp</a>
           <a class="btn ghost" href="#harga"><svg class="ic-s" aria-hidden="true"><use href="#ic-tag"/></svg>Lihat harga</a>
         </div>
-        <p class="hero-loc"><svg class="ic-s" aria-hidden="true"><use href="#ic-pin"/></svg><span id="hloc">Bali, Indonesia</span></p>
       </div>
       <div class="hv" id="hv" aria-label="Sorotan karya"></div>
     </div>
@@ -89,10 +90,7 @@
   <section id="karya">
     <div class="wrap sec-in">
       <div class="sec-head">
-        <div>
-          <h2 class="h2">Karya</h2>
-          <p class="lead">Klik foto untuk melihat ukuran penuh.</p>
-        </div>
+        <h2 class="h2">Karya</h2>
         <div class="seg" id="flt"></div>
       </div>
       <div class="grid dyn sw" id="grid" aria-busy="true">
@@ -103,7 +101,7 @@
         <div class="item sk" aria-hidden="true"><div class="ph"></div><b></b><small></small></div>
       </div>
       <div class="more" id="mw">
-        <a class="ext-lnk" id="ig" href="#" target="_blank" rel="noopener noreferrer"><svg class="wi" aria-hidden="true"><use href="#ii"/></svg><span>Lihat arsip di Instagram</span><svg class="ic-s" aria-hidden="true"><use href="#ic-arr"/></svg></a>
+        <a class="ext-lnk" id="ig" href="#" target="_blank" rel="noopener noreferrer"><svg class="wi" aria-hidden="true"><use href="#ii"/></svg><span>Lainnya di Instagram</span><svg class="ic-s" aria-hidden="true"><use href="#ic-arr"/></svg></a>
       </div>
     </div>
   </section>
@@ -127,7 +125,7 @@
       <form id="rf" class="rw-form" hidden novalidate>
         <div class="fld">
           <label for="rn-inp">Nama</label>
-          <input id="rn-inp" name="n" required minlength="2" maxlength="40" autocomplete="name" placeholder="Nama lengkap atau panggilan">
+          <input id="rn-inp" name="n" required minlength="2" maxlength="40" autocomplete="name" placeholder="Nama kamu">
           <p class="f-err" role="alert"></p>
         </div>
         <div class="fld rw-st">
@@ -137,26 +135,25 @@
         </div>
         <div class="fld">
           <label for="rt-inp">Ulasan</label>
-          <textarea id="rt-inp" name="t" rows="3" required maxlength="500" data-min="10" placeholder="Ceritakan pengalamanmu bersama kami"></textarea>
+          <textarea id="rt-inp" name="t" rows="2" required maxlength="500" data-min="10" placeholder="Bagikan pengalamanmu"></textarea>
           <p class="f-err" role="alert"></p>
         </div>
         <p class="f-err" id="er" role="alert"></p>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="btn" type="submit" id="rsb"><span>Kirim ulasan</span></button>
-        <p class="cn" id="rn">Ulasanmu muncul di web setelah kami setujui.</p>
+        <div class="rf-act">
+          <button class="btn" type="submit" id="rsb"><span>Kirim ulasan</span></button>
+          <p class="cn" id="rn">Tampil setelah disetujui.</p>
+        </div>
       </form>
     </div>
   </section>
 
   <section id="harga">
     <div class="wrap sec-in">
-      <div class="sec-head">
-        <div>
-          <h2 class="h2">Harga</h2>
-          <p class="lead">Pilih kategori acara, lalu ketuk pilihan paket (Foto, Video, atau Paket lengkap) untuk melanjutkan ke booking.</p>
-        </div>
+      <div class="sec-head hrg-head">
+        <h2 class="h2">Harga</h2>
+        <div class="hpw"><div class="seg" id="hp"></div></div>
       </div>
-      <div class="hpw"><div class="seg" id="hp"></div></div>
       <div class="pn sw" id="pb"></div>
     </div>
   </section>
@@ -166,7 +163,7 @@
       <div class="cg">
         <div class="cg-info">
           <h2 class="h2">Booking</h2>
-          <p class="lead">Isi detail acaramu untuk menyiapkan pesan WhatsApp otomatis. Belum ada pembayaran di sini.</p>
+          <p class="lead">Siapkan detail acara untuk lanjut ke WhatsApp.</p>
           <dl class="cg-list" id="cgl"></dl>
         </div>
         <form id="f" novalidate>
@@ -185,31 +182,32 @@
             <input id="fn" name="n" required minlength="2" autocomplete="name" maxlength="60" placeholder="Nama kamu">
             <p class="f-err" role="alert"></p>
           </div>
-          <div class="fld">
-            <label for="ev">Jenis acara</label>
-            <select name="e" id="ev"></select>
+          <div class="fld-2">
+            <div class="fld">
+              <label for="ev">Jenis acara</label>
+              <select name="e" id="ev"></select>
+            </div>
+            <div class="fld">
+              <label for="dt">Tanggal</label>
+              <span class="dw" id="dw">
+                <input type="date" name="d" id="dt">
+                <span class="dh" id="dh">Opsional</span>
+                <button type="button" class="dcl" id="dcl" aria-label="Hapus tanggal" title="Hapus tanggal" hidden>
+                  <svg class="ic-s" aria-hidden="true"><use href="#ic-close"/></svg>
+                </button>
+                <svg class="dic" aria-hidden="true"><use href="#ic-cal"/></svg>
+              </span>
+            </div>
           </div>
           <div class="fld">
-            <label for="dt">Tanggal acara</label>
-            <span class="dw" id="dw">
-              <input type="date" name="d" id="dt">
-              <span class="dh" id="dh">Pilih tanggal (opsional)</span>
-              <button type="button" class="dcl" id="dcl" aria-label="Hapus tanggal" title="Hapus tanggal" hidden>
-                <svg class="ic-s" aria-hidden="true"><use href="#ic-close"/></svg>
-              </button>
-              <svg class="dic" aria-hidden="true"><use href="#ic-cal"/></svg>
-            </span>
-          </div>
-          <div class="fld">
-            <label for="fm">Lokasi atau catatan (opsional)</label>
-            <textarea id="fm" name="m" rows="3" maxlength="300" placeholder="Contoh: Denpasar, perkiraan jam mulai, atau kebutuhan khusus"></textarea>
+            <label for="fm">Catatan (opsional)</label>
+            <textarea id="fm" name="m" rows="2" maxlength="300" placeholder="Lokasi, jam mulai, atau kebutuhan khusus"></textarea>
           </div>
           <details class="wa-prev" id="wap">
             <summary><svg class="ic-s" aria-hidden="true"><use href="#ic-info"/></svg><span>Pratinjau pesan WhatsApp</span></summary>
             <pre id="wap-txt"></pre>
           </details>
           <button class="btn" type="submit" id="sb"><svg class="wi" aria-hidden="true"><use href="#wi"/></svg><span>Lanjut ke WhatsApp</span></button>
-          <p class="fm-note">Pesan bisa kamu periksa dan edit kembali sebelum dikirim di WhatsApp.</p>
         </form>
       </div>
     </div>

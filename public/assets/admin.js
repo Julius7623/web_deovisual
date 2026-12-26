@@ -9,9 +9,9 @@ const clearTok=()=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(K
 const call=async(p,o={})=>{try{const r=await fetch(p,{...o,headers:{...(o.headers||{}),authorization:'Bearer '+tok,'content-type':'application/json'}});let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}catch(_){return{ok:false,status:0,data:null}}};
 /*END API*/
 const STAT={
- pending:{lab:'Menunggu',badge:'Menunggu',cls:'wa',hint:'Ulasan baru. Belum tampil di web.',empty:['Belum ada ulasan baru','Kalau ada pengunjung yang menulis ulasan, muncul di sini.']},
- approved:{lab:'Tampil',badge:'Tampil di web',cls:'ok',hint:'Ulasan ini sedang tampil di web untuk semua pengunjung.',empty:['Belum ada ulasan yang tampil','Ulasan yang kamu tampilkan akan muncul di sini dan di web.']},
- hidden:{lab:'Tersembunyi',badge:'Disembunyikan',cls:'no',hint:'Tidak tampil di web, tapi masih tersimpan. Bisa ditampilkan lagi kapan saja.',empty:['Tidak ada ulasan yang disembunyikan','Ulasan yang kamu sembunyikan akan masuk ke sini.']}};
+ pending:{lab:'Menunggu',badge:'Menunggu',cls:'wa',hint:'Ulasan baru, belum tampil di web.',empty:['Belum ada ulasan baru','Ulasan dari pengunjung akan muncul di sini.']},
+ approved:{lab:'Tampil',badge:'Tampil di web',cls:'ok',hint:'Sedang tampil untuk pengunjung.',empty:['Belum ada ulasan tampil','Ulasan yang kamu setujui akan muncul di sini.']},
+ hidden:{lab:'Tersembunyi',badge:'Disembunyikan',cls:'no',hint:'Tersimpan, tidak tampil di web.',empty:['Tidak ada yang disembunyikan','Ulasan yang disembunyikan masuk ke sini.']}};
 const tgl=t=>new Date(t*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const why=r=>r.status===429?'Terlalu banyak percobaan salah. Tunggu 15 menit.':r.status===401?'Kata sandi salah. Periksa lagi huruf besar dan kecilnya.':r.status===503?'Kata sandi admin belum diatur di Cloudflare. Hubungi pemilik web.':r.status===0?'Tidak bisa terhubung. Periksa internet kamu lalu coba lagi.':'Ada masalah di server. Coba lagi sebentar lagi.';
 
@@ -81,27 +81,21 @@ $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu ka
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else toast(why(r),'err')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load()});
 
-// sinkronisasi tema terang/gelap identik dengan halaman utama (smooth View Transitions + pop ikon)
-const root=document.documentElement,tc=$('#tc'),tbtn=$('#tt');
+// sinkronisasi tema terang/gelap identik dengan halaman utama (single-clock, menjaga blur tetap halus)
+const root=document.documentElement,tbtn=$('#tt');
 const syncTheme=()=>{
  const light=root.dataset.theme==='light';
- if(tc)tc.content=light?'#fafaf8':'#0e0e0e';
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };syncTheme();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
-let vtSeq=0,txTm;
+let txTm;
 const switchTheme=(t,save)=>{
- const seq=++vtSeq,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(rm){setTheme(t,save);return}
- if(document.startViewTransition){
-  root.classList.add('vt-theme','no-tx');
-  const vt=document.startViewTransition(()=>{setTheme(t,save)});
-  const clean=()=>{if(seq===vtSeq)root.classList.remove('vt-theme','no-tx')};
-  vt.finished.then(clean,clean);
- }else{
-  clearTimeout(txTm);root.classList.add('tx');setTheme(t,save);
-  txTm=setTimeout(()=>{if(seq===vtSeq)root.classList.remove('tx')},300);
- }
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTheme(t,save);return}
+ clearTimeout(txTm);
+ root.classList.add('tx');
+ void root.offsetWidth;
+ setTheme(t,save);
+ txTm=setTimeout(()=>root.classList.remove('tx'),270);
 };
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
 if(tbtn)tbtn.onclick=()=>{const next=root.dataset.theme==='light'?'dark':'light';tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop');switchTheme(next,true)};

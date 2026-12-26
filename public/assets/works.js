@@ -61,7 +61,7 @@ const list=async()=>{const box=$('#wl'),r=await call('/api/works');const items=(
   ub.onclick=()=>{edit.hidden=!edit.hidden;ub.textContent=edit.hidden?'Ubah':'Tutup'};
   const r=el('div',{className:'wi'},[el('div',{className:'wt'},[el('img',{src:w.thumb,alt:'',loading:'lazy',draggable:'false'}),el('span',{},[el('b',{text:w.title}),el('small',{text:(w.video?'Video · ':'')+w.category})]),ub,grip]),edit]);
   r.dataset.id=w.id;grip.onpointerdown=e=>drag(e,r,grip);grip.onkeydown=e=>key(e,r,grip);return r};
- box.replaceChildren(...zone('Tampil di "Semua"','Muncul di tab pertama galeri web. Geser garis tiga untuk mengurutkan.',items.filter(w=>w.inall!==0).map(row),true),...zone('Hanya di kategori','Cuma muncul kalau pengunjung memilih kategorinya.',items.filter(w=>w.inall===0).map(row),false))};
+ box.replaceChildren(...zone('Tampil di "Semua"','Tab pertama galeri. Geser ≡ untuk urutkan.',items.filter(w=>w.inall!==0).map(row),true),...zone('Hanya di kategori','Tampil saat kategorinya dipilih.',items.filter(w=>w.inall===0).map(row),false))};
 let saving=Promise.resolve();
 const state=()=>{const rows=[...$('#wl').querySelectorAll('.wi')];return JSON.stringify({order:rows.map(r=>+r.dataset.id),all:rows.filter(r=>r.parentNode.dataset.all).map(r=>+r.dataset.id)})};
 const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.ok)toast('Urutan disimpan.');else{toast('Gagal menyimpan urutan.','err');list()}})};
