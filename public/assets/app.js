@@ -50,15 +50,33 @@ const img=(src,alt,eager,src2)=>{
  return i;
 };
 
-// tab / filter dengan indikator garis geser halus
+// tab / filter dengan indikator garis geser & fade tepi dinamis saat bisa digeser
 const SEGS=new Set();addEventListener('resize',()=>SEGS.forEach(s=>{if(s.box.isConnected)s.fn();else SEGS.delete(s)}));
-const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('ready');box.setAttribute('role','tablist');const th=el('i',{className:'th'});box.append(th);
- const mv=()=>{const b=box.querySelector('button.on');if(!b)return;th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft}px)`};
+const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('ready','fade-l','fade-r');box.setAttribute('role','tablist');const th=el('i',{className:'th'});box.append(th);
+ const fade=()=>{const max=box.scrollWidth-box.clientWidth;box.classList.toggle('fade-l',max>2&&box.scrollLeft>2);box.classList.toggle('fade-r',max>2&&box.scrollLeft<max-2)};
+ const mv=()=>{const b=box.querySelector('button.on');if(b){th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft}px)`}fade()};
  const btns=[];
  const pick=(i,user)=>{btns.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-selected',k===i);x.tabIndex=k===i?0:-1});mv();if(user){const b=btns[i];box.scrollTo({left:b.offsetLeft-(box.clientWidth-b.offsetWidth)/2,behavior:'smooth'});fn(i,false)}};
  names.forEach((n,i)=>{const b=el('button',{type:'button',role:'tab',text:n});b.onclick=()=>{if(!b.classList.contains('on'))pick(i,true)};btns.push(b);box.append(b)});
  box.onkeydown=e=>{const k=btns.findIndex(x=>x.classList.contains('on'));let j=-1;if(e.key==='ArrowRight')j=(k+1)%btns.length;if(e.key==='ArrowLeft')j=(k-1+btns.length)%btns.length;if(e.key==='Home')j=0;if(e.key==='End')j=btns.length-1;if(j>=0){e.preventDefault();pick(j,true);btns[j].focus({preventScroll:true})}};
+ box.addEventListener('scroll',fade,{passive:true});
  pick(first,false);fn(first,true);requestAnimationFrame(()=>{mv();requestAnimationFrame(()=>box.classList.add('ready'))});SEGS.add({box,fn:mv})};
+
+// scroll-reveal halus (sekali muncul, tidak menyembunyikan konten yang sudah lewat / hero)
+const rvIO=('IntersectionObserver' in window)&&!matchMedia('(prefers-reduced-motion:reduce)').matches
+ ? new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}})},{rootMargin:'0px 0px -16px 0px',threshold:.01})
+ : null;
+const reveal=(nodes,stagger=false)=>{
+ if(!rvIO)return;
+ [].concat(nodes).filter(Boolean).forEach((n,i)=>{
+  if(n.classList.contains('rv')||n.classList.contains('in'))return;
+  const r=n.getBoundingClientRect();
+  if(r.top<innerHeight*.96){return}
+  n.classList.add('rv');
+  if(stagger){const st=i%3;if(st)n.dataset.st=String(st)}
+  rvIO.observe(n);
+ });
+};
 
 const swap=(box,fn)=>{clearTimeout(box._a);clearTimeout(box._b);const h=box.offsetHeight;box.style.height=h+'px';box.style.overflow='hidden';box.classList.add('out');
  box._a=setTimeout(()=>{fn();box.style.height='auto';const nh=box.offsetHeight;box.style.height=h+'px';void box.offsetHeight;box.style.height=nh+'px';box.classList.remove('out');box._b=setTimeout(()=>{box.style.height='';box.style.overflow=''},280)},90)};
@@ -350,6 +368,7 @@ Promise.all([
   if(D.count){
    $('#rs').append(el('b',{text:D.avg.toFixed(1).replace('.',',')}),stars(Math.round(D.avg)),el('span',{text:'('+D.count+' ulasan)'}));
    D.items.forEach(r=>$('#rl').append(card(r)));$('#rl').dataset.n=String(Math.min($('#rl').children.length,3));
+   reveal([...$('#rl').children],true);
    let off=D.items.length;
    if(off<D.count){
     const first=off,more=el('button',{className:'btn sm ghost',type:'button',text:'Lihat lebih banyak'}),less=el('button',{className:'btn sm quiet',type:'button',text:'Lebih sedikit'});
@@ -453,6 +472,11 @@ Promise.all([
  };
 
  $('#ft').textContent='\u00A9 '+new Date().getFullYear()+' '+B;
+ // aktifkan fade scroll halus per kelompok elemen di bawah layar awal
+ reveal($$('#karya .item'),true);
+ reveal([$('#ab .ab-side'),...$$('#ab .ab-cap')],true);
+ reveal($$('#pb .pc'),true);
+ reveal([$('#kontak .cg-info'),$('#f')],true);
 });
 
 // lightbox dengan ikon jelas & slide arah (display:none saat tertutup agar tidak memengaruhi chrome browser)

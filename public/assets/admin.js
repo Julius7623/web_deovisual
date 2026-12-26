@@ -101,5 +101,10 @@ matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=n
 if(tbtn)tbtn.onclick=()=>{const next=root.dataset.theme==='light'?'dark':'light';tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop');switchTheme(next,true)};
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
 
+// fade tepi atas header saat halaman di-scroll (selaras dengan website utama)
+const topEl=$('.top');let scrTick=0;
+const onTopScr=()=>{scrTick=0;if(topEl)topEl.classList.toggle('s',scrollY>8)};
+addEventListener('scroll',()=>{if(!scrTick){scrTick=1;requestAnimationFrame(onTopScr)}},{passive:true});onTopScr();
+
 tok=readTok();
 if(tok){view('loading');load().then(r=>{if(r.ok)view('panel');else{clearTok();tok='';view('login');setLoginErr(r.status===401?'Silakan masuk lagi.':why(r))}})}else view('login');
