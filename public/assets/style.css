@@ -186,17 +186,14 @@ p{text-wrap:pretty}
 
 /* ---------- Header ---------- */
 header{
-  position:fixed;inset:0 0 auto;z-index:40;
-  padding-top:env(safe-area-inset-top);
+  position:fixed;left:0;right:0;top:-120px;z-index:40;
+  padding-top:calc(120px + env(safe-area-inset-top));
   background:var(--bg);
   border-bottom:1px solid transparent;
-  transition:border-color var(--d2) var(--ease),background-color var(--d2) var(--ease);
+  transform:translateZ(0);
+  transition:border-color var(--d2) var(--ease);
 }
 header.s{border-bottom-color:var(--hair)}
-header::before{
-  content:"";position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:240px;
-  background:var(--bg);pointer-events:none;z-index:-1;
-}
 
 .nav{
   display:flex;align-items:center;justify-content:space-between;
@@ -226,15 +223,12 @@ nav#nv a[aria-current]::after{
 .mbnav{display:none}
 @media(max-width:740px){
   .mbnav{
-    position:fixed;left:0;right:0;bottom:0;z-index:45;
-    display:grid;grid-template-columns:repeat(4,1fr);
-    padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));
+    position:fixed;left:0;right:0;bottom:-160px;z-index:45;
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+    padding:4px 4px calc(164px + env(safe-area-inset-bottom,0px));
     background:var(--bg);
     border-top:1px solid var(--hair);
-  }
-  .mbnav::after{
-    content:"";position:absolute;left:0;right:0;top:calc(100% - 2px);height:240px;
-    background:var(--bg);pointer-events:none;z-index:-1;
+    transform:translateZ(0);
   }
   .mbnav a{
     position:relative;
@@ -358,28 +352,30 @@ img.im.er{visibility:hidden}
 
 /* ---------- Tab / Filter ---------- */
 .seg{
-  position:relative;display:inline-flex;align-items:center;gap:4px;
+  position:relative;display:flex;align-items:stretch;gap:4px;
   border-bottom:1px solid var(--hair);
-  overflow-x:auto;scrollbar-width:none;max-width:100%;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scrollbar-width:none;max-width:100%;
 }
 .seg::-webkit-scrollbar{display:none}
 .seg .th{
-  position:absolute;left:0;bottom:-1px;height:1.5px;width:0;
+  position:absolute;left:0;bottom:0;height:2px;width:0;
   background:var(--text);pointer-events:none;
 }
 .seg.ready .th{transition:transform var(--d2) var(--ease),width var(--d2) var(--ease)}
 .seg button{
   position:relative;z-index:1;flex:none;border:0;background:none;
-  color:var(--mute);min-height:38px;padding:0 12px 4px;
-  font:400 .875rem var(--f);cursor:pointer;white-space:nowrap;
+  color:var(--mute);min-height:40px;padding:0 12px 2px;
+  font:400 .875rem/1 var(--f);cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;
   transition:color var(--d1);
 }
 .seg button.on{color:var(--text);font-weight:500}
 
-.seg.sg{border:0;gap:6px;margin-bottom:var(--s5)}
+.seg.sg{border:0;gap:6px;margin-bottom:var(--s5);padding:1px 0}
 .seg.sg .th{display:none}
 .seg.sg button{
-  min-height:34px;padding:0 13px;border-radius:var(--r);
+  min-height:36px;padding:0 13px;border-radius:var(--r);
   border:1px solid var(--line);background:transparent;
   font-size:.84375rem;color:var(--mute);
   transition:background-color var(--d1),border-color var(--d1),color var(--d1),transform .12s;
@@ -787,7 +783,7 @@ input.bad,input.bad:focus,textarea.bad,textarea.bad:focus{border-color:var(--bad
   transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease);
 }
 .toast.show{opacity:1;transform:none}
-.toast.is-err{background:var(--bad);color:#fff}
+.toast.is-err{background:#b92b21;color:#fff}
 @media(max-width:740px){
   .toast{
     left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));
@@ -851,9 +847,16 @@ footer{
 ::view-transition-group(ph){animation-duration:.38s;animation-timing-function:cubic-bezier(.22,1,.36,1);overflow:clip;border-radius:var(--r-img)}
 ::view-transition-old(ph),::view-transition-new(ph){height:100%;object-fit:cover}
 html.vt-photo::view-transition-old(root),html.vt-photo::view-transition-new(root){animation-duration:.22s}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+
+/* Transisi tema atomik: semua elemen (header, tombol, kartu, teks, nav) berubah serempak 100% sinkron */
+html.no-tx,html.no-tx *,html.no-tx *::before,html.no-tx *::after{transition:none!important}
+@keyframes vtFade{from{opacity:0}to{opacity:1}}
+html.vt-theme::view-transition-group(root){animation-duration:.26s}
+html.vt-theme::view-transition-old(root){animation:none;mix-blend-mode:normal}
+html.vt-theme::view-transition-new(root){animation:vtFade .26s var(--io) both;mix-blend-mode:normal}
 html.tx,html.tx *,html.tx *::before,html.tx *::after{
-  transition:background-color .26s var(--io),color .26s var(--io),border-color .26s var(--io),fill .26s var(--io),stroke .26s var(--io)!important;
+  transition:background-color .26s var(--io),color .26s var(--io),border-color .26s var(--io),fill .26s var(--io),stroke .26s var(--io),box-shadow .26s var(--io)!important;
+  transition-delay:0s!important;
 }
 
 /* ---------- Hover ---------- */

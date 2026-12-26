@@ -340,7 +340,7 @@ Promise.all([
   if(!r0.ok||!r0.data||!Array.isArray(r0.data.items))return;
   const D=r0.data;
   rsec.hidden=false;
-  const nvu=$('#nvu');if(nvu)nvu.hidden=false;
+  const nvu=$('#nvu'),mbu=$('#mbu');if(nvu)nvu.hidden=false;if(mbu)mbu.hidden=false;
   const stars=n=>el('span',{className:'stars',role:'img','aria-label':n+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(n)),el('i',{text:'\u2605'.repeat(5-n)})]);
   const card=r=>{
    const d=new Date(r.date*1000);
@@ -517,7 +517,7 @@ addEventListener('keydown',e=>{
  if(e.key==='Tab'){const f=[...lb.querySelectorAll(FOC)].filter(x=>!x.disabled&&x.getClientRects().length),a=document.activeElement,i=f.indexOf(a);if(!f.length)return;if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}
 });
 
-// tema dengan label aksesibilitas dinamis
+// tema dengan transisi atomik serempak (tanpa elemen yang duluan atau terlambat)
 const root=document.documentElement,tc=$('#tc'),tbtn=$('#tt');
 const sync=()=>{
  const light=root.dataset.theme==='light';
@@ -525,7 +525,20 @@ const sync=()=>{
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };sync();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(e){}}sync()};
-const switchTheme=(t,save)=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>setTheme(t,save));else{root.classList.add('tx');setTheme(t,save);setTimeout(()=>root.classList.remove('tx'),300)}};
+let vtSeq=0,txTm;
+const switchTheme=(t,save)=>{
+ const seq=++vtSeq,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(rm){setTheme(t,save);return}
+ if(document.startViewTransition){
+  root.classList.add('vt-theme','no-tx');
+  const vt=document.startViewTransition(()=>{setTheme(t,save)});
+  const clean=()=>{if(seq===vtSeq)root.classList.remove('vt-theme','no-tx')};
+  vt.finished.then(clean,clean);
+ }else{
+  clearTimeout(txTm);root.classList.add('tx');setTheme(t,save);
+  txTm=setTimeout(()=>{if(seq===vtSeq)root.classList.remove('tx')},300);
+ }
+};
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
 if(tbtn)tbtn.onclick=()=>{
  const next=root.dataset.theme==='light'?'dark':'light';
@@ -561,7 +574,8 @@ addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(onScr)}},{pass
   raf=0;if(lock)return;
   if(prefId){const s=$('#'+prefId),t=s?s.getBoundingClientRect().top:-999;if(t>-40&&t<innerHeight*.6){set(prefId);return}prefId=null}
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){set('kontak');return}
-  const y=scrollY+((document.querySelector('header')||{}).offsetHeight||60)+48;let found=null;
+  const hdEl=document.querySelector('header');
+  const y=scrollY+Math.max(0,hdEl?hdEl.getBoundingClientRect().bottom:60)+48;let found=null;
   ids.forEach(id=>{const s=$('#'+id);if(s&&!s.hidden&&s.offsetParent!==null&&s.getBoundingClientRect().top+scrollY<=y)found=id});
   set(found);
  };
