@@ -68,7 +68,8 @@ const ask=(head,msg,yes,danger)=>new Promise(res=>{const dlg=$('#dlg');if(!dlg.s
 const confirmDel=it=>ask('Hapus ulasan ini?','Ulasan dari \u201C'+it.name+'\u201D akan dihapus selamanya dan tidak bisa dikembalikan. Kalau cuma tidak ingin ditampilkan, pilih \u201CSembunyikan\u201D saja.','Ya, hapus',true);
 async function remove(it){if(!await confirmDel(it)){load();return}const r=await call('/api/admin/reviews/'+it.id,{method:'DELETE'});if(r.ok)toast('Ulasan dihapus.');else if(r.status===401){logout(why(r));return}else toast('Gagal menghapus. Coba lagi.','err');load()}
 
-async function load(){const r=await call('/api/admin/reviews?status='+cur);if(r.ok)draw(r.data);return r}
+let lastLoad=0;
+async function load(){const r=await call('/api/admin/reviews?status='+cur);if(r.ok){lastLoad=Date.now();draw(r.data)}return r}
 
 $('#tk').addEventListener('input',()=>{if($('#pwb').classList.contains('bad'))setLoginErr('')});
 $('#eye').onclick=()=>{const i=$('#tk'),s=i.type==='password';i.type=s?'text':'password';$('#eye').textContent=s?'Sembunyikan':'Tampilkan';$('#eye').setAttribute('aria-pressed',s)};
@@ -78,7 +79,7 @@ $('#lg').onsubmit=async e=>{e.preventDefault();const v=$('#tk').value.trim(),b=$
  if(r.ok){saveTok(tok,$('#rm').checked);view('panel');toast('Berhasil masuk ke dashboard')}else{tok='';setLoginErr(why(r))}};
 $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu kata sandi untuk masuk lagi.','Ya, keluar')){logout('');toast('Sudah keluar dari dashboard')}};
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else toast(why(r),'err')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load()});
 
 // sinkronisasi tema terang/gelap identik dengan halaman utama (smooth View Transitions + pop ikon)
 const root=document.documentElement,tc=$('#tc'),tbtn=$('#tt');

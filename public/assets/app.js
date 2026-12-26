@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,o={},k=[])=>{const e=document.createElement(t);for(const a in o){if(a==='text')e.textContent=o[a];else if(a==='className')e.className=o[a];else e.setAttribute(a,o[a])}[].concat(k).forEach(c=>c&&e.append(c));return e};
 const ic=(id,cls='ic-s')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);s.append(u);return s};
-const get=u=>fetch(u).then(r=>r.json()).catch(()=>({items:[]}));
+const get=u=>fetch(u).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));
 const CATS=["Wedding","Pernikahan Adat","Ulang Tahun","Upacara","Yearbook","Graduation","Mingle Booth","Lainnya"];
 const NB='\u00A0',yt=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
 const safe=u=>/^https?:\/\//.test(u||'');
@@ -67,7 +67,7 @@ let list=[],listBtns=[],cur=0;
 
 Promise.all([
  get('/content/settings.json'),
- Promise.all([get('/content/portfolio.json'),get('/api/works')]).then(([a,b])=>b.seeded?{...a,items:b.items}:a),
+ get('/api/works').then(b=>b&&b.seeded?b:get('/content/portfolio.json')),
  get('/content/packages.json')
 ]).then(([S,P,K])=>{
  const B=S.brand||'Studio',num=(()=>{let n=String(S.whatsapp||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n})();
@@ -98,7 +98,7 @@ Promise.all([
    addRow('WhatsApp',[el('a',{href:wa(S.wa_greeting||''),target:'_blank',rel:'noopener noreferrer',text:fmtPhone(num)}),cpBtn]);
   }
   if(safe(S.instagram))addRow('Instagram',[el('a',{href:S.instagram,target:'_blank',rel:'noopener noreferrer',text:igHandle(S.instagram)||'Instagram'})]);
-  if(S.email)addRow('Email',[el('a',{href:'mailto:'+S.email,text:S.email})]);
+  if(S.email&&/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(S.email))addRow('Email',[el('a',{href:'mailto:'+S.email,text:S.email})]);
   addRow('Lokasi',[document.createTextNode(S.location||'Bali, Indonesia')]);
  }
 
@@ -392,7 +392,15 @@ Promise.all([
    if(bad)return;
    btn.disabled=true;lb.textContent='Mengirim\u2026';
    const r=await api('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.n.value,rating:rate,text:f.t.value,website:f.website.value})});
-   if(r.ok){const ok=el('p',{className:'rw-ok',role:'status'});ok.innerHTML='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';ok.append(document.createTextNode('Terima kasih, ulasanmu sudah diterima dan akan muncul setelah kami setujui.'));rf.replaceChildren(ok);toast('Ulasan terkirim')}
+   if(r.ok){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','ck');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const c1=document.createElementNS('http://www.w3.org/2000/svg','circle');c1.setAttribute('cx','12');c1.setAttribute('cy','12');c1.setAttribute('r','10');
+    const p1=document.createElementNS('http://www.w3.org/2000/svg','path');p1.setAttribute('d','M7 12.5l3.2 3.2L17 9');
+    svg.append(c1,p1);
+    const ok=el('p',{className:'rw-ok',role:'status'},[svg,document.createTextNode('Terima kasih, ulasanmu sudah diterima dan akan muncul setelah kami setujui.')]);
+    rf.replaceChildren(ok);toast('Ulasan terkirim');
+   }
    else{er.replaceChildren(ic('ic-alert','ic-s'),el('span',{text:(r.data&&r.data.message)||'Gagal mengirim. Coba lagi nanti.'}));btn.disabled=false;lb.textContent='Kirim ulasan'}
   };
  })();
@@ -442,7 +450,7 @@ Promise.all([
   if(v.length<2){setErr(fn,'Nama minimal 2 karakter.');fn.focus();return}
   setErr(fn,'');
   const sb=$('#sb'),st=sb.querySelector('span');
-  window.open(wa(buildWaMsg()),'_blank','noopener');
+  window.open(wa(buildWaMsg()),'_blank','noopener,noreferrer');
   st.textContent='Membuka WhatsApp\u2026';
   toast('Pesan siap dikirim di WhatsApp');
   setTimeout(()=>st.textContent='Lanjut ke WhatsApp',2400);

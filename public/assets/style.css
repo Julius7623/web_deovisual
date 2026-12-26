@@ -4,6 +4,7 @@
    ========================================================================== */
 :root{
   --bg:#0e0e0e;
+  --bar:rgba(14,14,14,.78);
   --sf:#151515;
   --sf2:#1c1c1c;
   --sf3:#252525;
@@ -45,6 +46,7 @@
 
 :root[data-theme=light]{
   --bg:#fafaf8;
+  --bar:rgba(250,250,248,.8);
   --sf:#ffffff;
   --sf2:#f2f2ee;
   --sf3:#e7e7e2;
@@ -184,14 +186,22 @@ p{text-wrap:pretty}
 :root[data-theme=light] #tt .sun{display:block}
 :root[data-theme=light] #tt .moon{display:none}
 
-/* ---------- Header ---------- */
+/* ---------- Header (Translucent halus seperti native iOS bar) ---------- */
 header{
-  position:fixed;left:0;right:0;top:-120px;z-index:40;
-  padding-top:calc(120px + env(safe-area-inset-top));
-  background:var(--bg);
+  position:fixed;inset:0 0 auto;z-index:40;
+  padding-top:env(safe-area-inset-top);
+  background:var(--bar);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
+  backdrop-filter:blur(20px) saturate(145%);
   border-bottom:1px solid transparent;
-  transform:translateZ(0);
   transition:border-color var(--d2) var(--ease);
+}
+header::before{
+  content:"";position:absolute;left:0;right:0;bottom:100%;height:160px;
+  background:var(--bar);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
+  backdrop-filter:blur(20px) saturate(145%);
+  pointer-events:none;z-index:-1;
 }
 header.s{border-bottom-color:var(--hair)}
 
@@ -226,7 +236,9 @@ nav#nv a[aria-current]::after{
     position:fixed;left:0;right:0;bottom:-160px;z-index:45;
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
     padding:4px 4px calc(164px + env(safe-area-inset-bottom,0px));
-    background:var(--bg);
+    background:var(--bar);
+    -webkit-backdrop-filter:blur(20px) saturate(145%);
+    backdrop-filter:blur(20px) saturate(145%);
     border-top:1px solid var(--hair);
     transform:translateZ(0);
   }
@@ -884,6 +896,15 @@ html.tx,html.tx *,html.tx *::before,html.tx *::after{
 }
 
 /* ---------- Aksesibilitas ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--bar:#0e0e0e}
+  :root[data-theme=light]{--bar:#fafaf8}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root{--bar:#0e0e0e}
+  :root[data-theme=light]{--bar:#fafaf8}
+  header,.mbnav{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }

@@ -2,14 +2,22 @@
 let queue=[],busy=false;
 const auth=()=>({authorization:'Bearer '+tok});
 const markBad=inp=>{if(!inp)return;inp.classList.add('bad');shakeEl(inp);inp.focus()};
-// WebP lossy: mutu 82 (foto) / 78 (kecil), turun hanya kalau berkas masih terlalu besar
+// WebP sweet-spot untuk D1 5GB Free Tier: foto 1600px <= 380KB (q80), thumb 720px <= 120KB (q76)
 let enc;
 const encoder=()=>enc||(enc=Promise.all([import('/vendor/webp_enc.js'),import('/vendor/webp_meta.js')]).then(async([m,d])=>({lib:await m.default(),def:d.defaultOptions})));
-const shrink=async(file,side,limit,quality)=>{const {lib,def}=await encoder(),bm=await createImageBitmap(file,{imageOrientation:'from-image'});let s=Math.min(1,side/Math.max(bm.width,bm.height)),q=quality;
- for(;;){const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);
-  const out=lib.encode(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{...def,quality:q,use_sharp_yuv:1});
-  if(out.length<=limit)return{blob:new Blob([out],{type:'image/webp'}),canvas:c};
-  if(q>70)q-=4;else s*=.85}};
+const shrink=async(file,side,limit,quality)=>{
+ const {lib,def}=await encoder(),bm=await createImageBitmap(file,{imageOrientation:'from-image'});
+ try{
+  let s=Math.min(1,side/Math.max(bm.width,bm.height)),q=quality;
+  for(;;){
+   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));
+   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);
+   const out=lib.encode(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{...def,quality:q,use_sharp_yuv:1});
+   if(out.length<=limit)return{blob:new Blob([out],{type:'image/webp'}),canvas:c};
+   if(q>66)q-=4;else s*=.85;
+  }
+ }finally{bm.close()}
+};
 const field=(text,node)=>el('label',{text},[node]);
 const nameBox=v=>{const i=el('input',{type:'text',maxlength:'60',placeholder:'Contoh: Wisuda Ayu'});i.value=v||'';i.addEventListener('input',()=>i.classList.remove('bad'));return i};
 const catBox=v=>{const c=el('select',{},[...new Set([...CATS,v||CATS[0]])].map(c=>el('option',{text:c})));c.value=v||CATS[0];return c};
@@ -27,7 +35,9 @@ $('#wf').onchange=async e=>{const files=[...e.target.files];e.target.value='';
  if(!files.length)return;
  const pickLab=$('.pick span');const prevTxt=pickLab?pickLab.textContent:'Upload Foto';
  if(pickLab)pickLab.textContent='Menyiapkan…';
- for(const f of files){try{const t=await shrink(f,800,290000,78),full=await shrink(f,2000,900000,82);
+ for(const f of files){
+  if(f.size>25*1024*1024){toast('File "'+f.name+'" terlalu besar (maks 25 MB).','err');continue}
+  try{const t=await shrink(f,720,120000,76),full=await shrink(f,1600,380000,80);
   const title=nameBox(),cat=catBox(),it={title,cat,full:full.blob,thumb:t.blob};t.canvas.className='prev';
   const rm=el('button',{type:'button',className:'b b-del'},[ic('ic-trash','ic-s'),el('span',{text:'Batalkan foto ini'})]);rm.onclick=()=>{queue=queue.filter(x=>x!==it);paint()};
   it.node=el('article',{className:'rc'},[t.canvas,field('Nama foto',title),field('Masuk ke kategori',cat),rm]);queue.push(it);paint()}
