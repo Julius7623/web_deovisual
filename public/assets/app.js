@@ -62,9 +62,9 @@ const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('r
  box.addEventListener('scroll',fade,{passive:true});
  pick(first,false);fn(first,true);requestAnimationFrame(()=>{mv();requestAnimationFrame(()=>box.classList.add('ready'))});SEGS.add({box,fn:mv})};
 
-// scroll-reveal halus (sekali muncul, tidak menyembunyikan konten yang sudah lewat / hero)
+// scroll-reveal halus (mulai lebih awal saat mendekati layar agar tidak mendadak)
 const rvIO=('IntersectionObserver' in window)&&!matchMedia('(prefers-reduced-motion:reduce)').matches
- ? new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}})},{rootMargin:'0px 0px -16px 0px',threshold:.01})
+ ? new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}})},{rootMargin:'0px 0px 40px 0px',threshold:.01})
  : null;
 const reveal=(nodes,stagger=false)=>{
  if(!rvIO)return;
