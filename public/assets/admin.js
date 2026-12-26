@@ -59,7 +59,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#pane
 
 // sinkronisasi tema terang/gelap dengan halaman utama
 const root=document.documentElement,tc=$('#tc');
-const syncTheme=()=>{if(tc)tc.content=root.dataset.theme==='light'?'#fbf8f1':'#0f0d08'};syncTheme();
+const syncTheme=()=>{if(tc)tc.content=root.dataset.theme==='light'?'#f8f7f4':'#0f0f10'};syncTheme();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
 const tbtn=$('#tt');if(tbtn)tbtn.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true);
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
