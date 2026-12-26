@@ -50,16 +50,16 @@ async function load(){const r=await call('/api/admin/reviews?status='+cur);if(r.
 
 $('#eye').onclick=()=>{const i=$('#tk'),s=i.type==='password';i.type=s?'text':'password';$('#eye').textContent=s?'Sembunyikan':'Tampilkan';$('#eye').setAttribute('aria-pressed',s)};
 $('#lg').onsubmit=async e=>{e.preventDefault();const v=$('#tk').value.trim(),b=$('#lgb'),er=$('#le');er.textContent='';
- if(!v){er.textContent='Isi kata sandi dulu.';$('#tk').focus();return}
+ if(!v){er.textContent='Isi kata sandi dulu.';const p=$('#tk').closest('.pw');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');$('#tk').focus();return}
  tok=v;b.disabled=true;b.textContent='Memeriksa\u2026';const r=await load();b.disabled=false;b.textContent='Masuk';
- if(r.ok){saveTok(tok,$('#rm').checked);view('panel')}else{tok='';er.textContent=why(r)}};
+ if(r.ok){saveTok(tok,$('#rm').checked);view('panel')}else{tok='';er.textContent=why(r);const p=$('#tk').closest('.pw');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}};
 $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu kata sandi untuk masuk lagi.','Ya, keluar'))logout('')};
 $('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.textContent='Perbarui';if(!r.ok)toast(why(r))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)load()});
 
 // sinkronisasi tema terang/gelap dengan halaman utama
 const root=document.documentElement,tc=$('#tc');
-const syncTheme=()=>{if(tc)tc.content=root.dataset.theme==='light'?'#f7f5f0':'#121211'};syncTheme();
+const syncTheme=()=>{if(tc)tc.content=root.dataset.theme==='light'?'#fafaf8':'#0e0e0e'};syncTheme();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
 const tbtn=$('#tt');if(tbtn)tbtn.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true);
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});

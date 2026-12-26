@@ -1,1 +1,1 @@
-document.documentElement.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')
+(()=>{var d=document.documentElement,t,m,c;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}m=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');d.dataset.theme=m;c=document.getElementById('tc');if(c)c.content=m==='light'?'#fafaf8':'#0e0e0e'})();
