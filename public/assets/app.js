@@ -199,15 +199,14 @@ Promise.all([
     ]);
     cols.forEach((n,i)=>{
      const hl=/include/i.test(n);
-     card.append(el('div',{className:'pr'+(hl?' hl':'')},[
-      hl
-       ? el('div',{className:'pr-lbl'},[
-          el('div',{className:'pr-lbl-top'},[el('span',{text:'Paket lengkap'}),el('span',{className:'pr-badge',text:'Lebih hemat'})]),
-          el('small',{text:'Foto + video'})
-         ])
-       : el('span',{text:n}),
-      el('b',{text:fmt(val(vs[i]))})
-     ]));
+     if(hl){
+      card.append(el('div',{className:'pr hl'},[
+       el('div',{className:'pr-top'},[el('span',{text:'Paket lengkap'}),el('b',{text:fmt(val(vs[i]))})]),
+       el('div',{className:'pr-sub'},[el('small',{text:'Foto + video'}),el('span',{className:'pr-badge',text:'Lebih hemat'})])
+      ]));
+     }else{
+      card.append(el('div',{className:'pr'},[el('span',{text:n}),el('b',{text:fmt(val(vs[i]))})]));
+     }
     });
     card.append(el('a',{className:'btn ghost',href:order(c,v,r),target:'_blank',rel:'noopener noreferrer',text:'Booking paket ini'}));
     g.append(card);
@@ -336,7 +335,8 @@ Promise.all([
  const copy=el('div',{className:'ab-copy'},[
   el('p',{className:'eyebrow',text:'02 / Tentang Studio'}),
   el('h2',{className:'h2',text:S.about_title||'Tentang kami'}),
-  el('p',{className:'ab-txt',text:S.about_text||''})
+  el('p',{className:'ab-txt',text:S.about_text||''}),
+  el('a',{className:'ab-cta',href:'#kontak',text:'Diskusikan konsep acaramu \u2192'})
  ]);
 
  if(S.about_image){
@@ -425,7 +425,7 @@ addEventListener('keydown',e=>{
 
 // tema
 const root=document.documentElement,tc=$('#tc');
-const sync=()=>tc.content=root.dataset.theme==='light'?'#f8f7f4':'#0f0f10';sync();
+const sync=()=>tc.content=root.dataset.theme==='light'?'#f7f5f0':'#121211';sync();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(e){}}sync()};
 const switchTheme=(t,save)=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>setTheme(t,save));else{root.classList.add('tx');setTheme(t,save);setTimeout(()=>root.classList.remove('tx'),400)}};
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
