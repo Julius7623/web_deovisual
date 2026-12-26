@@ -5,9 +5,8 @@
 :root{
   color-scheme:dark;
   --bg:#0e0e0e;
-  --f1:rgba(14,14,14,.42);
-  --f2:rgba(14,14,14,.16);
-  --f3:rgba(14,14,14,.04);
+  --f1:rgba(14,14,14,.28);
+  --f2:rgba(14,14,14,.09);
   --sf:#151515;
   --sf2:#1c1c1c;
   --sf3:#252525;
@@ -37,9 +36,8 @@
 :root[data-theme=light]{
   color-scheme:light;
   --bg:#fafaf8;
-  --f1:rgba(250,250,248,.48);
-  --f2:rgba(250,250,248,.18);
-  --f3:rgba(250,250,248,.05);
+  --f1:rgba(250,250,248,.34);
+  --f2:rgba(250,250,248,.11);
   --sf:#ffffff;
   --sf2:#f2f2ee;
   --sf3:#e7e7e2;
@@ -96,10 +94,10 @@ b{font-weight:500}
   background:var(--bg);pointer-events:none;z-index:-1;
 }
 .top::after{
-  content:"";position:absolute;left:0;right:0;top:100%;height:22px;
-  background:linear-gradient(to bottom,var(--f1) 0%,var(--f2) 38%,var(--f3) 72%,transparent 100%);
+  content:"";position:absolute;left:0;right:0;top:100%;height:10px;
+  background:linear-gradient(to bottom,var(--f1) 0%,var(--f2) 45%,transparent 100%);
   opacity:0;pointer-events:none;
-  transition:opacity .32s cubic-bezier(.25,.46,.45,.94);
+  transition:opacity .28s cubic-bezier(.25,.46,.45,.94);
 }
 .top.s::after{opacity:1}
 .top-in{
@@ -247,11 +245,18 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:8px;
   padding:4px 16px calc(164px + env(safe-area-inset-bottom,0px));
   background:var(--bg);border-top:1px solid var(--hair);
+  -webkit-transform:translateZ(0);
+  transform:translateZ(0);
+  box-shadow:0 36px 0 0 var(--bg);
 }
 .menu::before{
-  content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;
-  background:linear-gradient(to top,var(--f1) 0%,var(--f2) 38%,var(--f3) 72%,transparent 100%);
+  content:"";position:absolute;left:0;right:0;bottom:100%;height:10px;
+  background:linear-gradient(to top,var(--f1) 0%,var(--f2) 45%,transparent 100%);
   pointer-events:none;
+}
+.menu::after{
+  content:"";position:absolute;left:0;right:0;top:48px;bottom:-160px;z-index:-1;
+  background:var(--bg);pointer-events:none;
 }
 .menu .tab{
   position:relative;display:flex;align-items:center;justify-content:center;gap:7px;

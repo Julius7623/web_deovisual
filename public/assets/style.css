@@ -4,9 +4,8 @@
    ========================================================================== */
 :root{
   --bg:#0e0e0e;
-  --f1:rgba(14,14,14,.42);
-  --f2:rgba(14,14,14,.16);
-  --f3:rgba(14,14,14,.04);
+  --f1:rgba(14,14,14,.28);
+  --f2:rgba(14,14,14,.09);
   --sf:#151515;
   --sf2:#1c1c1c;
   --sf3:#252525;
@@ -48,9 +47,8 @@
 
 :root[data-theme=light]{
   --bg:#fafaf8;
-  --f1:rgba(250,250,248,.48);
-  --f2:rgba(250,250,248,.18);
-  --f3:rgba(250,250,248,.05);
+  --f1:rgba(250,250,248,.34);
+  --f2:rgba(250,250,248,.11);
   --sf:#ffffff;
   --sf2:#f2f2ee;
   --sf3:#e7e7e2;
@@ -203,10 +201,10 @@ header::before{
   background:var(--bg);pointer-events:none;z-index:-1;
 }
 header::after{
-  content:"";position:absolute;left:0;right:0;top:100%;height:22px;
-  background:linear-gradient(to bottom,var(--f1) 0%,var(--f2) 38%,var(--f3) 72%,transparent 100%);
+  content:"";position:absolute;left:0;right:0;top:100%;height:10px;
+  background:linear-gradient(to bottom,var(--f1) 0%,var(--f2) 45%,transparent 100%);
   opacity:0;pointer-events:none;
-  transition:opacity .32s cubic-bezier(.25,.46,.45,.94);
+  transition:opacity .28s cubic-bezier(.25,.46,.45,.94);
 }
 header.s{border-bottom-color:var(--hair)}
 header.s::after{opacity:1}
@@ -244,11 +242,18 @@ nav#nv a[aria-current]::after{
     padding:4px 4px calc(164px + env(safe-area-inset-bottom,0px));
     background:var(--bg);
     border-top:1px solid var(--hair);
+    -webkit-transform:translateZ(0);
+    transform:translateZ(0);
+    box-shadow:0 36px 0 0 var(--bg);
   }
   .mbnav::before{
-    content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;
-    background:linear-gradient(to top,var(--f1) 0%,var(--f2) 38%,var(--f3) 72%,transparent 100%);
+    content:"";position:absolute;left:0;right:0;bottom:100%;height:10px;
+    background:linear-gradient(to top,var(--f1) 0%,var(--f2) 45%,transparent 100%);
     pointer-events:none;
+  }
+  .mbnav::after{
+    content:"";position:absolute;left:0;right:0;top:50px;bottom:-160px;z-index:-1;
+    background:var(--bg);pointer-events:none;
   }
   .mbnav a{
     position:relative;
@@ -393,16 +398,16 @@ img.im.er{visibility:hidden}
 }
 .seg::-webkit-scrollbar{display:none}
 .seg.fade-r{
-  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 42px),rgba(0,0,0,.6) calc(100% - 22px),rgba(0,0,0,.18) calc(100% - 10px),transparent 100%);
-  mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 42px),rgba(0,0,0,.6) calc(100% - 22px),rgba(0,0,0,.18) calc(100% - 10px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 24px),rgba(0,0,0,.45) calc(100% - 10px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 24px),rgba(0,0,0,.45) calc(100% - 10px),transparent 100%);
 }
 .seg.fade-l{
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.18) 10px,rgba(0,0,0,.6) 22px,#000 42px,#000 100%);
-  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.18) 10px,rgba(0,0,0,.6) 22px,#000 42px,#000 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.45) 10px,#000 24px,#000 100%);
+  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.45) 10px,#000 24px,#000 100%);
 }
 .seg.fade-l.fade-r{
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.18) 10px,rgba(0,0,0,.6) 22px,#000 38px,#000 calc(100% - 38px),rgba(0,0,0,.6) calc(100% - 22px),rgba(0,0,0,.18) calc(100% - 10px),transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.18) 10px,rgba(0,0,0,.6) 22px,#000 38px,#000 calc(100% - 38px),rgba(0,0,0,.6) calc(100% - 22px),rgba(0,0,0,.18) calc(100% - 10px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.45) 10px,#000 22px,#000 calc(100% - 22px),rgba(0,0,0,.45) calc(100% - 10px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.45) 10px,#000 22px,#000 calc(100% - 22px),rgba(0,0,0,.45) calc(100% - 10px),transparent 100%);
 }
 .seg .th{
   position:absolute;left:0;bottom:0;height:2px;width:0;
