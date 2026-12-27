@@ -4,26 +4,29 @@
    ========================================================================== */
 :root{
   color-scheme:dark;
-  --bg:#0e0e0e;
-  --f1:rgba(14,14,14,.28);
-  --f2:rgba(14,14,14,.09);
-  --sf:#151515;
-  --sf2:#1c1c1c;
-  --sf3:#252525;
-  --line:rgba(255,255,255,.12);
-  --line-hi:rgba(255,255,255,.28);
-  --hair:rgba(255,255,255,.09);
-  --tx:#f3f3f0;
-  --mu:#989892;
-  --subtle:#73736d;
-  --star:#c9963e;
-  --bt:#f0f0ec;
+  --bg:#111110;
+  --f1:rgba(17,17,16,.32);
+  --f2:rgba(17,17,16,.10);
+  --sf:#181817;
+  --sf2:#222220;
+  --sf3:#2c2c29;
+  --line:rgba(244,244,240,.14);
+  --line-hi:rgba(244,244,240,.30);
+  --hair:rgba(244,244,240,.09);
+  --tx:#eeeeec;
+  --mu:#a9a9a2;
+  --subtle:#8e8e87;
+  --star:#e6b44c;
+  --bt:#ededeb;
   --bt-hi:#ffffff;
-  --ink:#0e0e0e;
-  --ok:#55b97d;--ok-bg:rgba(85,185,125,.11);--ok-bd:rgba(85,185,125,.35);
-  --wa:#d4a34a;--wa-bg:rgba(212,163,74,.12);
-  --no:#989892;--no-bg:rgba(152,152,146,.12);
-  --dg:#f0786c;--dg-bg:rgba(240,120,108,.1);--dg-bd:rgba(240,120,108,.5);--dgk:#fff;
+  --ink:#111110;
+  --ok:#5cc486;--ok-bg:rgba(92,196,134,.12);--ok-bd:rgba(92,196,134,.36);
+  --wa:#e6b44c;--wa-bg:rgba(230,180,76,.13);
+  --no:#a9a9a2;--no-bg:rgba(169,169,162,.13);
+  --dg:#f27c72;--dg-bg:rgba(242,124,114,.12);--dg-bd:rgba(242,124,114,.46);
+  --dg-solid:#c4362c;--dg-solid-hi:#d03c32;--dgk:#ffffff;
+  --backdrop:rgba(0,0,0,.72);
+  --sh-card:none;
   --r:6px;
   --r-img:3px;
   --hdr:54px;
@@ -35,26 +38,29 @@
 
 :root[data-theme=light]{
   color-scheme:light;
-  --bg:#fafaf8;
-  --f1:rgba(250,250,248,.34);
-  --f2:rgba(250,250,248,.11);
+  --bg:#f8f8f6;
+  --f1:rgba(248,248,246,.38);
+  --f2:rgba(248,248,246,.12);
   --sf:#ffffff;
-  --sf2:#f2f2ee;
-  --sf3:#e7e7e2;
-  --line:rgba(17,17,16,.12);
-  --line-hi:rgba(17,17,16,.28);
-  --hair:rgba(17,17,16,.09);
-  --tx:#121211;
-  --mu:#62625c;
-  --subtle:#84847d;
-  --star:#a6731f;
-  --bt:#141413;
-  --bt-hi:#292927;
-  --ink:#fafaf8;
-  --ok:#1f7a46;--ok-bg:rgba(31,122,70,.08);--ok-bd:rgba(31,122,70,.32);
-  --wa:#9a6b18;--wa-bg:rgba(154,107,24,.1);
-  --no:#62625c;--no-bg:rgba(98,98,92,.1);
-  --dg:#b92b21;--dg-bg:rgba(185,43,33,.07);--dg-bd:rgba(185,43,33,.45);--dgk:#fff;
+  --sf2:#f1f1ed;
+  --sf3:#e5e5df;
+  --line:rgba(22,22,20,.14);
+  --line-hi:rgba(22,22,20,.30);
+  --hair:rgba(22,22,20,.09);
+  --tx:#161614;
+  --mu:#575752;
+  --subtle:#6d6d67;
+  --star:#a86408;
+  --bt:#181816;
+  --bt-hi:#2e2e2a;
+  --ink:#f8f8f6;
+  --ok:#1b7340;--ok-bg:rgba(27,115,64,.09);--ok-bd:rgba(27,115,64,.30);
+  --wa:#945706;--wa-bg:rgba(148,87,6,.10);
+  --no:#575752;--no-bg:rgba(87,87,82,.09);
+  --dg:#be2e24;--dg-bg:rgba(190,46,36,.08);--dg-bd:rgba(190,46,36,.42);
+  --dg-solid:#be2e24;--dg-solid-hi:#a6261d;--dgk:#ffffff;
+  --backdrop:rgba(22,22,20,.46);
+  --sh-card:0 1px 2px rgba(22,22,20,.04);
 }
 
 *,*::before,*::after{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -151,6 +157,7 @@ h1.lt{font-size:1.375rem;font-weight:500;letter-spacing:-.03em;margin:3px 0 15px
 .card,.rc,.empty,.zone{
   background:var(--sf);border:1px solid var(--line);border-radius:var(--r);
 }
+.card,.rc,.zone{box-shadow:var(--sh-card)}
 .card{padding:20px}
 .login{max-width:400px;margin:16px auto 0}
 
@@ -177,7 +184,8 @@ h1.lt{font-size:1.375rem;font-weight:500;letter-spacing:-.03em;margin:3px 0 15px
 .b-sec:hover:not(:disabled){background:var(--sf2);border-color:var(--line-hi)}
 .b-del{background:transparent;color:var(--dg);border-color:transparent}
 .b-del:hover:not(:disabled){background:var(--dg-bg)}
-.b-dg{background:var(--dg);border-color:var(--dg);color:var(--dgk)}
+.b-dg{background:var(--dg-solid);border-color:var(--dg-solid);color:var(--dgk)}
+.b-dg:hover:not(:disabled){background:var(--dg-solid-hi);border-color:var(--dg-solid-hi)}
 .b-lg{width:100%;min-height:44px;font-size:.9375rem}
 
 /* ---------- Form & Input (1:1 dengan style.css) ---------- */
@@ -310,7 +318,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .st-pill.ok{background:var(--ok-bg);color:var(--ok)}
 .st-pill.no{background:var(--no-bg);color:var(--no)}
 .stars{color:var(--star);font-size:.95rem;letter-spacing:.1em;line-height:1;white-space:nowrap}
-.stars i{font-style:normal;opacity:.24}
+.stars i{font-style:normal;color:var(--line-hi);opacity:1}
 .rc-d{font-size:.8125rem;color:var(--mu);font-variant-numeric:tabular-nums}
 .rc-t{margin:0;font-size:.9375rem;line-height:1.62;white-space:pre-line;overflow-wrap:anywhere}
 .rc-m{margin:0;color:var(--mu);font-size:.84375rem}
@@ -377,6 +385,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .wx input[type=text],.wx select{margin-top:6px}
 .wx .b{min-height:42px}
 .wx .del{background:var(--dg-bg);border:1px solid var(--dg-bd);color:var(--dg)}
+.wx .del:hover:not(:disabled){border-color:var(--dg)}
 
 /* ---------- Toast & Dialog (Identik dengan website utama) ---------- */
 .toast{
@@ -385,12 +394,13 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   display:inline-flex;align-items:center;gap:8px;
   max-width:min(420px,calc(100vw - 32px));padding:10px 15px;border-radius:var(--r);
   background:var(--tx);color:var(--bg);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
   font-size:.84375rem;font-weight:500;
   opacity:0;pointer-events:none;
   transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease);
 }
 .toast.show{opacity:1;transform:none}
-.toast.is-err{background:#b92b21;color:#fff}
+.toast.is-err{background:var(--dg-solid);color:var(--dgk)}
 @media(max-width:740px){
   .toast{left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);max-width:calc(100vw - 32px)}
   .toast.show{transform:translate(-50%,0)}
@@ -399,9 +409,10 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 dialog{
   border:1px solid var(--line);padding:0;border-radius:var(--r);
   background:var(--sf);color:var(--tx);width:min(92vw,400px);
+  box-shadow:0 16px 40px rgba(0,0,0,.24);
 }
 dialog[open]{animation:popIn .2s var(--ease)}
-dialog::backdrop{background:rgba(0,0,0,.66)}
+dialog::backdrop{background:var(--backdrop)}
 .dl{padding:22px}
 .dl-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 @media(max-width:600px){
