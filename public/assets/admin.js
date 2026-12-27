@@ -21,7 +21,7 @@ const toast=(m,type='ok')=>{
  t.replaceChildren(ic(type==='err'?'ic-alert':'ic-check','ic-s'),el('span',{text:m}));
  t.classList.toggle('is-err',type==='err');
  t.classList.add('show');clearTimeout(tt);
- tt=setTimeout(()=>t.classList.remove('show'),3000);
+ tt=setTimeout(()=>t.classList.remove('show'),2800);
 };
 const shakeEl=n=>{if(!n)return;n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')};
 const setLoginErr=m=>{
@@ -97,7 +97,7 @@ const switchTheme=(t,save)=>{
  root.classList.add('tx');
  void root.offsetWidth;
  setTheme(t,save);
- txTm=setTimeout(()=>root.classList.remove('tx'),270);
+ txTm=setTimeout(()=>root.classList.remove('tx'),300);
 };
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
 if(tbtn)tbtn.onclick=()=>{const next=root.dataset.theme==='light'?'dark':'light';tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop');switchTheme(next,true)};

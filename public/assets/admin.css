@@ -33,7 +33,7 @@
   --f:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --io:cubic-bezier(.4,0,.2,1);
-  --d1:.16s;--d2:.24s;
+  --d0:.12s;--d1:.18s;--d2:.28s;--d3:.48s;
 }
 
 :root[data-theme=light]{
@@ -103,7 +103,7 @@ b{font-weight:500}
   content:"";position:absolute;left:0;right:0;top:100%;height:10px;
   background:linear-gradient(to bottom,var(--f1) 0%,var(--f2) 45%,transparent 100%);
   opacity:0;pointer-events:none;
-  transition:opacity .28s cubic-bezier(.25,.46,.45,.94);
+  transition:opacity var(--d2) var(--io);
 }
 .top.s::after{opacity:1}
 .top-in{
@@ -122,10 +122,9 @@ b{font-weight:500}
   display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;
   color:var(--mu);font:400 .875rem var(--f);
   background:none;border:0;cursor:pointer;border-radius:var(--r);white-space:nowrap;
-  transition:background-color var(--d1),color var(--d1),transform .12s var(--ease);
+  transition:background-color var(--d1) var(--io),color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 .lnk:active{transform:scale(.96)}
-.lnk:hover{background:var(--sf2);color:var(--tx)}
 .lnk:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .lnk.spin .ic-s{animation:spin .7s linear infinite}
 
@@ -133,12 +132,11 @@ b{font-weight:500}
   background:transparent;border:0;color:var(--mu);
   width:34px;height:34px;border-radius:var(--r);cursor:pointer;
   display:grid;place-items:center;flex:none;
-  transition:background-color var(--d1),color var(--d1),transform .12s var(--ease);
+  transition:background-color var(--d1) var(--io),color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
-.ib:active{transform:scale(.92)}
-.ib:hover{background:var(--sf2);color:var(--tx)}
+.ib:active{transform:scale(.93)}
 .ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.ib.pop svg{animation:rotPop .28s var(--ease)}
+.ib.pop svg{animation:rotPop var(--d2) var(--ease)}
 #tt .sun{display:none}
 :root[data-theme=light] #tt .sun{display:block}
 :root[data-theme=light] #tt .moon{display:none}
@@ -157,16 +155,25 @@ h1.lt{font-size:1.375rem;font-weight:500;letter-spacing:-.03em;margin:3px 0 15px
 .card,.rc,.empty,.zone{
   background:var(--sf);border:1px solid var(--line);border-radius:var(--r);
 }
-.card,.rc,.zone{box-shadow:var(--sh-card)}
+.card,.rc,.zone{box-shadow:var(--sh-card);transition:border-color var(--d1) var(--io)}
 .card{padding:20px}
 .login{max-width:400px;margin:16px auto 0}
 
-/* ---------- Animasi bermakna (identik dengan style.css) ---------- */
+/* ---------- Animasi bermakna (selaras 1:1 dengan style.css) ---------- */
+@keyframes fi{from{opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes scaleIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-5px)}45%{transform:translateX(4px)}68%{transform:translateX(-3px)}85%{transform:translateX(2px)}}
 @keyframes popIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes rotPop{0%{transform:rotate(-24deg) scale(.86)}100%{transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .shake{animation:shake .3s var(--ease)}
+
+#login:not([hidden]),#vr:not([hidden]),#vw:not([hidden]){
+  animation:fadeUp var(--d2) var(--ease);
+}
+#panel:not([hidden]) .menu{animation:fi var(--d2) var(--io)}
 
 /* ---------- Tombol ---------- */
 .b{
@@ -174,18 +181,14 @@ h1.lt{font-size:1.375rem;font-weight:500;letter-spacing:-.03em;margin:3px 0 15px
   min-height:42px;padding:0 18px;border-radius:var(--r);
   border:1px solid transparent;font:500 .9rem/1.2 var(--f);
   cursor:pointer;text-align:center;
-  transition:opacity var(--d1),background-color var(--d1),border-color var(--d1),color var(--d1),transform .12s var(--ease);
+  transition:opacity var(--d1) var(--io),background-color var(--d1) var(--io),border-color var(--d1) var(--io),color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 .b:active{transform:scale(.98);opacity:.9}
 .b:disabled{opacity:.48;cursor:not-allowed;transform:none}
 .b-pri{background:var(--bt);border-color:var(--bt);color:var(--ink)}
-.b-pri:hover:not(:disabled){background:var(--bt-hi);border-color:var(--bt-hi)}
 .b-sec{background:transparent;border-color:var(--line);color:var(--tx)}
-.b-sec:hover:not(:disabled){background:var(--sf2);border-color:var(--line-hi)}
 .b-del{background:transparent;color:var(--dg);border-color:transparent}
-.b-del:hover:not(:disabled){background:var(--dg-bg)}
 .b-dg{background:var(--dg-solid);border-color:var(--dg-solid);color:var(--dgk)}
-.b-dg:hover:not(:disabled){background:var(--dg-solid-hi);border-color:var(--dg-solid-hi)}
 .b-lg{width:100%;min-height:44px;font-size:.9375rem}
 
 /* ---------- Form & Input (1:1 dengan style.css) ---------- */
@@ -195,7 +198,7 @@ input[type=password],input[type=text],select{
   background:var(--bg);color:var(--tx);
   border:1px solid var(--line);border-radius:var(--r);
   font:400 .9375rem var(--f);appearance:none;-webkit-appearance:none;
-  transition:border-color var(--d1),background-color var(--d1);
+  transition:border-color var(--d1) var(--io),background-color var(--d1) var(--io);
 }
 input::placeholder{color:var(--subtle)}
 select{
@@ -209,7 +212,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .pw{
   display:flex;align-items:center;
   background:var(--bg);border:1px solid var(--line);border-radius:var(--r);
-  padding-right:4px;transition:border-color var(--d1),background-color var(--d1);
+  padding-right:4px;transition:border-color var(--d1) var(--io),background-color var(--d1) var(--io);
 }
 .pw input[type=password],.pw input[type=text]{
   flex:1;min-width:0;padding:0 8px 0 13px;background:none;border:0;
@@ -220,15 +223,21 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .chk input{
   appearance:none;-webkit-appearance:none;flex:none;
   width:18px;height:18px;border:1.5px solid var(--mu);border-radius:4px;
-  display:grid;place-content:center;cursor:pointer;transition:background-color var(--d1),border-color var(--d1);
+  display:grid;place-content:center;cursor:pointer;
+  transition:background-color var(--d1) var(--io),border-color var(--d1) var(--io);
+}
+.chk input::after{
+  content:"";width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;
+  opacity:0;transform:translateY(-1px) rotate(45deg) scale(.6);
+  transition:opacity var(--d1) var(--io),transform var(--d1) var(--ease);
 }
 .chk input:checked{background:var(--bt);border-color:var(--bt)}
-.chk input:checked::after{content:"";width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.chk input:checked::after{opacity:1;transform:translateY(-1px) rotate(45deg) scale(1)}
 
 .msg{
   display:flex;align-items:center;gap:6px;
   margin:8px 0 0;font-size:.8125rem;line-height:1.4;
-  animation:popIn .18s var(--ease);
+  animation:popIn var(--d1) var(--ease);
 }
 .msg.err{color:var(--dg)}
 .msg:empty{display:none}
@@ -236,6 +245,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .help summary{
   display:flex;align-items:center;justify-content:space-between;
   cursor:pointer;color:var(--mu);font-size:.84375rem;font-weight:500;min-height:34px;list-style:none;
+  transition:color var(--d1) var(--io);
 }
 .help summary::-webkit-details-marker{display:none}
 .help summary::after{
@@ -244,10 +254,10 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   transform:rotate(45deg);transition:transform var(--d1) var(--ease);
 }
 .help[open] summary::after{transform:rotate(-135deg)}
-.help summary:hover{color:var(--tx)}
 .help p{margin:6px 0 0;font-size:.84375rem}
+.help[open] p{animation:popIn var(--d2) var(--ease)}
 
-/* ---------- Navigasi Bawah Dashboard (Selaras dengan .mbnav website utama) ---------- */
+/* ---------- Navigasi Bawah Dashboard (Selaras dengan website utama) ---------- */
 .menu{
   position:fixed;left:0;right:0;bottom:-160px;z-index:45;
   display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:8px;
@@ -270,15 +280,17 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   position:relative;display:flex;align-items:center;justify-content:center;gap:7px;
   min-height:46px;border:0;border-radius:var(--r);
   background:none;color:var(--mu);font:400 .9rem var(--f);cursor:pointer;
-  transition:color var(--d1),background-color var(--d1),transform .12s var(--ease);
+  transition:color var(--d1) var(--io),background-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 .menu .tab:active{transform:scale(.96)}
-.menu .tab:hover{color:var(--tx)}
-.menu .tab.on{color:var(--tx);font-weight:500}
-.menu .tab.on::before{
+.menu .tab::before{
   content:"";position:absolute;top:-5px;left:22%;right:22%;
   height:2px;background:var(--tx);border-radius:2px;
+  transform:scaleX(0);transform-origin:center;opacity:0;
+  transition:transform var(--d2) var(--ease),opacity var(--d1) var(--io);
 }
+.menu .tab.on{color:var(--tx);font-weight:500}
+.menu .tab.on::before{transform:scaleX(1);opacity:1}
 
 /* ---------- Tabs Status Ulasan (Selaras gaya underline minimalis) ---------- */
 .tabs{
@@ -289,14 +301,16 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
   min-height:40px;padding:0 8px 4px;border:0;
   background:none;color:var(--mu);font:400 .875rem var(--f);cursor:pointer;
-  transition:color var(--d1);
+  transition:color var(--d1) var(--io);
 }
-.tabs .tab:hover{color:var(--tx)}
-.tabs .tab.on{color:var(--tx);font-weight:500}
-.tabs .tab.on::after{
+.tabs .tab::after{
   content:"";position:absolute;left:10px;right:10px;bottom:-1px;
   height:1.5px;background:var(--tx);
+  transform:scaleX(0);transform-origin:center;opacity:0;
+  transition:transform var(--d2) var(--ease),opacity var(--d1) var(--io);
 }
+.tabs .tab.on{color:var(--tx);font-weight:500}
+.tabs .tab.on::after{transform:scaleX(1);opacity:1;animation:scaleIn var(--d2) var(--ease)}
 .tabs .tn{font-size:.8125rem;color:var(--subtle);font-variant-numeric:tabular-nums}
 .tabs .tab.on .tn{color:var(--mu)}
 .tabs .tab.dot:not(.on)::before{
@@ -308,7 +322,11 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 
 /* ---------- Kartu Ulasan & Antrean Upload ---------- */
 .list{display:grid;gap:11px}
-.rc{padding:15px 17px;display:grid;gap:9px;animation:popIn .2s var(--ease)}
+.rc{padding:15px 17px;display:grid;gap:9px;animation:fadeUp var(--d2) var(--ease) both}
+#list .rc:nth-child(2){animation-delay:.035s}
+#list .rc:nth-child(3){animation-delay:.07s}
+#list .rc:nth-child(4){animation-delay:.105s}
+#list .rc:nth-child(5){animation-delay:.14s}
 .rc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rc-hl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .st-pill{
@@ -337,7 +355,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .add .pick,.add #vo{min-height:44px;margin:0;display:flex;align-items:center;justify-content:center}
 .pick{color:var(--ink);position:relative;overflow:hidden}
 .pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.add #vp{grid-column:1/-1;margin:0;animation:popIn .2s var(--ease)}
+.add #vp{grid-column:1/-1;margin:0;animation:popIn var(--d2) var(--ease)}
 #vo[aria-expanded=true]{background:var(--sf2);border-color:var(--line-hi);color:var(--tx)}
 #vp .b{margin-top:14px}
 #wq:not(:empty){margin:16px 0}
@@ -353,10 +371,10 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .zone{padding:0 8px 0 12px;min-height:60px}
 .zone:empty{border:1px dashed var(--line);background:transparent}
 
-.wi{position:relative;border-bottom:1px solid var(--hair);user-select:none;-webkit-user-select:none}
+.wi{position:relative;border-bottom:1px solid var(--hair);user-select:none;-webkit-user-select:none;transition:background-color var(--d1) var(--io),border-color var(--d1) var(--io),box-shadow var(--d1) var(--io)}
 .wi:last-child{border-bottom:0}
 .wi input{user-select:text;-webkit-user-select:text}
-.wi.drag{z-index:5;background:var(--sf2);border-radius:var(--r);border:1px solid var(--tx)}
+.wi.drag{z-index:5;background:var(--sf2);border-radius:var(--r);border:1px solid var(--tx);box-shadow:0 10px 28px rgba(0,0,0,.26)}
 .wt{display:flex;align-items:center;gap:12px;padding:10px 0}
 .wt img{width:52px;height:52px;flex:none;object-fit:cover;border-radius:var(--r-img);-webkit-user-drag:none}
 .wt span{flex:1;min-width:0}
@@ -367,43 +385,40 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .ub{
   flex:none;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);
   background:transparent;color:var(--tx);font:500 .8125rem var(--f);cursor:pointer;
-  transition:background-color var(--d1),border-color var(--d1),transform .12s;
+  transition:background-color var(--d1) var(--io),border-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 .ub:active{transform:scale(.95)}
-.ub:hover{background:var(--sf2);border-color:var(--line-hi)}
 .grip{
   flex:none;width:38px;height:42px;border:0;background:none;color:var(--mu);
   cursor:grab;touch-action:none;-webkit-touch-callout:none;display:grid;place-content:center;
-  transition:color var(--d1);
+  transition:color var(--d1) var(--io);
 }
-.grip:hover{color:var(--tx)}
 .grip::before{content:"";width:16px;height:1.5px;border-radius:2px;background:currentColor;box-shadow:0 -5px currentColor,0 5px currentColor}
 .drag .grip{cursor:grabbing;color:var(--tx)}
 
-.wx{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:4px 0 14px;animation:popIn .18s var(--ease)}
+.wx{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:4px 0 14px;animation:popIn var(--d2) var(--ease)}
 .wx label{margin:0}
 .wx input[type=text],.wx select{margin-top:6px}
 .wx .b{min-height:42px}
 .wx .del{background:var(--dg-bg);border:1px solid var(--dg-bd);color:var(--dg)}
-.wx .del:hover:not(:disabled){border-color:var(--dg)}
 
 /* ---------- Toast & Dialog (Identik dengan website utama) ---------- */
 .toast{
   position:fixed;left:24px;bottom:72px;
-  transform:translateY(14px);z-index:55;
+  transform:translateY(12px) scale(.97);z-index:55;
   display:inline-flex;align-items:center;gap:8px;
   max-width:min(420px,calc(100vw - 32px));padding:10px 15px;border-radius:var(--r);
   background:var(--tx);color:var(--bg);
   box-shadow:0 8px 24px rgba(0,0,0,.18);
   font-size:.84375rem;font-weight:500;
   opacity:0;pointer-events:none;
-  transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease);
+  transition:opacity var(--d2) var(--io),transform var(--d2) var(--ease);
 }
 .toast.show{opacity:1;transform:none}
 .toast.is-err{background:var(--dg-solid);color:var(--dgk)}
 @media(max-width:740px){
-  .toast{left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);max-width:calc(100vw - 32px)}
-  .toast.show{transform:translate(-50%,0)}
+  .toast{left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px) scale(.97);max-width:calc(100vw - 32px)}
+  .toast.show{transform:translate(-50%,0) scale(1)}
 }
 
 dialog{
@@ -411,8 +426,9 @@ dialog{
   background:var(--sf);color:var(--tx);width:min(92vw,400px);
   box-shadow:0 16px 40px rgba(0,0,0,.24);
 }
-dialog[open]{animation:popIn .2s var(--ease)}
+dialog[open]{animation:modalIn var(--d2) var(--ease)}
 dialog::backdrop{background:var(--backdrop)}
+dialog[open]::backdrop{animation:fi var(--d2) var(--io)}
 .dl{padding:22px}
 .dl-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 @media(max-width:600px){
@@ -421,16 +437,29 @@ dialog::backdrop{background:var(--backdrop)}
   .dl-b .b{width:100%;min-height:46px}
 }
 
-/* Transisi tema single-clock serempak (identik dengan website utama, menjaga blur tetap utuh) */
+/* Hover (hanya perangkat pointer agar mobile tidak lengket) */
+@media(hover:hover){
+  .lnk:hover,.ib:hover{background:var(--sf2);color:var(--tx)}
+  .b-pri:hover:not(:disabled){background:var(--bt-hi);border-color:var(--bt-hi)}
+  .b-sec:hover:not(:disabled){background:var(--sf2);border-color:var(--line-hi)}
+  .b-del:hover:not(:disabled){background:var(--dg-bg)}
+  .b-dg:hover:not(:disabled){background:var(--dg-solid-hi);border-color:var(--dg-solid-hi)}
+  .help summary:hover,.menu .tab:hover,.tabs .tab:hover,.grip:hover{color:var(--tx)}
+  .ub:hover{background:var(--sf2);border-color:var(--line-hi)}
+  .wx .del:hover:not(:disabled){border-color:var(--dg)}
+  .rc:hover{border-color:var(--line-hi)}
+}
+
+/* Transisi tema single-clock serempak (identik dengan website utama) */
 html.tx,html.tx *,html.tx *::before,html.tx *::after{
   transition-property:background-color,color,border-color,fill,stroke,box-shadow!important;
-  transition-duration:.24s!important;
-  transition-timing-function:cubic-bezier(.4,0,.2,1)!important;
+  transition-duration:var(--d2)!important;
+  transition-timing-function:var(--io)!important;
   transition-delay:0s!important;
 }
 html.tx a>span,html.tx button>span,html.tx a>svg,html.tx button>svg,html.tx svg>use{
   transition-property:background-color,border-color,box-shadow!important;
 }
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){.b,.tab{border-color:ButtonText}.tab.on{outline:2px solid Highlight}}
