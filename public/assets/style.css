@@ -887,22 +887,20 @@ footer{
 .nx{right:var(--s4);top:50%;margin-top:-21px}
 #lb.one .pv,#lb.one .nx{display:none}
 
-/* View Transitions (khusus lightbox foto) */
+/* View Transitions (lightbox foto & tema circular wave bebas grey-soup) */
 #lb.vt,#lb.vt #lbc{transition:none}#lb.vt #lbc>*{animation:none}
 ::view-transition-group(ph){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);overflow:clip;border-radius:var(--r-img)}
 ::view-transition-old(ph),::view-transition-new(ph){height:100%;object-fit:cover}
 html.vt-photo::view-transition-old(root),html.vt-photo::view-transition-new(root){animation-duration:.26s}
 
-/* Transisi tema single-clock: semua elemen berubah serempak tanpa jeda */
-html.tx,html.tx *,html.tx *::before,html.tx *::after{
-  transition-property:background-color,color,border-color,fill,stroke,box-shadow!important;
-  transition-duration:var(--d2)!important;
-  transition-timing-function:var(--io)!important;
-  transition-delay:0s!important;
+html.vt-theme::view-transition-group(root),
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root){
+  animation:none;
+  mix-blend-mode:normal;
 }
-html.tx a>span,html.tx button>span,html.tx a>svg,html.tx button>svg,html.tx svg>use{
-  transition-property:background-color,border-color,box-shadow!important;
-}
+html.vt-theme::view-transition-old(root){z-index:1}
+html.vt-theme::view-transition-new(root){z-index:2}
 
 /* ---------- Hover ---------- */
 @media(hover:hover){

@@ -54,11 +54,17 @@ $('#wu').onclick=async()=>{if(busy)return;const empty=queue.find(i=>!i.title.val
   if(r&&r.status===401){busy=false;btn.disabled=false;paint();logout(why(r));return}
   if(!r||!r.ok){toast((x&&x.message)||'Gagal upload. Cek internet lalu coba lagi.','err');break}queue=queue.filter(x=>x!==it);ok++}
  busy=false;btn.disabled=false;paint();if(ok){toast(ok+' foto sudah tampil di web.');list()}};
-const list=async()=>{const box=$('#wl'),r=await call('/api/works');
- if(!r.ok){const rt=el('button',{type:'button',className:'b b-sec',text:'Coba lagi'});rt.onclick=list;box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Gagal memuat karya'}),el('p',{text:'Periksa internet kamu lalu coba lagi.'}),rt]));return}
+let lastWorkSig='';
+const list=async(force=false)=>{const box=$('#wl');
+ if(!box.children.length)box.replaceChildren(el('div',{className:'empty'},[el('p',{text:'Memuat karya\u2026'})]));
+ const r=await call('/api/works');
+ if(!r.ok){lastWorkSig='';const rt=el('button',{type:'button',className:'b b-sec',text:'Coba lagi'});rt.onclick=()=>list(true);box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Gagal memuat karya'}),el('p',{text:'Periksa internet kamu lalu coba lagi.'}),rt]));return}
  const items=(r.data&&r.data.items)||[];
+ const sig=JSON.stringify(items.map(w=>[w.id,w.title,w.category,w.video,w.inall]));
+ if(!force&&sig===lastWorkSig&&box.querySelector('.zone'))return;
+ lastWorkSig=sig;
  if(!items.length){box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Belum ada karya'}),el('p',{text:'Foto dan video yang kamu upload muncul di sini.'})]));return}
- const send=async(id,method,body,ok,srcBtn)=>{if(srcBtn)srcBtn.disabled=true;const x=await call('/api/admin/works/'+id,{method,body:body&&JSON.stringify(body)});if(x.status===401){logout(why(x));return}if(x.ok){toast(ok);list()}else{if(srcBtn)srcBtn.disabled=false;toast((x.data&&x.data.message)||'Gagal. Coba lagi.','err')}};
+ const send=async(id,method,body,ok,srcBtn)=>{if(srcBtn)srcBtn.disabled=true;const x=await call('/api/admin/works/'+id,{method,body:body&&JSON.stringify(body)});if(x.status===401){logout(why(x));return}if(x.ok){toast(ok);list(true)}else{if(srcBtn)srcBtn.disabled=false;toast((x.data&&x.data.message)||'Gagal. Coba lagi.','err')}};
  const zone=(title,hint,rows,isAll)=>{const z=el('div',{className:'zone'},rows);z.dataset.all=isAll?'1':'';return[el('h3',{className:'zh',text:title}),el('p',{className:'zp',text:hint}),z]};
  const row=w=>{const title=nameBox(w.title),cat=catBox(w.category),btn=(text,cls,fn,iconId)=>{const b=el('button',{type:'button',className:cls},[iconId?ic(iconId,'ic-s'):null,el('span',{text})]);b.onclick=()=>fn(b);return b};
   const grip=el('button',{type:'button',className:'grip','aria-label':'Geser '+w.title+' (bisa juga pakai tombol panah)',title:'Geser untuk mengurutkan'});
@@ -72,7 +78,7 @@ const list=async()=>{const box=$('#wl'),r=await call('/api/works');
  box.replaceChildren(...zone('Tampil di "Semua"','Tab pertama galeri. Geser ≡ untuk urutkan.',items.filter(w=>w.inall!==0).map(row),true),...zone('Hanya di kategori','Tampil saat kategorinya dipilih.',items.filter(w=>w.inall===0).map(row),false))};
 let saving=Promise.resolve();
 const state=()=>{const rows=[...$('#wl').querySelectorAll('.wi')];return JSON.stringify({order:rows.map(r=>+r.dataset.id),all:rows.filter(r=>r.parentNode.dataset.all).map(r=>+r.dataset.id)})};
-const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok)toast('Urutan disimpan.');else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list()}})};
+const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok){lastWorkSig='';toast('Urutan disimpan.')}else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list(true)}})};
 function drag(e,r,grip){if(e.button)return;e.preventDefault();const before=state(),off=e.clientY-r.getBoundingClientRect().top,id=e.pointerId;let y=e.clientY,raf;r.classList.add('drag');
  const place=()=>{r.style.transform='';const zones=[...$('#wl').querySelectorAll('.zone')];const z=y<zones[1].previousElementSibling.previousElementSibling.getBoundingClientRect().top?zones[0]:zones[1];
   const next=[...z.children].find(c=>{if(c===r)return false;const b=c.getBoundingClientRect();return y<b.top+b.height/2})||null;
@@ -86,4 +92,4 @@ function key(e,r,grip){const up=e.key==='ArrowUp';if(!up&&e.key!=='ArrowDown')re
 $('#vo').onclick=()=>{const p=$('#vp'),sp=$('#vo span');p.hidden=!p.hidden;$('#vo').setAttribute('aria-expanded',String(!p.hidden));if(sp)sp.textContent=p.hidden?'Upload Video':'Tutup Video'};
 const show=w=>{$('#vw').hidden=!w;$('#vr').hidden=w;$('#mw').className='tab'+(w?' on':'');$('#mr').className='tab'+(w?'':' on');$('#mw').setAttribute('aria-selected',String(w));$('#mr').setAttribute('aria-selected',String(!w));if(w)list()};
 $('#mw').onclick=()=>show(true);$('#mr').onclick=()=>show(false);
-addEventListener('adm:logout',()=>{queue=[];paint();$('#wl').replaceChildren();const p=$('#vp'),sp=$('#vo span');p.hidden=true;$('#vo').setAttribute('aria-expanded','false');if(sp)sp.textContent='Upload Video';$('#vu').value=$('#vt').value='';$('#vu').classList.remove('bad');$('#vt').classList.remove('bad');show(false)})})();
+addEventListener('adm:logout',()=>{lastWorkSig='';queue=[];paint();$('#wl').replaceChildren();const p=$('#vp'),sp=$('#vo span');p.hidden=true;$('#vo').setAttribute('aria-expanded','false');if(sp)sp.textContent='Upload Video';$('#vu').value=$('#vt').value='';$('#vu').classList.remove('bad');$('#vt').classList.remove('bad');show(false)})})();

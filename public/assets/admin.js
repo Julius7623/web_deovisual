@@ -30,13 +30,32 @@ const setLoginErr=m=>{
  else{er.replaceChildren();pw.classList.remove('bad')}
 };
 const view=v=>{$('#loading').hidden=v!=='loading';$('#login').hidden=v!=='login';$('#panel').hidden=v!=='panel';$('#out').hidden=v!=='panel'};
-const logout=m=>{clearTok();tok='';cur='pending';view('login');setLoginErr(m||'');const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');document.title='Deo Visual Dashboard';dispatchEvent(new Event('adm:logout'))};
+const logout=m=>{clearTok();tok='';cur='pending';lastDrawSig='';view('login');setLoginErr(m||'');const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');document.title='Deo Visual Dashboard';dispatchEvent(new Event('adm:logout'))};
 
+let lastDrawSig='';
 function draw(d){
- const c=d.counts,tb=$('#tabs');tb.replaceChildren();
- ['pending','approved','hidden'].forEach(k=>{const b=el('button',{type:'button',role:'tab',className:'tab'+(k===cur?' on':'')+(k==='pending'&&c.pending?' dot':''),'aria-selected':k===cur},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn',text:String(c[k])})]);b.onclick=async()=>{if(k===cur)return;const prev=cur;cur=k;const r=await load();if(!r.ok){cur=prev;if(r.status===401)logout(why(r));else toast(why(r),'err')}};tb.append(b)});
+ const c=d.counts,tb=$('#tabs');
+ const keys=['pending','approved','hidden'];
+ if(tb.children.length!==3){
+  tb.replaceChildren(...keys.map(k=>{
+   const b=el('button',{type:'button',role:'tab',className:'tab'},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn'})]);
+   b.dataset.k=k;
+   b.onclick=async()=>{if(k===cur)return;const prev=cur;cur=k;const r=await load();if(!r.ok){cur=prev;if(r.status===401)logout(why(r));else toast(why(r),'err')}};
+   return b;
+  }));
+ }
+ [...tb.children].forEach((b,i)=>{
+  const k=keys[i],on=k===cur;
+  b.classList.toggle('on',on);
+  b.classList.toggle('dot',k==='pending'&&!!c.pending);
+  b.setAttribute('aria-selected',String(on));
+  b.lastChild.textContent=String(c[k]);
+ });
  document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Dashboard';
  $('#hint').textContent=STAT[cur].hint;
+ const sig=cur+'|'+JSON.stringify(d.items.map(i=>[i.id,i.status,i.rating,i.name,i.text]));
+ if(sig===lastDrawSig)return;
+ lastDrawSig=sig;
  const ls=$('#list');ls.replaceChildren();
  if(!d.items.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));return}
  d.items.forEach(it=>ls.append(card(it)))}
@@ -83,24 +102,42 @@ $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu ka
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else toast(why(r),'err')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load()});
 
-// sinkronisasi tema terang/gelap identik dengan halaman utama (single-clock, menjaga blur tetap halus)
-const root=document.documentElement,tbtn=$('#tt');
+// tema dengan View Transition circular reveal dari tombol tema (identik 1:1 dengan website utama)
+const root=document.documentElement,tbtn=$('#tt'),tmeta=document.querySelector('meta[name=theme-color]');
 const syncTheme=()=>{
  const light=root.dataset.theme==='light';
+ if(tmeta)tmeta.content=light?'#f8f8f6':'#111110';
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };syncTheme();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
-let txTm;
-const switchTheme=(t,save)=>{
- if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTheme(t,save);return}
- clearTimeout(txTm);
- root.classList.add('tx');
- void root.offsetWidth;
- setTheme(t,save);
- txTm=setTimeout(()=>root.classList.remove('tx'),300);
+let vtSeq=0;
+const switchTheme=(t,save,src)=>{
+ if(root.dataset.theme===t)return;
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){
+  setTheme(t,save);
+  if(src){src.classList.remove('pop');void src.offsetWidth;src.classList.add('pop')}
+  return;
+ }
+ const seq=++vtSeq;
+ let x=innerWidth-28,y=28;
+ if(src&&src.getBoundingClientRect){const r=src.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
+ const endR=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ root.classList.add('vt-theme');
+ const vt=document.startViewTransition(()=>setTheme(t,save));
+ vt.ready.then(()=>{
+  if(seq!==vtSeq)return;
+  try{
+   root.animate(
+    {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${endR}px at ${x}px ${y}px)`]},
+    {duration:420,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'}
+   );
+  }catch(_){}
+ },()=>{});
+ const done=()=>{if(seq===vtSeq)root.classList.remove('vt-theme')};
+ vt.finished.then(done,done);
 };
-matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
-if(tbtn)tbtn.onclick=()=>{const next=root.dataset.theme==='light'?'dark':'light';tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop');switchTheme(next,true)};
+matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false,tbtn)});
+if(tbtn)tbtn.onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true,tbtn);
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
 
 // fade tepi atas header saat halaman di-scroll (selaras dengan website utama)

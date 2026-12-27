@@ -222,14 +222,16 @@ Promise.all([
     frame.insertBefore(pic,cue);
     const revealPic=()=>{
      if(tok!==loadToken||!pic.isConnected)return;
-     void pic.offsetWidth;
-     pic.classList.add('hv-live');
-     clearTimeout(cleanTm);
-     cleanTm=setTimeout(()=>{
-      if(tok!==loadToken)return;
-      frame.querySelectorAll('img.hv-old').forEach(x=>x.remove());
-      pic.classList.remove('hv-enter','hv-live');
-     },760);
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(tok!==loadToken||!pic.isConnected)return;
+      pic.classList.add('hv-live');
+      clearTimeout(cleanTm);
+      cleanTm=setTimeout(()=>{
+       if(tok!==loadToken)return;
+       frame.querySelectorAll('img.hv-old').forEach(x=>x.remove());
+       pic.classList.remove('hv-enter','hv-live');
+      },760);
+     }));
     };
     if(pic.complete&&pic.naturalWidth)revealPic();
     else{pic.addEventListener('load',revealPic,{once:true});pic.addEventListener('error',revealPic,{once:true})}
@@ -646,28 +648,42 @@ addEventListener('keydown',e=>{
  if(e.key==='Tab'){const f=[...lb.querySelectorAll(FOC)].filter(x=>!x.disabled&&x.getClientRects().length),a=document.activeElement,i=f.indexOf(a);if(!f.length)return;if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}
 });
 
-// tema dengan transisi single-clock serempak (menjaga backdrop-filter tetap halus tanpa ghosting)
-const root=document.documentElement,tbtn=$('#tt');
+// tema dengan View Transition circular reveal dari tombol tema (tanpa grey-soup & sinkron dengan Safari chrome)
+const root=document.documentElement,tbtn=$('#tt'),tmeta=document.querySelector('meta[name=theme-color]');
 const sync=()=>{
  const light=root.dataset.theme==='light';
+ if(tmeta)tmeta.content=light?'#f8f8f6':'#111110';
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };sync();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(e){}}sync()};
-let txTm;
-const switchTheme=(t,save)=>{
- if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTheme(t,save);return}
- clearTimeout(txTm);
- root.classList.add('tx');
- void root.offsetWidth;
- setTheme(t,save);
- txTm=setTimeout(()=>root.classList.remove('tx'),300);
+let vtSeq=0;
+const switchTheme=(t,save,src)=>{
+ if(root.dataset.theme===t)return;
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){
+  setTheme(t,save);
+  if(src){src.classList.remove('pop');void src.offsetWidth;src.classList.add('pop')}
+  return;
+ }
+ const seq=++vtSeq;
+ let x=innerWidth-28,y=28;
+ if(src&&src.getBoundingClientRect){const r=src.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
+ const endR=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ root.classList.add('vt-theme');
+ const vt=document.startViewTransition(()=>setTheme(t,save));
+ vt.ready.then(()=>{
+  if(seq!==vtSeq)return;
+  try{
+   root.animate(
+    {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${endR}px at ${x}px ${y}px)`]},
+    {duration:420,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'}
+   );
+  }catch(_){}
+ },()=>{});
+ const done=()=>{if(seq===vtSeq)root.classList.remove('vt-theme')};
+ vt.finished.then(done,done);
 };
-matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
-if(tbtn)tbtn.onclick=()=>{
- const next=root.dataset.theme==='light'?'dark':'light';
- tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop');
- switchTheme(next,true);
-};
+matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false,tbtn)});
+if(tbtn)tbtn.onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true,tbtn);
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
 
 // auto-grow textarea + penghitung karakter yang informatif

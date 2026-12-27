@@ -162,7 +162,6 @@ h1.lt{font-size:1.375rem;font-weight:500;letter-spacing:-.03em;margin:3px 0 15px
 /* ---------- Animasi bermakna (selaras 1:1 dengan style.css) ---------- */
 @keyframes fi{from{opacity:0}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes scaleIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
 @keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-5px)}45%{transform:translateX(4px)}68%{transform:translateX(-3px)}85%{transform:translateX(2px)}}
 @keyframes popIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -310,7 +309,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   transition:transform var(--d2) var(--ease),opacity var(--d1) var(--io);
 }
 .tabs .tab.on{color:var(--tx);font-weight:500}
-.tabs .tab.on::after{transform:scaleX(1);opacity:1;animation:scaleIn var(--d2) var(--ease)}
+.tabs .tab.on::after{transform:scaleX(1);opacity:1}
 .tabs .tn{font-size:.8125rem;color:var(--subtle);font-variant-numeric:tabular-nums}
 .tabs .tab.on .tn{color:var(--mu)}
 .tabs .tab.dot:not(.on)::before{
@@ -346,7 +345,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .acts .b-pri{width:100%;min-height:42px;margin-bottom:2px}
 .acts .wide{width:100%}
 
-.empty{text-align:center;padding:34px 20px;border:1px dashed var(--line);background:transparent;color:var(--mu)}
+.empty{text-align:center;padding:34px 20px;border:1px dashed var(--line);background:transparent;color:var(--mu);animation:fadeUp var(--d2) var(--ease)}
 .empty b{display:block;color:var(--tx);font-size:.96875rem;margin-bottom:4px}
 .empty p{margin:0;font-size:.875rem}
 
@@ -366,9 +365,9 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 
 #wl{grid-template-columns:minmax(0,1fr);gap:0;background:none;border:0;padding:0}
 #wl>*{min-width:0}
-.zh{font-size:.84375rem;color:var(--tx);font-weight:500;margin:20px 0 3px}
-.zp{margin:0 0 9px;font-size:.8125rem;color:var(--mu)}
-.zone{padding:0 8px 0 12px;min-height:60px}
+.zh{font-size:.84375rem;color:var(--tx);font-weight:500;margin:20px 0 3px;animation:fadeUp var(--d2) var(--ease)}
+.zp{margin:0 0 9px;font-size:.8125rem;color:var(--mu);animation:fadeUp var(--d2) var(--ease)}
+.zone{padding:0 8px 0 12px;min-height:60px;animation:fadeUp var(--d2) var(--ease)}
 .zone:empty{border:1px dashed var(--line);background:transparent}
 
 .wi{position:relative;border-bottom:1px solid var(--hair);user-select:none;-webkit-user-select:none;transition:background-color var(--d1) var(--io),border-color var(--d1) var(--io),box-shadow var(--d1) var(--io)}
@@ -450,16 +449,15 @@ dialog[open]::backdrop{animation:fi var(--d2) var(--io)}
   .rc:hover{border-color:var(--line-hi)}
 }
 
-/* Transisi tema single-clock serempak (identik dengan website utama) */
-html.tx,html.tx *,html.tx *::before,html.tx *::after{
-  transition-property:background-color,color,border-color,fill,stroke,box-shadow!important;
-  transition-duration:var(--d2)!important;
-  transition-timing-function:var(--io)!important;
-  transition-delay:0s!important;
+/* View Transition tema circular wave (identik 1:1 dengan website utama) */
+html.vt-theme::view-transition-group(root),
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root){
+  animation:none;
+  mix-blend-mode:normal;
 }
-html.tx a>span,html.tx button>span,html.tx a>svg,html.tx button>svg,html.tx svg>use{
-  transition-property:background-color,border-color,box-shadow!important;
-}
+html.vt-theme::view-transition-old(root){z-index:1}
+html.vt-theme::view-transition-new(root){z-index:2}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){.b,.tab{border-color:ButtonText}.tab.on{outline:2px solid Highlight}}
