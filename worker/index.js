@@ -253,7 +253,10 @@ export default {
       }
       if (path === '/api/works') {
         if (isRead) {
-          const res = await listWorks(req, url, env, ctx);
+          const authHeader = req.headers.get('authorization') || '';
+          const given = /^Bearer\s+\S+/i.test(authHeader) ? authHeader.replace(/^Bearer\s+/i, '').trim() : '';
+          const bypass = given.length > 0 && given.length <= 256 && (await isAdmin(given, env)) === true;
+          const res = await listWorks(req, url, env, ctx, bypass);
           return req.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
         }
         return fail(405, 'Metode tidak didukung.', { allow: 'GET, HEAD' });

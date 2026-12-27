@@ -154,7 +154,7 @@ Promise.all([
   return out;
  };
  const hv=$('#hv'),heroGrid=$('.hero-grid');
- if(S.hero_image){
+ if(S.hero_image&&okimg(S.hero_image)){
   hv.append(img(S.hero_image,B,true));
  }else{
   const featured=pickHero(items.filter(i=>!i.video&&okimg(i.image||i.thumb)));
@@ -400,7 +400,7 @@ Promise.all([
     const rowBtns=[];
     const ctaBtn=el('button',{type:'button',className:'btn ghost pc-go'});
     const syncCard=()=>{
-     rowBtns.forEach((rb,idx)=>{rb.classList.toggle('sel',idx===picked);rb.setAttribute('aria-checked',String(idx===picked))});
+     rowBtns.forEach((rb,idx)=>{rb.classList.toggle('sel',idx===picked);rb.setAttribute('aria-checked',String(idx===picked));rb.tabIndex=idx===picked?0:-1});
      const optName=/include/i.test(cols[picked])?'Foto + video':cols[picked];
      const priceTxt=fmt(val(vs[picked]));
      ctaBtn.replaceChildren(el('span',{text:`Pilih ${optName} · ${priceTxt}`}));
@@ -418,6 +418,13 @@ Promise.all([
      rowBtns.push(rb);
      rowsBox.append(rb);
     });
+    rowsBox.onkeydown=e=>{
+     if(!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key))return;
+     e.preventDefault();
+     const d=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:-1;
+     picked=(picked+d+rowBtns.length)%rowBtns.length;
+     syncCard();rowBtns[picked].focus();
+    };
     ctaBtn.onclick=()=>{
      const optName=/include/i.test(cols[picked])?'Foto + video':cols[picked];
      const priceTxt=fmt(val(vs[picked]));
@@ -511,12 +518,21 @@ Promise.all([
   wr.onclick=()=>openForm(rf.hidden);$('#ra').prepend(wr);if(ask)openForm(true);
 
   let rate=0;const sp=$('#sp'),spl=$('#spl'),erSt=$('#er-st');
+  const setStar=n=>{rate=n;sb.forEach((x,k)=>{x.classList.toggle('on',k<n);x.setAttribute('aria-checked',String(k===n-1));x.tabIndex=k===n-1?0:-1});if(spl)spl.textContent=RATE_LABELS[n];if(erSt)erSt.replaceChildren()};
   const sb=[1,2,3,4,5].map(n=>{
    const b=el('button',{type:'button',role:'radio','aria-checked':'false','aria-label':n+' bintang',text:'\u2605'});
-   b.onclick=()=>{rate=n;sb.forEach((x,k)=>{x.classList.toggle('on',k<n);x.setAttribute('aria-checked',k===n-1)});if(spl)spl.textContent=RATE_LABELS[n];if(erSt)erSt.replaceChildren()};
+   b.tabIndex=n===1?0:-1;
+   b.onclick=()=>setStar(n);
    b.onpointerenter=()=>{sb.forEach((x,k)=>x.classList.toggle('hv',k<n));if(spl)spl.textContent=RATE_LABELS[n]};
    sp.append(b);return b;
   });
+  sp.onkeydown=e=>{
+   if(!['ArrowRight','ArrowUp','ArrowLeft','ArrowDown'].includes(e.key))return;
+   e.preventDefault();
+   const d=(e.key==='ArrowRight'||e.key==='ArrowUp')?1:-1;
+   const next=rate?Math.min(5,Math.max(1,rate+d)):(d>0?1:5);
+   setStar(next);sb[next-1].focus();
+  };
   sp.onpointerleave=()=>{sb.forEach(x=>x.classList.remove('hv'));if(spl)spl.textContent=RATE_LABELS[rate]};
 
   $('#rn-inp')?.addEventListener('input',e=>{if(e.target.value.trim().length>=2)setErr(e.target,'')});
@@ -569,8 +585,10 @@ Promise.all([
   if(!v){setErr(fn,'Masukkan nama kamu dulu supaya kami bisa menyapamu.');fn.focus();return}
   if(v.length<2){setErr(fn,'Nama minimal 2 karakter.');fn.focus();return}
   setErr(fn,'');
-  const sb=$('#sb'),st=sb.querySelector('span');
-  window.open(wa(buildWaMsg()),'_blank','noopener,noreferrer');
+  if(!num){toast('Nomor WhatsApp belum diatur.','err');return}
+  const sb=$('#sb'),st=sb.querySelector('span'),url=wa(buildWaMsg());
+  const win=window.open(url,'_blank','noopener,noreferrer');
+  if(!win)location.href=url;
   st.textContent='Membuka WhatsApp\u2026';
   toast('Pesan siap dikirim di WhatsApp');
   setTimeout(()=>st.textContent='Lanjut ke WhatsApp',2400);
@@ -598,7 +616,8 @@ const pre=n=>{const i=list[(n+list.length)%list.length];if(i&&!yt(i.video))warm(
 
 function openLb(k,btn){
  const i=list[k],th=btn&&(btn.querySelector('img.is-cur')||btn.querySelector('img'));
- if(th&&!yt(i.video)&&ready(i.image)&&th.getClientRects().length){tag(th);morph(()=>{th.style.viewTransitionName='';show(k,0);tag($('#lbc img'))})}
+ const imgReady=ready(i.image)||(th&&th.complete&&th.naturalWidth&&th.getAttribute('src')===i.image);
+ if(th&&!yt(i.video)&&imgReady&&th.getClientRects().length){tag(th);morph(()=>{th.style.viewTransitionName='';show(k,0);tag($('#lbc img'))})}
  else show(k,0);
 }
 function show(n,dir=0){

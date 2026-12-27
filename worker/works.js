@@ -126,8 +126,8 @@ async function weakEtag(str) {
   return 'W/"' + [...h.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('') + '"';
 }
 
-export async function listWorks(req, url, env, ctx) {
-  const isAuth = req.headers.has('authorization');
+export async function listWorks(req, url, env, ctx, bypassCache = false) {
+  const isAuth = Boolean(bypassCache);
   const c = !isAuth ? edge() : null;
   const key = c ? cacheKey(url.origin, '/api/works') : null;
 

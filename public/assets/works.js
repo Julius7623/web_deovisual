@@ -1,4 +1,4 @@
-(()=>{const CATS=['Event','Ulang Tahun','Upacara','Photoshoot','Graduation','Yearbook','Mingle Booth','Creative Production','Wedding','Pernikahan Adat','Lainnya'];
+(()=>{const CATS=['Event','Wedding','Pernikahan Adat','Ulang Tahun','Upacara','Photoshoot','Yearbook','Graduation','Mingle Booth','Creative Production','Lainnya'];
 let queue=[],busy=false;
 const auth=()=>({authorization:'Bearer '+tok});
 const markBad=inp=>{if(!inp)return;inp.classList.add('bad');shakeEl(inp);inp.focus()};
@@ -37,6 +37,7 @@ $('#vb').onclick=async()=>{const u=$('#vu'),t=$('#vt'),b=$('#vb');
  if(!r||!r.ok){toast((x&&x.message)||'Gagal. Cek internet lalu coba lagi.','err');return}u.value=t.value='';toast('Video sudah tampil di web.');list()};
 $('#wf').onchange=async e=>{const files=[...e.target.files];e.target.value='';
  if(!files.length)return;
+ if(busy){toast('Tunggu upload selesai dulu.','err');return}
  const pickLab=$('.pick span');const prevTxt=pickLab?pickLab.textContent:'Upload Foto';
  if(pickLab)pickLab.textContent='Menyiapkan…';
  for(const f of files){
@@ -71,8 +72,8 @@ const list=async(force=false)=>{const box=$('#wl');
   const edit=el('div',{className:'wx'},[field('Nama',title),field('Kategori',cat),
    btn('Simpan','b b-pri',b=>{if(!title.value.trim()){markBad(title);toast('Nama karya tidak boleh kosong.','err');return}send(w.id,'PATCH',{title:title.value.trim(),category:cat.value},'Perubahan disimpan.',b)},'ic-check'),
    btn('Hapus dari web','b del',async b=>{if(await ask('Hapus "'+w.title+'"?','Akan hilang dari web dan tidak bisa dikembalikan.','Ya, hapus',true))send(w.id,'DELETE',null,'Sudah dihapus.',b)},'ic-trash')]);edit.hidden=true;
-  const ub=el('button',{type:'button',className:'ub',text:'Ubah'});
-  ub.onclick=()=>{edit.hidden=!edit.hidden;ub.textContent=edit.hidden?'Ubah':'Tutup'};
+  const ub=el('button',{type:'button',className:'ub',text:'Ubah','aria-expanded':'false'});
+  ub.onclick=()=>{edit.hidden=!edit.hidden;ub.textContent=edit.hidden?'Ubah':'Tutup';ub.setAttribute('aria-expanded',String(!edit.hidden))};
   const r=el('div',{className:'wi'},[el('div',{className:'wt'},[el('img',{src:w.thumb,alt:'',loading:'lazy',draggable:'false'}),el('span',{},[el('b',{text:w.title}),el('small',{text:(w.video?'Video · ':'')+w.category})]),ub,grip]),edit]);
   r.dataset.id=w.id;grip.onpointerdown=e=>drag(e,r,grip);grip.onkeydown=e=>key(e,r,grip);return r};
  box.replaceChildren(...zone('Tampil di "Semua"','Tab pertama galeri. Geser ≡ untuk urutkan.',items.filter(w=>w.inall!==0).map(row),true),...zone('Hanya di kategori','Tampil saat kategorinya dipilih.',items.filter(w=>w.inall===0).map(row),false))};
@@ -80,12 +81,13 @@ let saving=Promise.resolve();
 const state=()=>{const rows=[...$('#wl').querySelectorAll('.wi')];return JSON.stringify({order:rows.map(r=>+r.dataset.id),all:rows.filter(r=>r.parentNode.dataset.all).map(r=>+r.dataset.id)})};
 const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok){lastWorkSig='';toast('Urutan disimpan.')}else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list(true)}})};
 function drag(e,r,grip){if(e.button)return;e.preventDefault();const before=state(),off=e.clientY-r.getBoundingClientRect().top,id=e.pointerId;let y=e.clientY,raf;r.classList.add('drag');
- const place=()=>{r.style.transform='';const zones=[...$('#wl').querySelectorAll('.zone')];const z=y<zones[1].previousElementSibling.previousElementSibling.getBoundingClientRect().top?zones[0]:zones[1];
+ try{grip.setPointerCapture(id)}catch(_){}
+ const place=()=>{r.style.transform='';const zones=[...$('#wl').querySelectorAll('.zone')];if(zones.length<2)return;const z=y<zones[1].previousElementSibling.previousElementSibling.getBoundingClientRect().top?zones[0]:zones[1];
   const next=[...z.children].find(c=>{if(c===r)return false;const b=c.getBoundingClientRect();return y<b.top+b.height/2})||null;
   if(r.parentNode!==z||r.nextElementSibling!==next)z.insertBefore(r,next);r.style.transform='translateY('+(y-off-r.getBoundingClientRect().top)+'px)'};
  const tick=()=>{const d=y<110?-9:y>innerHeight-80?9:0;if(d){scrollBy(0,d);place()}raf=requestAnimationFrame(tick)};tick();
  const move=v=>{if(v.pointerId===id){y=v.clientY;place()}};
- const end=v=>{if(v.pointerId!==id)return;cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);r.classList.remove('drag');r.style.transform='';if(state()!==before)save()};
+ const end=v=>{if(v.pointerId!==id)return;cancelAnimationFrame(raf);try{if(grip.hasPointerCapture(id))grip.releasePointerCapture(id)}catch(_){}removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);r.classList.remove('drag');r.style.transform='';if(state()!==before)save()};
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 function key(e,r,grip){const up=e.key==='ArrowUp';if(!up&&e.key!=='ArrowDown')return;e.preventDefault();const zones=[...$('#wl').querySelectorAll('.zone')],z=r.parentNode,sib=up?r.previousElementSibling:r.nextElementSibling;
  if(sib)z.insertBefore(r,up?sib:sib.nextSibling);else if(up&&z===zones[1])zones[0].append(r);else if(!up&&z===zones[0])zones[1].prepend(r);else return;grip.focus();save()}
