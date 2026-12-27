@@ -6,8 +6,10 @@
 <script src="/assets/theme.js?v=5"></script>
 <meta name="robots" content="noindex,nofollow">
 <title>Deo Visual Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230e0e0e'/%3E%3Ctext x='32' y='41' font-family='system-ui,-apple-system,sans-serif' font-size='24' font-weight='600' fill='%23f4f4f2' text-anchor='middle' letter-spacing='-1'%3EDV%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/admin.css?v=37">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230c0c0b'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23f2f1ed' text-anchor='middle' letter-spacing='-1'%3EDV%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/admin.css?v=38">
 <script src="/assets/admin.js?v=22" defer></script>
 <script src="/assets/works.js?v=15" defer></script>
 </head>
@@ -28,7 +30,7 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/"><b>Deo Visual</b></a>
-    <span class="sub">Dashboard</span>
+    <span class="sub">Studio Panel</span>
     <a class="lnk" href="/" target="_blank" rel="noopener noreferrer"><span>Lihat web</span><svg class="ic-s" aria-hidden="true"><use href="#ic-arr"/></svg></a>
     <button class="lnk" id="out" type="button" hidden><svg class="ic-s" aria-hidden="true"><use href="#ic-out"/></svg><span>Keluar</span></button>
     <button class="ib" id="tt" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema terang/gelap">
@@ -44,8 +46,9 @@
   <section id="loading" class="card center" hidden><p class="mu">Memuat dashboard…</p></section>
 
   <section id="login" class="card login">
+    <span class="eyebrow">Akses Studio</span>
     <h1>Masuk Dashboard</h1>
-    <p class="mu">Kelola karya dan ulasan.</p>
+    <p class="mu">Kelola portofolio karya dan moderasi ulasan klien.</p>
     <form id="lg" novalidate>
       <label for="tk">Kata sandi admin</label>
       <div class="pw" id="pwb">
@@ -70,7 +73,10 @@
 
     <div id="vr">
       <div class="head-row">
-        <h1 class="lt">Ulasan</h1>
+        <div>
+          <span class="eyebrow">Moderasi</span>
+          <h1 class="lt">Ulasan Klien</h1>
+        </div>
         <button class="lnk" id="rf" type="button"><svg class="ic-s" aria-hidden="true"><use href="#ic-ref"/></svg><span>Perbarui</span></button>
       </div>
       <div class="tabs" id="tabs" role="tablist" aria-label="Kelompok ulasan"></div>
@@ -79,7 +85,8 @@
     </div>
 
     <div id="vw" hidden>
-      <h1 class="lt">Karya</h1>
+      <span class="eyebrow">Portofolio</span>
+      <h1 class="lt">Galeri Karya</h1>
       <div class="add">
         <label class="b b-pri b-lg pick"><svg class="ic-s" aria-hidden="true"><use href="#ic-cam"/></svg><span>Upload Foto</span><input type="file" id="wf" accept="image/*" multiple></label>
         <button type="button" class="b b-sec b-lg" id="vo" aria-expanded="false" aria-controls="vp"><svg class="ic-s" aria-hidden="true"><use href="#ic-vid"/></svg><span>Upload Video</span></button>
