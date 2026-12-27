@@ -20,8 +20,8 @@
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/content/settings.json" as="fetch" crossorigin>
 <link rel="preload" href="/content/packages.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=18">
-<script src="/assets/app.js?v=15" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=19">
+<script src="/assets/app.js?v=16" defer></script>
 </head>
 <body>
 <svg class="hs" width="0" height="0" aria-hidden="true">
@@ -74,7 +74,7 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <div class="hero-meta">
-          <span class="hero-loc"><i class="live-dot" aria-hidden="true"></i><span id="hloc">Bali</span></span>
+          <span class="hero-loc"><svg class="ic-s" aria-hidden="true"><use href="#ic-pin"/></svg><span id="hloc">Bali</span></span>
           <p class="tg" id="tag"><span>Foto</span><span>Video</span><span>Produksi Kreatif</span></p>
         </div>
         <h1 id="h1">Deo Visual</h1>
@@ -83,11 +83,7 @@
           <a class="btn" id="hwa" href="https://wa.me/628970249305?text=Halo%20Deo%20Visual%2C%20saya%20ingin%20tanya%20jasa%20foto%2Fvideo." target="_blank" rel="noopener noreferrer"><svg class="wi" aria-hidden="true"><use href="#wi"/></svg>Chat WhatsApp</a>
           <a class="btn ghost" href="#harga"><svg class="ic-s" aria-hidden="true"><use href="#ic-tag"/></svg>Lihat harga</a>
         </div>
-        <div class="h-proof" id="hproof">
-          <a class="hp-item hp-rate" id="hpr" href="#ulasan" hidden></a>
-          <span class="hp-item"><b>6+</b> layanan dokumentasi</span>
-          <span class="hp-item">Respon cepat via WhatsApp</span>
-        </div>
+        <a class="h-rate" id="hpr" href="#ulasan" hidden></a>
       </div>
       <div class="hv" id="hv" aria-label="Sorotan karya"></div>
     </div>
@@ -96,10 +92,7 @@
   <section id="karya">
     <div class="wrap sec-in">
       <div class="sec-head">
-        <div class="sec-t">
-          <span class="eyebrow">Portofolio</span>
-          <h2 class="h2">Karya <em>Pilihan</em></h2>
-        </div>
+        <h2 class="h2">Karya</h2>
         <div class="seg" id="flt"></div>
       </div>
       <div class="grid dyn sw" id="grid" data-n="6" aria-busy="true">
@@ -111,7 +104,7 @@
         <div class="item sk" aria-hidden="true"><div class="ph"></div><div class="item-cap"><b></b><small></small></div></div>
       </div>
       <div class="more" id="mw">
-        <a class="ext-lnk" id="ig" href="https://www.instagram.com/deo_visual" target="_blank" rel="noopener noreferrer"><svg class="wi" aria-hidden="true"><use href="#ii"/></svg><span>Lihat arsip lengkap di Instagram</span><svg class="ic-s" aria-hidden="true"><use href="#ic-arr"/></svg></a>
+        <a class="ext-lnk" id="ig" href="https://www.instagram.com/deo_visual" target="_blank" rel="noopener noreferrer"><svg class="wi" aria-hidden="true"><use href="#ii"/></svg><span>Lainnya di Instagram</span><svg class="ic-s" aria-hidden="true"><use href="#ic-arr"/></svg></a>
       </div>
     </div>
   </section>
@@ -119,12 +112,9 @@
   <section id="ulasan" hidden>
     <div class="wrap sec-in">
       <div class="sec-head rw-head">
-        <div class="sec-t">
-          <span class="eyebrow">Ulasan Klien</span>
-          <div class="rw-head-l">
-            <h2 class="h2">Kata <em>Mereka</em></h2>
-            <div class="rw-sum" id="rs"></div>
-          </div>
+        <div class="rw-head-l">
+          <h2 class="h2">Ulasan</h2>
+          <div class="rw-sum" id="rs"></div>
         </div>
         <div class="rw-act" id="ra"></div>
       </div>
@@ -142,7 +132,7 @@
         </div>
         <div class="fld">
           <label for="rt-inp">Ulasan</label>
-          <textarea id="rt-inp" name="t" rows="2" required maxlength="500" data-min="10" placeholder="Bagikan pengalamanmu bersama Deo Visual"></textarea>
+          <textarea id="rt-inp" name="t" rows="2" required maxlength="500" data-min="10" placeholder="Bagikan pengalamanmu"></textarea>
           <p class="f-err" role="alert"></p>
         </div>
         <p class="f-err" id="er" role="alert"></p>
@@ -158,10 +148,7 @@
   <section id="harga">
     <div class="wrap sec-in">
       <div class="sec-head hrg-head">
-        <div class="sec-t">
-          <span class="eyebrow">Paket &amp; Tarif</span>
-          <h2 class="h2">Daftar <em>Harga</em></h2>
-        </div>
+        <h2 class="h2">Harga</h2>
         <div class="hpw"><div class="seg" id="hp"></div></div>
       </div>
       <div class="pn sw" id="pb"></div>
@@ -172,14 +159,8 @@
     <div class="wrap sec-in">
       <div class="cg">
         <div class="cg-info">
-          <span class="eyebrow">Booking</span>
-          <h2 class="h2">Wujudkan <em>Visualmu</em></h2>
-          <p class="lead">Pilih paket atau siapkan detail acaramu, lalu lanjut langsung ke WhatsApp tanpa ribet.</p>
-          <ol class="steps" aria-label="Alur booking">
-            <li><span>01</span><div><b>Pilih paket &amp; isi singkat</b><small>Tentukan jenis acara &amp; perkiraan tanggal.</small></div></li>
-            <li><span>02</span><div><b>Konfirmasi di WhatsApp</b><small>Pesan terformat rapi, langsung cek ketersediaan.</small></div></li>
-            <li><span>03</span><div><b>Sesi dokumentasi</b><small>Tim kami siap mengabadikan momen terbaikmu.</small></div></li>
-          </ol>
+          <h2 class="h2">Booking</h2>
+          <p class="lead">Siapkan detail singkat acaramu untuk langsung cek jadwal di WhatsApp.</p>
           <dl class="cg-list" id="cgl"></dl>
         </div>
         <form id="f" novalidate>
@@ -231,23 +212,13 @@
 </main>
 
 <footer>
-  <div class="wrap ft-wrap">
-    <div class="ft-top-row">
-      <div class="ft-brand">
-        <span class="ft-logo" id="ft-logo">Deo Visual</span>
-        <span class="ft-tag" id="ft-tag">Bali · Foto, Video &amp; Produksi Kreatif</span>
-      </div>
-      <div class="ft-nav">
-        <a href="#karya">Karya</a>
-        <a href="#harga">Harga</a>
-        <a href="#kontak">Booking</a>
-      </div>
-    </div>
-    <div class="ft-grid">
+  <div class="wrap ft-grid">
+    <div class="ft-brand">
+      <span class="ft-logo" id="ft-logo">Deo Visual</span>
       <p class="cp" id="ft"></p>
-      <div class="ft-links" id="fts"></div>
-      <a class="ft-top" href="#">Ke atas &uarr;</a>
     </div>
+    <div class="ft-links" id="fts"></div>
+    <a class="ft-top" href="#">Ke atas &uarr;</a>
   </div>
 </footer>
 
