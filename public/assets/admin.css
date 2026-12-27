@@ -332,7 +332,8 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .add #vp{grid-column:1/-1;margin:0;animation:popIn .2s var(--ease)}
 #vo[aria-expanded=true]{background:var(--sf2);border-color:var(--line-hi);color:var(--tx)}
 #vp .b{margin-top:14px}
-#wq{margin:16px 0}
+#wq:not(:empty){margin:16px 0}
+.empty .b{margin-top:12px}
 .prev{width:100%;height:auto;max-height:260px;object-fit:contain;background:var(--sf2);border-radius:var(--r-img)}
 .rc label{margin:0}
 .rc input[type=text],.rc select{margin-top:6px}

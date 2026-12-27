@@ -6,7 +6,7 @@ const readTok=()=>{try{return localStorage.getItem(KEY)||sessionStorage.getItem(
 const saveTok=(t,keep)=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);(keep?localStorage:sessionStorage).setItem(KEY,t)}catch(_){}};
 const clearTok=()=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch(_){}};
 /*API*/
-const call=async(p,o={})=>{try{const r=await fetch(p,{...o,headers:{...(o.headers||{}),authorization:'Bearer '+tok,'content-type':'application/json'}});let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}catch(_){return{ok:false,status:0,data:null}}};
+const call=async(p,o={})=>{try{const h={...(o.headers||{}),authorization:'Bearer '+tok};if(o.body&&!h['content-type'])h['content-type']='application/json';const r=await fetch(p,{...o,headers:h});let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}catch(_){return{ok:false,status:0,data:null}}};
 /*END API*/
 const STAT={
  pending:{lab:'Menunggu',badge:'Menunggu',cls:'wa',hint:'Ulasan baru, belum tampil di web.',empty:['Belum ada ulasan baru','Ulasan dari pengunjung akan muncul di sini.']},
@@ -30,11 +30,11 @@ const setLoginErr=m=>{
  else{er.replaceChildren();pw.classList.remove('bad')}
 };
 const view=v=>{$('#loading').hidden=v!=='loading';$('#login').hidden=v!=='login';$('#panel').hidden=v!=='panel';$('#out').hidden=v!=='panel'};
-const logout=m=>{clearTok();tok='';view('login');setLoginErr(m||'');$('#tk').value=''};
+const logout=m=>{clearTok();tok='';cur='pending';view('login');setLoginErr(m||'');const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');document.title='Deo Visual Dashboard';dispatchEvent(new Event('adm:logout'))};
 
 function draw(d){
  const c=d.counts,tb=$('#tabs');tb.replaceChildren();
- ['pending','approved','hidden'].forEach(k=>{const b=el('button',{type:'button',role:'tab',className:'tab'+(k===cur?' on':'')+(k==='pending'&&c.pending?' dot':''),'aria-selected':k===cur},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn',text:String(c[k])})]);b.onclick=()=>{cur=k;load()};tb.append(b)});
+ ['pending','approved','hidden'].forEach(k=>{const b=el('button',{type:'button',role:'tab',className:'tab'+(k===cur?' on':'')+(k==='pending'&&c.pending?' dot':''),'aria-selected':k===cur},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn',text:String(c[k])})]);b.onclick=async()=>{if(k===cur)return;const prev=cur;cur=k;const r=await load();if(!r.ok){cur=prev;if(r.status===401)logout(why(r));else toast(why(r),'err')}};tb.append(b)});
  document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Dashboard';
  $('#hint').textContent=STAT[cur].hint;
  const ls=$('#list');ls.replaceChildren();
@@ -43,9 +43,10 @@ function draw(d){
 
 function card(it){
  const acts=el('div',{className:'acts'});
- const add=(label,cls,fn,iconId)=>{const b=el('button',{type:'button',className:'b '+cls},[iconId?ic(iconId,'ic-s'):null,el('span',{text:label})]);b.onclick=async()=>{acts.querySelectorAll('button').forEach(x=>x.disabled=true);await fn()};acts.append(b);return b};
- if(it.status==='pending'){add('Tampilkan di web','b-pri',async()=>{if(await ask('Tampilkan di web?','Ulasan ini akan bisa dibaca semua pengunjung.','Ya, tampilkan'))await set(it,'approved','Ulasan dari '+it.name+' sekarang tampil di web.');else load()},'ic-check');add('Jangan tampilkan','b-sec',()=>set(it,'hidden','Ulasan disembunyikan. Tidak akan tampil di web.'))}
- if(it.status==='approved')add('Sembunyikan dari web','b-sec',async()=>{if(await ask('Sembunyikan ulasan?','Ulasan hilang dari web, tapi masih tersimpan.','Ya, sembunyikan'))await set(it,'hidden','Ulasan disembunyikan dari web.');else load()});
+ const setDisabled=v=>acts.querySelectorAll('button').forEach(x=>x.disabled=v);
+ const add=(label,cls,fn,iconId)=>{const b=el('button',{type:'button',className:'b '+cls},[iconId?ic(iconId,'ic-s'):null,el('span',{text:label})]);b.onclick=async()=>{setDisabled(true);const keep=await fn();if(!keep)setDisabled(false)};acts.append(b);return b};
+ if(it.status==='pending'){add('Tampilkan di web','b-pri',async()=>{if(await ask('Tampilkan di web?','Ulasan ini akan bisa dibaca semua pengunjung.','Ya, tampilkan'))return set(it,'approved','Ulasan dari '+it.name+' sekarang tampil di web.');return false},'ic-check');add('Jangan tampilkan','b-sec',()=>set(it,'hidden','Ulasan disembunyikan. Tidak akan tampil di web.'))}
+ if(it.status==='approved')add('Sembunyikan dari web','b-sec',async()=>{if(await ask('Sembunyikan ulasan?','Ulasan hilang dari web, tapi masih tersimpan.','Ya, sembunyikan'))return set(it,'hidden','Ulasan disembunyikan dari web.');return false});
  if(it.status==='hidden')add('Tampilkan lagi di web','b-pri',()=>set(it,'approved','Ulasan dari '+it.name+' tampil lagi di web.'),'ic-check');
  const del=add('Hapus','b-del',()=>remove(it),'ic-trash');if(acts.children.length===2&&acts.firstChild.classList.contains('b-pri'))del.classList.add('wide');
  const st=STAT[it.status]||STAT.pending;
@@ -60,13 +61,14 @@ function card(it){
   el('p',{className:'rc-t',text:it.text}),
   el('p',{className:'rc-m'},[el('b',{text:it.name})]),acts])}
 
-async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok)toast(msg);else if(r.status===401){logout(why(r));return}else toast('Gagal menyimpan. Coba lagi.','err');load()}
+async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok){toast(msg);const l=await load();return l.ok}if(r.status===401){logout(why(r));return true}toast((r.data&&r.data.message)||'Gagal menyimpan. Coba lagi.','err');return false}
 const ask=(head,msg,yes,danger)=>new Promise(res=>{const dlg=$('#dlg');if(!dlg.showModal){res(confirm(head+' '+msg));return}
+ if(dlg.open)dlg.close();
  $('#dt').textContent=head;$('#dp').textContent=msg;const y=$('#dy');y.textContent=yes;y.className='b '+(danger?'b-dg':'b-pri');
  let done=false;const fin=v=>{if(done)return;done=true;if(dlg.open)dlg.close();res(v)};
  $('#dn').onclick=()=>fin(false);y.onclick=()=>fin(true);dlg.oncancel=()=>fin(false);dlg.onclick=e=>{if(e.target===dlg)fin(false)};dlg.showModal();$('#dn').focus()});
 const confirmDel=it=>ask('Hapus ulasan ini?','Ulasan dari \u201C'+it.name+'\u201D akan dihapus selamanya dan tidak bisa dikembalikan. Kalau cuma tidak ingin ditampilkan, pilih \u201CSembunyikan\u201D saja.','Ya, hapus',true);
-async function remove(it){if(!await confirmDel(it)){load();return}const r=await call('/api/admin/reviews/'+it.id,{method:'DELETE'});if(r.ok)toast('Ulasan dihapus.');else if(r.status===401){logout(why(r));return}else toast('Gagal menghapus. Coba lagi.','err');load()}
+async function remove(it){if(!await confirmDel(it))return false;const r=await call('/api/admin/reviews/'+it.id,{method:'DELETE'});if(r.ok){toast('Ulasan dihapus.');const l=await load();return l.ok}if(r.status===401){logout(why(r));return true}toast((r.data&&r.data.message)||'Gagal menghapus. Coba lagi.','err');return false}
 
 let lastLoad=0;
 async function load(){const r=await call('/api/admin/reviews?status='+cur);if(r.ok){lastLoad=Date.now();draw(r.data)}return r}

@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,o={},k=[])=>{const e=document.createElement(t);for(const a in o){if(a==='text')e.textContent=o[a];else if(a==='className')e.className=o[a];else e.setAttribute(a,o[a])}[].concat(k).forEach(c=>c&&e.append(c));return e};
 const ic=(id,cls='ic-s')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);s.append(u);return s};
 const get=u=>fetch(u).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));
-const CATS=["Wedding","Pernikahan Adat","Ulang Tahun","Upacara","Yearbook","Graduation","Mingle Booth","Lainnya"];
+const CATS=["Event","Wedding","Pernikahan Adat","Ulang Tahun","Upacara","Photoshoot","Yearbook","Graduation","Mingle Booth","Creative Production","Lainnya"];
 const NB='\u00A0',yt=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
 const safe=u=>/^https?:\/\//.test(u||'');
 const nb=s=>String(s||'').replace(/(\d)\s+(jam|hari|menit|rb|jt)\b/gi,'$1'+NB+'$2');
@@ -88,20 +88,20 @@ Promise.all([
  get('/api/works'),
  get('/content/packages.json')
 ]).then(([S,P,K])=>{
- const B=S.brand||'Studio',num=(()=>{let n=String(S.whatsapp||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n})();
+ const B=S.brand||'Deo Visual',num=(()=>{let n=String(S.whatsapp||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n})();
  const wa=t=>`https://wa.me/${num}?text=${encodeURIComponent(t)}`;
  const fmtPhone=n=>n?('+'+n.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/,'$1 $2-$3-$4')):'';
  const igHandle=u=>{const m=String(u||'').match(/instagram\.com\/([^/?#]+)/i);return m?'@'+m[1]:''};
 
  document.title=B+' | Foto, Video & Produksi Kreatif';
- document.querySelector('meta[name=description]').content=S.seo_description||'';
+ if(S.seo_description)document.querySelector('meta[name=description]').content=S.seo_description;
  $('#logo').textContent=B;
  (S.tagline||'').split(/\s*[\u2022\u00B7|]\s*/).filter(Boolean).map(t=>el('span',{text:t})).forEach((s,i)=>{if(!i)$('#tag').replaceChildren();$('#tag').append(s)});
  $('#h1').textContent=B;
- $('#intro').textContent=S.intro||'';
+ if(S.intro)$('#intro').textContent=S.intro;
  if(S.location&&$('#hloc'))$('#hloc').textContent=S.location;
- $('#hwa').href=wa(S.wa_greeting||'');
- if(safe(S.instagram))$('#ig').href=S.instagram;else $('#mw').remove();
+ if(num)$('#hwa').href=wa(S.wa_greeting||'');
+ if(safe(S.instagram))$('#ig').href=S.instagram;else if('instagram' in S)$('#mw').remove();
 
  // info kontak langsung dengan tombol salin nomor sekali klik
  const cgl=$('#cgl');
@@ -134,7 +134,8 @@ Promise.all([
  document.head.append(ld);
 
  // hero visual interaktif (klik perbesar, panah, dan gestur geser sentuh)
- const items=P.items||[],used=[...new Set(items.map(i=>i.category).filter(Boolean))].sort((a,b)=>{const x=CATS.indexOf(a),y=CATS.indexOf(b);return(x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'id')});
+ const catRank=c=>{if(c==='Lainnya')return 999;const i=CATS.indexOf(c);return i<0?500:i};
+ const items=P.items||[],used=[...new Set(items.map(i=>i.category).filter(Boolean))].sort((a,b)=>catRank(a)-catRank(b)||a.localeCompare(b,'id'));
  const hv=$('#hv'),heroGrid=$('.hero-grid');
  if(S.hero_image){
   hv.append(img(S.hero_image,B,true));
@@ -165,7 +166,7 @@ Promise.all([
     idxEl.textContent=(hi+1)+' / '+featured.length;
     warm(featured[(hi+1)%featured.length].image);
    };
-   frame.onclick=()=>{list=featured;listBtns=[];openLb(hi,frame)};
+   frame.onclick=()=>{list=featured;listBtns=featured.map((_,idx)=>idx===hi?frame:null);openLb(hi,frame)};
    prevBtn.onclick=()=>renderHero(hi-1,-1);
    nextBtn.onclick=()=>renderHero(hi+1,1);
    // geser sentuh kiri/kanan pada sorotan hero di mobile
@@ -187,25 +188,25 @@ Promise.all([
   const c=['Semua',...used][n],g=$('#grid');g.replaceChildren();
   const pick=items.filter(i=>i.inall!==0),fl=c==='Semua'?(pick.length?pick:items):items.filter(i=>i.category===c);
   const photos=fl.filter(i=>!i.video),videos=fl.filter(i=>i.video);
+  const ordered=[...photos,...videos];
   const vl=videos.length?el('div',{className:'vl'}):null;
   const btns=[];
-  if(!fl.length)g.append(el('p',{className:'empty',text:'Belum ada karya di kategori ini.'}));
+  if(!ordered.length)g.append(el('p',{className:'empty',text:'Belum ada karya di kategori ini.'}));
   const isFive=photos.length===5;
   const wideCount=photos.length<=2?photos.length:(isFive?2:0);
   let pIdx=0;
-  fl.forEach((i,k)=>{
+  ordered.forEach((i,k)=>{
    const useFull=!i.video&&pIdx<wideCount;
    if(!i.video)pIdx++;
    const src=useFull?(i.image||i.thumb):(i.thumb||i.image);
-   const src2=useFull?'':(i.thumb?i.thumb2:'');
    const cue=i.video
     ? el('span',{className:'play','aria-hidden':'true'},[ic('ic-play','ic-s'),el('span',{text:'Putar'})])
     : el('span',{className:'exp-cue','aria-hidden':'true'},[ic('ic-expand','ic-s')]);
-   const ph=el('div',{className:'ph'},[img(src,i.title,k<2,src2),cue]);
+   const ph=el('div',{className:'ph'},[img(src,i.title,k<2),cue]);
    const cap=el('div',{className:'item-cap'},[el('b',{text:i.title}),el('small',{text:i.category})]);
    const b=el('button',{className:'item',type:'button','aria-label':(i.video?'Putar video ':'Lihat foto ')+(i.title||'karya')},[ph,cap]);
    btns[k]=b;
-   b.onclick=()=>{list=fl;listBtns=btns;openLb(k,b)};
+   b.onclick=()=>{list=ordered;listBtns=btns;openLb(k,b)};
    b.addEventListener('pointerenter',()=>warm(i.image),{once:true});
    b.addEventListener('touchstart',()=>warm(i.image),{once:true,passive:true});
    (i.video?vl:g).append(b);
@@ -217,8 +218,8 @@ Promise.all([
    m.onclick=()=>{const open=extra[0].hidden,y=m.getBoundingClientRect().top;extra.forEach(x=>x.hidden=!open);m.textContent=open?'Tampilkan lebih sedikit':'Lihat lebih banyak';m.classList.toggle('quiet',open);m.classList.toggle('ghost',!open);if(!open)scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})};
    g.append(m);
   }
-  if(vl)g.append(el('div',{className:'vids'},[el('h3',{text:'Video'}),vl]));
-  g.dataset.n=String(Math.min(photos.length||1,6));
+  if(vl)g.append(el('div',{className:'vids'+(photos.length?'':' vids-only')},[el('h3',{text:'Video'}),vl]));
+  g.dataset.n=photos.length?String(Math.min(photos.length,6)):'0';
   g.removeAttribute('aria-busy');
  };
  if(used.length>1)seg($('#flt'),['Semua',...used],(i,init)=>init?draw(i):swap($('#grid'),()=>draw(i)));
@@ -362,7 +363,7 @@ Promise.all([
    return el('article',{className:'rw-card'},[
     stars(r.rating),
     el('p',{text:r.text}),
-    el('small',{},[el('b',{text:r.name}),document.createTextNode(' \u00B7 '+BL[d.getUTCMonth()].slice(0,3)+' '+d.getUTCFullYear())])
+    el('small',{},[el('b',{text:r.name}),document.createTextNode(' \u00B7 '+BL[d.getMonth()].slice(0,3)+' '+d.getFullYear())])
    ]);
   };
   if(D.count){
@@ -375,7 +376,7 @@ Promise.all([
     less.hidden=true;
     const cards=()=>[...$('#rl').children],fit=()=>{$('#rl').dataset.n=String(Math.min(cards().filter(x=>!x.hidden).length,3))};
     const sync=()=>{const shut=cards().some(x=>x.hidden);more.hidden=!shut&&off>=D.count;less.hidden=cards().filter(x=>!x.hidden).length<=first;fit()};
-    more.onclick=async()=>{const shut=cards().filter(x=>x.hidden);if(shut.length){shut.forEach(x=>x.hidden=false);sync();return}more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));off+=r.data.items.length;if(!r.data.items.length)off=D.count}more.disabled=false;sync()};
+    more.onclick=async()=>{const shut=cards().filter(x=>x.hidden);if(shut.length){shut.forEach(x=>x.hidden=false);sync();return}more.disabled=true;const r=await api('/api/reviews?limit=20&offset='+off);if(r.ok&&r.data){r.data.items.forEach(x=>$('#rl').append(card(x)));off+=r.data.items.length;if(!r.data.items.length)off=D.count}else toast('Gagal memuat ulasan lainnya.','err');more.disabled=false;sync()};
     less.onclick=()=>{const y=less.getBoundingClientRect().top;cards().forEach((x,i)=>x.hidden=i>=first);sync();scrollBy({top:more.getBoundingClientRect().top-y,behavior:'instant'})};
     $('#ra').append(more,less);
    }
@@ -415,7 +416,7 @@ Promise.all([
     const p1=document.createElementNS('http://www.w3.org/2000/svg','path');p1.setAttribute('d','M7 12.5l3.2 3.2L17 9');
     svg.append(c1,p1);
     const ok=el('p',{className:'rw-ok',role:'status'},[svg,document.createTextNode('Terima kasih, ulasanmu sudah diterima dan akan muncul setelah kami setujui.')]);
-    rf.replaceChildren(ok);toast('Ulasan terkirim');
+    rf.replaceChildren(ok);wr.hidden=true;toast('Ulasan terkirim');
    }
    else{er.replaceChildren(ic('ic-alert','ic-s'),el('span',{text:(r.data&&r.data.message)||'Gagal mengirim. Coba lagi nanti.'}));btn.disabled=false;lb.textContent='Kirim ulasan'}
   };
@@ -425,6 +426,7 @@ Promise.all([
  const t0=new Date();
  const syncDate=()=>{const has=!!dt.value;dw.classList.toggle('has',has);dh.textContent=has?tgl(dt.value):'Opsional';if(dcl)dcl.hidden=!has;syncPreview()};
  dt.onchange=syncDate;
+ dt.oninput=syncDate;
  dt.min=`${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,'0')}-${String(t0.getDate()).padStart(2,'0')}`;
  if(dw)dw.addEventListener('click',e=>{if(e.target.closest('.dcl'))return;try{if(dt.showPicker)dt.showPicker()}catch(_){}});
  if(dcl)dcl.onclick=e=>{e.preventDefault();e.stopPropagation();dt.value='';syncDate()};
@@ -526,8 +528,8 @@ lb.addEventListener('touchend',e=>{
 addEventListener('keydown',e=>{
  if(!lb.classList.contains('on'))return;
  if(e.key==='Escape')close();
- if(e.key==='ArrowLeft')show(cur-1,-1);
- if(e.key==='ArrowRight')show(cur+1,1);
+ if(e.key==='ArrowLeft'&&list.length>1)show(cur-1,-1);
+ if(e.key==='ArrowRight'&&list.length>1)show(cur+1,1);
  if(e.key==='Tab'){const f=[...lb.querySelectorAll(FOC)].filter(x=>!x.disabled&&x.getClientRects().length),a=document.activeElement,i=f.indexOf(a);if(!f.length)return;if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}
 });
 

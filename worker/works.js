@@ -209,6 +209,7 @@ export async function photo(req, url, env, ctx, id, size) {
 }
 
 async function readJsonBody(req, maxBytes) {
+  if (!(req.headers.get('content-type') || '').includes('application/json')) return { err: no(415, 'Format tidak didukung.') };
   const len = Number(req.headers.get('content-length') || 0);
   if (len > maxBytes) return { err: no(413, 'Data terlalu besar.') };
   const raw = await req.text();
@@ -304,5 +305,5 @@ export async function adminWorks(req, url, env, ctx, id) {
     return reply({ ok: true });
   }
 
-  return no(405, 'Metode tidak didukung.');
+  return reply({ ok: false, message: 'Metode tidak didukung.' }, 405, { allow: id ? 'PATCH, DELETE' : 'POST, PATCH' });
 }
