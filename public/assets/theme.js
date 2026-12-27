@@ -1,1 +1,1 @@
-(()=>{var d=document.documentElement,t,m;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}t=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');d.dataset.theme=t;m=document.createElement('meta');m.name='theme-color';m.content=t==='light'?'#f8f8f6':'#111110';document.head.appendChild(m)})();
+(()=>{var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')})();

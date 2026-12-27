@@ -648,34 +648,27 @@ addEventListener('keydown',e=>{
  if(e.key==='Tab'){const f=[...lb.querySelectorAll(FOC)].filter(x=>!x.disabled&&x.getClientRects().length),a=document.activeElement,i=f.indexOf(a);if(!f.length)return;if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}
 });
 
-// tema dengan atomic GPU cross-dissolve & sinkronisasi langsung theme-color Safari
+// tema sinkron 1-frame (seluruh elemen, status bar atas, dan Liquid Glass URL bar Safari berubah serempak tanpa glitch)
 const root=document.documentElement,tbtn=$('#tt');
-const setMetaColor=light=>{
- const col=light?'#f8f8f6':'#111110',cur=document.querySelector('meta[name=theme-color]');
- if(cur&&cur.content===col)return;
- document.querySelectorAll('meta[name=theme-color]').forEach(n=>n.remove());
- const m=document.createElement('meta');m.name='theme-color';m.content=col;document.head.appendChild(m);
-};
 const sync=()=>{
  const light=root.dataset.theme==='light';
- setMetaColor(light);
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };sync();
-const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(e){}}sync()};
-let vtSeq=0;
-const switchTheme=(t,save)=>{
+let txRaf=0,txRaf2=0;
+const setTheme=(t,save,pop)=>{
  if(root.dataset.theme===t)return;
- setMetaColor(t==='light');
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){setTheme(t,save);return}
- const seq=++vtSeq;
- root.classList.add('vt-theme');
- const vt=document.startViewTransition(()=>setTheme(t,save));
- const done=()=>{if(seq===vtSeq)root.classList.remove('vt-theme')};
- vt.finished.then(done,done);
+ cancelAnimationFrame(txRaf);cancelAnimationFrame(txRaf2);
+ root.classList.add('no-tx');
+ root.dataset.theme=t;
+ if(save){try{localStorage.setItem('theme',t)}catch(e){}}
+ sync();
+ void root.offsetWidth;
+ if(pop&&tbtn){tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop')}
+ txRaf=requestAnimationFrame(()=>{txRaf2=requestAnimationFrame(()=>{txRaf=txRaf2=0;root.classList.remove('no-tx')})});
 };
-matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
-if(tbtn)tbtn.onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true);
-addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
+matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)setTheme(e.matches?'light':'dark',false,false)});
+if(tbtn)tbtn.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true,true);
+addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false,false)});
 
 // auto-grow textarea + penghitung karakter yang informatif
 const grow=t=>{if(!t.getClientRects().length)return;t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'};

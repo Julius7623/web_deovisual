@@ -102,34 +102,27 @@ $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu ka
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else toast(why(r),'err')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load()});
 
-// tema dengan atomic GPU cross-dissolve & sinkronisasi langsung theme-color Safari (identik 1:1 dengan website utama)
+// tema sinkron 1-frame (identik 1:1 dengan website utama, bebas desync Safari status/URL bar)
 const root=document.documentElement,tbtn=$('#tt');
-const setMetaColor=light=>{
- const col=light?'#f8f8f6':'#111110',cur=document.querySelector('meta[name=theme-color]');
- if(cur&&cur.content===col)return;
- document.querySelectorAll('meta[name=theme-color]').forEach(n=>n.remove());
- const m=document.createElement('meta');m.name='theme-color';m.content=col;document.head.appendChild(m);
-};
 const syncTheme=()=>{
  const light=root.dataset.theme==='light';
- setMetaColor(light);
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };syncTheme();
-const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
-let vtSeq=0;
-const switchTheme=(t,save)=>{
+let txRaf=0,txRaf2=0;
+const setTheme=(t,save,pop)=>{
  if(root.dataset.theme===t)return;
- setMetaColor(t==='light');
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){setTheme(t,save);return}
- const seq=++vtSeq;
- root.classList.add('vt-theme');
- const vt=document.startViewTransition(()=>setTheme(t,save));
- const done=()=>{if(seq===vtSeq)root.classList.remove('vt-theme')};
- vt.finished.then(done,done);
+ cancelAnimationFrame(txRaf);cancelAnimationFrame(txRaf2);
+ root.classList.add('no-tx');
+ root.dataset.theme=t;
+ if(save){try{localStorage.setItem('theme',t)}catch(_){}}
+ syncTheme();
+ void root.offsetWidth;
+ if(pop&&tbtn){tbtn.classList.remove('pop');void tbtn.offsetWidth;tbtn.classList.add('pop')}
+ txRaf=requestAnimationFrame(()=>{txRaf2=requestAnimationFrame(()=>{txRaf=txRaf2=0;root.classList.remove('no-tx')})});
 };
-matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
-if(tbtn)tbtn.onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true);
-addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
+matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)setTheme(e.matches?'light':'dark',false,false)});
+if(tbtn)tbtn.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true,true);
+addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false,false)});
 
 // fade tepi atas header saat halaman di-scroll (selaras dengan website utama)
 const topEl=$('.top');let scrTick=0;

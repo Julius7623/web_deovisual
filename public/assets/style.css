@@ -3,6 +3,7 @@
    Kanvas monokrom netral, interaksi taktil, ikon bermakna, dan feedback jelas.
    ========================================================================== */
 :root{
+  color-scheme:dark;
   --bg:#111110;
   --f1:rgba(17,17,16,.32);
   --f2:rgba(17,17,16,.10);
@@ -48,6 +49,7 @@
 }
 
 :root[data-theme=light]{
+  color-scheme:light;
   --bg:#f8f8f6;
   --f1:rgba(248,248,246,.38);
   --f2:rgba(248,248,246,.12);
@@ -81,11 +83,9 @@ html{
   overflow-x:clip;
   scroll-behavior:smooth;
   scroll-padding-top:calc(var(--hdr) + var(--s4) + env(safe-area-inset-top));
-  color-scheme:dark;
   -webkit-text-size-adjust:100%;
   scrollbar-color:var(--sf3) var(--bg);
 }
-html[data-theme=light]{color-scheme:light}
 body{
   background:var(--bg);
   color:var(--text);
@@ -194,7 +194,7 @@ p{text-wrap:pretty}
 
 /* ---------- Header ---------- */
 header{
-  position:fixed;inset:0 0 auto;z-index:40;
+  position:sticky;top:0;z-index:40;
   padding-top:env(safe-area-inset-top);
   background:var(--bg);
   border-bottom:1px solid transparent;
@@ -242,7 +242,7 @@ nav#nv a[aria-current]::after{transform:scaleX(1);opacity:1}
 
 /* ---------- Hero ---------- */
 .hero{
-  padding:calc(var(--hdr) + env(safe-area-inset-top) + clamp(20px,3.2vw,42px)) 0 clamp(36px,4.8vw,56px);
+  padding:clamp(20px,3.2vw,42px) 0 clamp(36px,4.8vw,56px);
 }
 .hero-grid{
   display:grid;
@@ -887,15 +887,14 @@ footer{
 .nx{right:var(--s4);top:50%;margin-top:-21px}
 #lb.one .pv,#lb.one .nx{display:none}
 
-/* View Transitions (lightbox foto & tema atomic GPU cross-dissolve) */
+/* View Transitions (khusus lightbox foto) */
 #lb.vt,#lb.vt #lbc{transition:none}#lb.vt #lbc>*{animation:none}
 ::view-transition-group(ph){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);overflow:clip;border-radius:var(--r-img)}
 ::view-transition-old(ph),::view-transition-new(ph){height:100%;object-fit:cover}
 html.vt-photo::view-transition-old(root),html.vt-photo::view-transition-new(root){animation-duration:.26s}
 
-html.vt-theme::view-transition-group(root){animation:none}
-html.vt-theme::view-transition-old(root){animation:none;z-index:1;mix-blend-mode:normal}
-html.vt-theme::view-transition-new(root){animation:fi .22s var(--io) both;z-index:2;mix-blend-mode:normal}
+/* Sinkronisasi 1-frame ganti tema agar semua elemen & Safari chrome berubah serempak tanpa glitch */
+html.no-tx,html.no-tx *,html.no-tx *::before,html.no-tx *::after{transition:none!important}
 
 /* ---------- Hover ---------- */
 @media(hover:hover){
