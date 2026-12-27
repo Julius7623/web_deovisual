@@ -156,18 +156,18 @@ export async function listWorks(req, url, env, ctx, bypassCache = false) {
   if (isAuth) {
     return new Response(body, {
       status: 200,
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...SEC_HEADERS },
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', vary: 'Authorization', ...SEC_HEADERS },
     });
   }
 
   const etag = await weakEtag(body);
   const cc = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
   if (req.headers.get('if-none-match') === etag) {
-    return new Response(null, { status: 304, headers: { etag, 'cache-control': cc, ...SEC_HEADERS } });
+    return new Response(null, { status: 304, headers: { etag, 'cache-control': cc, vary: 'Authorization', ...SEC_HEADERS } });
   }
   const res = new Response(body, {
     status: 200,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cc, etag, ...SEC_HEADERS },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cc, etag, vary: 'Authorization', ...SEC_HEADERS },
   });
   if (c && ctx) ctx.waitUntil(c.put(key, res.clone()));
   return res;
@@ -230,6 +230,19 @@ export async function adminWorks(req, url, env, ctx, id) {
     return no(400, 'ID tidak valid.');
   }
 
+  if (!id && req.method === 'GET') {
+    const rows = await fetchWorksRows(env);
+    return reply({
+      seeded: true,
+      items: rows.map((w) => ({
+        ...w,
+        video: w.video ? 'https://youtu.be/' + w.video : '',
+        image: `/api/works/${w.id}/full`,
+        thumb: `/api/works/${w.id}/thumb`,
+      })),
+    });
+  }
+
   if (!id && req.method === 'POST') {
     if (Number(req.headers.get('content-length') || 0) > 1400000) return no(413, 'File terlalu besar.');
     const ct = req.headers.get('content-type') || '';
@@ -257,7 +270,7 @@ export async function adminWorks(req, url, env, ctx, id) {
     )
       .bind(title, category, full, thumb, video)
       .run();
-    if (ctx) ctx.waitUntil(purgeCache(url.origin, ['/api/works']));
+    await purgeCache(url.origin, ['/api/works']);
     return reply({ ok: true }, 201);
   }
 
@@ -276,7 +289,7 @@ export async function adminWorks(req, url, env, ctx, id) {
     await env.DB.prepare(
       `UPDATE works SET pos = CASE id ${order.map((v, n) => `WHEN ${v} THEN ${order.length - n}`).join(' ')} ELSE pos END, inall = CASE WHEN id IN (${all.join(',') || 0}) THEN 1 ELSE 0 END WHERE id IN (${order.join(',')})`
     ).run();
-    if (ctx) ctx.waitUntil(purgeCache(url.origin, ['/api/works']));
+    await purgeCache(url.origin, ['/api/works']);
     return reply({ ok: true });
   }
 
@@ -294,16 +307,16 @@ export async function adminWorks(req, url, env, ctx, id) {
       const r = await env.DB.prepare('UPDATE works SET title = ?, category = ? WHERE id = ?').bind(title, category, id).run();
       if (!r.meta.changes) return no(404, 'Karya tidak ditemukan.');
     }
-    if (ctx) ctx.waitUntil(purgeCache(url.origin, ['/api/works']));
+    await purgeCache(url.origin, ['/api/works']);
     return reply({ ok: true });
   }
 
   if (id && req.method === 'DELETE') {
     const r = await env.DB.prepare('DELETE FROM works WHERE id = ?').bind(id).run();
     if (!r.meta.changes) return no(404, 'Karya tidak ditemukan.');
-    if (ctx) ctx.waitUntil(purgeCache(url.origin, ['/api/works', `/api/works/${id}/full`, `/api/works/${id}/thumb`]));
+    await purgeCache(url.origin, ['/api/works', `/api/works/${id}/full`, `/api/works/${id}/thumb`]);
     return reply({ ok: true });
   }
 
-  return reply({ ok: false, message: 'Metode tidak didukung.' }, 405, { allow: id ? 'PATCH, DELETE' : 'POST, PATCH' });
+  return reply({ ok: false, message: 'Metode tidak didukung.' }, 405, { allow: id ? 'PATCH, DELETE' : 'GET, POST, PATCH' });
 }

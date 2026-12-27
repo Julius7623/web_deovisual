@@ -104,11 +104,11 @@ const syncWorkRows=()=>{
 const syncWorkBar=(progLabel)=>{
  if(!wSelMode)return;
  const picked=workItems.filter(w=>wSelected.has(w.id));
- const anyCatOnly=picked.some(w=>w.inall===0);
- const zoneLabel=anyCatOnly?'Tampil Semua':'Kategori Saja';
+ const allCatOnly=picked.length>0&&picked.every(w=>w.inall===0);
+ const zoneLabel=allCatOnly?'Tampil Semua':'Kategori Saja';
  selBar.open(picked.length,[
   {label:'Kategori',cls:'b-sec',ic:'ic-tag',busy:wBulkBusy,fn:()=>bulkWorkCat(picked)},
-  {label:zoneLabel,cls:'b-sec',ic:anyCatOnly?'ic-grid':'ic-eye-off',busy:wBulkBusy,fn:()=>bulkWorkZone(picked,anyCatOnly)},
+  {label:zoneLabel,cls:'b-sec',ic:allCatOnly?'ic-grid':'ic-eye-off',busy:wBulkBusy,fn:()=>bulkWorkZone(picked,allCatOnly)},
   {label:'Hapus',cls:'b-del',ic:'ic-trash',busy:wBulkBusy,fn:()=>bulkWorkDelete(picked)}
  ],progLabel);
 };
@@ -154,6 +154,7 @@ async function bulkWorkZone(picked,toAll){
  if(!picked.length||wBulkBusy)return;
  wBulkBusy=true;
  syncWorkBar('Menyimpan urutan…');
+ await saving;
  const ids=new Set(picked.map(w=>w.id));
  const rows=[...$('#wl').querySelectorAll('.wi')];
  const order=rows.map(r=>+r.dataset.id);
@@ -162,7 +163,7 @@ async function bulkWorkZone(picked,toAll){
  wBulkBusy=false;
  if(r.status===401){logout(why(r));return}
  exitWorkSel();
- if(r.ok){lastWorkSig='';toast(toAll?`${picked.length} karya tampil di "Semua".`:`${picked.length} karya dipindah ke "Hanya di kategori".`);list(true)}
+ if(r.ok){lastWorkSig='';toast(toAll?`${picked.length} karya tampil di "Semua".`:`${picked.length} karya dipindah ke "Hanya di kategori".`);await list(true)}
  else toast((r.data&&r.data.message)||'Gagal memindahkan karya.','err');
 }
 async function bulkWorkDelete(picked){
@@ -179,9 +180,12 @@ async function bulkWorkDelete(picked){
  if(ok){toast(`${ok} karya dihapus.`);list(true)}
 }
 
-const list=async(force=false)=>{const box=$('#wl');
+let listSeq=0;
+const list=async(force=false)=>{const box=$('#wl'),seq=++listSeq;
  if(!box.children.length)box.replaceChildren(el('div',{className:'empty'},[el('p',{text:'Memuat karya\u2026'})]));
- const r=await call('/api/works');
+ const r=await call('/api/admin/works');
+ if(seq!==listSeq)return;
+ if(r.status===401){logout(why(r));return}
  if(!r.ok){lastWorkSig='';workItems=[];syncWorkHeader();const rt=el('button',{type:'button',className:'b b-sec',text:'Coba lagi'});rt.onclick=()=>list(true);box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Gagal memuat karya'}),el('p',{text:'Periksa internet kamu lalu coba lagi.'}),rt]));return}
  const items=(r.data&&r.data.items)||[];
  workItems=items;
@@ -212,7 +216,7 @@ const list=async(force=false)=>{const box=$('#wl');
  syncWorkHeader();syncWorkRows();if(wSelMode)syncWorkBar()};
 let saving=Promise.resolve();
 const state=()=>{const rows=[...$('#wl').querySelectorAll('.wi')];return JSON.stringify({order:rows.map(r=>+r.dataset.id),all:rows.filter(r=>r.parentNode.dataset.all).map(r=>+r.dataset.id)})};
-const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok){lastWorkSig='';toast('Urutan disimpan.')}else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list(true)}})};
+const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok){lastWorkSig='';const p=JSON.parse(body),allSet=new Set(p.all);workItems.forEach(w=>{w.inall=allSet.has(w.id)?1:0});toast('Urutan disimpan.')}else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list(true)}})};
 function drag(e,r,grip){if(e.button)return;e.preventDefault();const before=state(),off=e.clientY-r.getBoundingClientRect().top,id=e.pointerId;let y=e.clientY,raf;r.classList.add('drag');
  try{grip.setPointerCapture(id)}catch(_){}
  const place=()=>{r.style.transform='';const zones=[...$('#wl').querySelectorAll('.zone')];if(zones.length<2)return;const z=y<zones[1].previousElementSibling.previousElementSibling.getBoundingClientRect().top?zones[0]:zones[1];
