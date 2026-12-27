@@ -131,7 +131,7 @@ Promise.all([
  }
 
  const ld=el('script',{type:'application/ld+json'});
- ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:B,description:S.seo_description||'',telephone:num?'+'+num:undefined,sameAs:[S.instagram,S.tiktok,S.youtube].filter(safe),areaServed:'Bali'});
+ ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:B,description:S.seo_description||'',logo:location.origin+'/assets/apple-touch-icon.png',image:location.origin+'/assets/og.jpg',telephone:num?'+'+num:undefined,sameAs:[S.instagram,S.tiktok,S.youtube].filter(safe),areaServed:'Bali'});
  document.head.append(ld);
 
  // hero slideshow interaktif (urutan acak tiap kunjungan, auto-play halus dengan progress bar, pause pintar)

@@ -245,8 +245,16 @@ header.s::after{opacity:1}
   gap:var(--s4);height:var(--hdr);
 }
 .logo{
+  display:inline-flex;align-items:center;gap:10px;min-height:40px;
   font:400 1.45rem/1 var(--fd);letter-spacing:-.015em;
   white-space:nowrap;color:var(--text);
+  transition:opacity var(--d1) var(--io);
+}
+.brand-mark{display:block;flex:none;color:currentColor}
+.logo .brand-mark{width:28px;height:17.5px}
+@media(max-width:600px){
+  .logo{gap:8px;font-size:1.35rem}
+  .logo .brand-mark{width:25.6px;height:16px}
 }
 .nav-right{display:flex;align-items:center;gap:10px}
 
@@ -967,8 +975,9 @@ footer{
   border-top:1px solid var(--hair);
   color:var(--mute);font-size:.8125rem;
 }
-.ft-brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.ft-logo{font:400 1.25rem/1 var(--fd);color:var(--text);letter-spacing:-.015em}
+.ft-brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ft-logo{display:inline-flex;align-items:center;gap:8px;font:400 1.25rem/1 var(--fd);color:var(--text);letter-spacing:-.015em}
+.ft-logo .brand-mark{width:24px;height:15px}
 .ft-grid{
   display:flex;align-items:center;justify-content:space-between;
   gap:var(--s4);flex-wrap:wrap;
@@ -1038,6 +1047,7 @@ html.no-tx,html.no-tx *,html.no-tx *::before,html.no-tx *::after{transition:none
   .pc .btn.ghost:hover,.li .btn.ghost:hover{background:var(--btn);border-color:var(--btn);color:var(--ink)}
   .btn.quiet:hover{background:transparent;border-color:transparent;color:var(--text)}
   nav#nv a:hover,.ib:hover,.nav-q:hover,.h-rate:hover{color:var(--text)}
+  .logo:hover{opacity:.82}
   .ib:hover{background:var(--sf2);border-color:var(--hair)}
   .hv-ctrl button:hover{background:var(--sf2);border-color:var(--line-hi)}
   .ext-lnk:hover{color:var(--text);border-color:var(--text)}

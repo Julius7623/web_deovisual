@@ -129,7 +129,11 @@ b{font-weight:500}
   max-width:760px;margin:0 auto;padding:0 18px;
   display:flex;align-items:center;gap:6px;height:var(--hdr);
 }
-.brand{display:inline-flex;align-items:center}
+.brand{
+  display:inline-flex;align-items:center;gap:9px;min-height:40px;
+  color:var(--tx);transition:opacity var(--d1) var(--io);
+}
+.brand-mark{width:27.2px;height:17px;flex:none;display:block;color:currentColor}
 .top-in b{font:400 1.4rem/1 var(--fd);letter-spacing:-.015em;white-space:nowrap}
 .top-in .sub{
   font-size:.8125rem;color:var(--mu);margin-right:auto;white-space:nowrap;
@@ -154,7 +158,7 @@ b{font-weight:500}
   transition:background-color var(--d1) var(--io),color var(--d1) var(--io),border-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 @media(max-width:740px){.lnk{min-height:42px}.ib{width:42px;height:42px}}
-@media(max-width:420px){.top-in{padding:0 14px;gap:4px}.top-in .lnk{padding:0 8px;font-size:.8125rem}}
+@media(max-width:420px){.top-in{padding:0 14px;gap:4px}.brand{gap:7px}.brand-mark{width:24px;height:15px}.top-in .lnk{padding:0 8px;font-size:.8125rem}}
 .ib:active{transform:scale(.93)}
 .ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .ib.pop svg{animation:rotPop var(--d2) var(--ease)}
@@ -464,6 +468,7 @@ dialog[open]::backdrop{animation:fi var(--d2) var(--io)}
 /* Hover (hanya perangkat pointer agar mobile tidak lengket) */
 @media(hover:hover){
   .lnk:hover,.ib:hover{background:var(--sf2);color:var(--tx)}
+  .brand:hover{opacity:.82}
   .ib:hover{border-color:var(--hair)}
   .b-pri:hover:not(:disabled){background:var(--bt-hi);border-color:var(--bt-hi)}
   .b-sec:hover:not(:disabled){background:var(--sf2);border-color:var(--line-hi)}
