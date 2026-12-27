@@ -8,9 +8,9 @@
 <title>Deo Visual Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="/assets/admin.css?v=44">
-<script src="/assets/admin.js?v=23" defer></script>
-<script src="/assets/works.js?v=17" defer></script>
+<link rel="stylesheet" href="/assets/admin.css?v=45">
+<script src="/assets/admin.js?v=24" defer></script>
+<script src="/assets/works.js?v=18" defer></script>
 </head>
 <body>
 <svg class="hs" width="0" height="0" aria-hidden="true">
@@ -25,6 +25,8 @@
   <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8.5 12.5l2.3 2.3 4.7-5.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 8v5M12 16h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h5.2a3 3 0 0 1 2.12.88l5.8 5.8a2.5 2.5 0 0 1 0 3.54l-5.9 5.9a2.5 2.5 0 0 1-3.54 0l-5.8-5.8A3 3 0 0 1 4 12.2V7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 1 0 4.2 4.2M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="top">
@@ -76,10 +78,21 @@
       <button type="button" class="tab" id="mw" role="tab" aria-selected="false"><svg class="ic-s" aria-hidden="true"><use href="#ic-grid"/></svg><span>Karya</span></button>
     </div>
 
+    <div class="sel-bar" id="sel-bar" hidden role="region" aria-label="Aksi pilihan">
+      <div class="sel-in">
+        <span class="sel-cnt" id="sel-cnt">0 dipilih</span>
+        <div class="sel-acts" id="sel-acts"></div>
+      </div>
+    </div>
+
     <div id="vr">
       <div class="head-row">
         <h1 class="lt">Ulasan</h1>
-        <button class="lnk" id="rf" type="button"><svg class="ic-s" aria-hidden="true"><use href="#ic-ref"/></svg><span>Perbarui</span></button>
+        <div class="head-act">
+          <button class="lnk" id="r-all" type="button" hidden>Pilih semua</button>
+          <button class="lnk" id="r-sel" type="button" hidden>Pilih</button>
+          <button class="lnk" id="rf" type="button" aria-label="Perbarui ulasan" title="Perbarui"><svg class="ic-s" aria-hidden="true"><use href="#ic-ref"/></svg><span>Perbarui</span></button>
+        </div>
       </div>
       <div class="tabs" id="tabs" role="tablist" aria-label="Kelompok ulasan"></div>
       <p class="hint" id="hint"></p>
@@ -87,7 +100,13 @@
     </div>
 
     <div id="vw" hidden>
-      <h1 class="lt">Karya</h1>
+      <div class="head-row">
+        <h1 class="lt">Karya</h1>
+        <div class="head-act">
+          <button class="lnk" id="w-all" type="button" hidden>Pilih semua</button>
+          <button class="lnk" id="w-sel" type="button" hidden>Pilih</button>
+        </div>
+      </div>
       <div class="add">
         <label class="b b-pri b-lg pick"><svg class="ic-s" aria-hidden="true"><use href="#ic-cam"/></svg><span>Upload Foto</span><input type="file" id="wf" accept="image/*" multiple></label>
         <button type="button" class="b b-sec b-lg" id="vo" aria-expanded="false" aria-controls="vp"><svg class="ic-s" aria-hidden="true"><use href="#ic-vid"/></svg><span>Upload Video</span></button>
@@ -117,6 +136,19 @@
     <div class="dl-b">
       <button class="b b-sec" id="dn" type="button">Batal</button>
       <button class="b b-dg" id="dy" type="button">Ya, hapus</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="cat-dlg" aria-labelledby="cat-dt">
+  <div class="dl">
+    <h2 id="cat-dt">Ubah kategori</h2>
+    <p id="cat-dp" class="mu"></p>
+    <label for="cat-sel">Pilih kategori baru</label>
+    <select id="cat-sel"></select>
+    <div class="dl-b">
+      <button class="b b-sec" id="cat-no" type="button">Batal</button>
+      <button class="b b-pri" id="cat-ok" type="button">Simpan</button>
     </div>
   </div>
 </dialog>

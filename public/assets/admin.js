@@ -30,7 +30,109 @@ const setLoginErr=m=>{
  else{er.replaceChildren();pw.classList.remove('bad')}
 };
 const view=v=>{$('#loading').hidden=v!=='loading';$('#login').hidden=v!=='login';$('#panel').hidden=v!=='panel';$('#out').hidden=v!=='panel'};
-const logout=m=>{clearTok();tok='';cur='pending';lastDrawSig='';view('login');setLoginErr(m||'');const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');document.title='Deo Visual Dashboard';dispatchEvent(new Event('adm:logout'))};
+const selBar={
+ open(count,actions,label){
+  const bar=$('#sel-bar'),cnt=$('#sel-cnt'),box=$('#sel-acts'),menu=$('.menu'),pnl=$('#panel');
+  if(menu)menu.hidden=true;
+  if(pnl)pnl.classList.add('has-sel');
+  bar.hidden=false;
+  cnt.textContent=label||(count+' dipilih');
+  cnt.classList.toggle('has',count>0||!!label);
+  box.replaceChildren(...actions.map(a=>{
+   const b=el('button',{type:'button',className:'b '+a.cls},[a.ic?ic(a.ic,'ic-s'):null,el('span',{text:a.label})]);
+   b.disabled=!count||!!a.busy;
+   b.onclick=a.fn;
+   return b;
+  }));
+ },
+ close(){
+  const bar=$('#sel-bar'),menu=$('.menu'),pnl=$('#panel');
+  if(bar)bar.hidden=true;
+  if(menu)menu.hidden=false;
+  if(pnl)pnl.classList.remove('has-sel');
+ }
+};
+
+let revSelMode=false,revBusy=false,revItems=[];
+const revSelected=new Set();
+const syncRevHeader=()=>{
+ const vr=$('#vr'),btn=$('#r-sel'),all=$('#r-all'),has=revItems.length>0;
+ vr.classList.toggle('sel-mode',revSelMode);
+ btn.hidden=!has&&!revSelMode;
+ btn.textContent=revSelMode?'Selesai':'Pilih';
+ btn.classList.toggle('is-done',revSelMode);
+ all.hidden=!revSelMode||!has;
+ const allPicked=has&&revItems.every(it=>revSelected.has(it.id));
+ all.textContent=allPicked?'Batal pilih':'Pilih semua';
+};
+const syncRevCards=()=>{
+ [...$('#list').children].forEach(n=>{
+  const id=+n.dataset.id;if(!id)return;
+  const on=revSelMode&&revSelected.has(id);
+  n.classList.toggle('is-sel',on);
+  if(revSelMode){n.setAttribute('role','checkbox');n.setAttribute('aria-checked',String(on));n.tabIndex=0}
+  else{n.removeAttribute('role');n.removeAttribute('aria-checked');n.removeAttribute('tabindex')}
+ });
+};
+const syncRevBar=(progLabel)=>{
+ if(!revSelMode)return;
+ const ids=[...revSelected];
+ const acts=[];
+ if(cur!=='approved')acts.push({label:'Tampilkan',cls:'b-pri',ic:'ic-check',busy:revBusy,fn:()=>bulkRevStatus(ids,'approved')});
+ if(cur!=='hidden')acts.push({label:'Sembunyikan',cls:'b-sec',ic:'ic-eye-off',busy:revBusy,fn:()=>bulkRevStatus(ids,'hidden')});
+ acts.push({label:'Hapus',cls:'b-del',ic:'ic-trash',busy:revBusy,fn:()=>bulkRevDelete(ids)});
+ selBar.open(ids.length,acts,progLabel);
+};
+const exitRevSel=()=>{
+ if(!revSelMode&&!revSelected.size)return;
+ revSelMode=false;revSelected.clear();
+ syncRevHeader();syncRevCards();selBar.close();
+};
+const enterRevSel=()=>{
+ if(!revItems.length||revBusy)return;
+ revSelMode=true;revSelected.clear();
+ syncRevHeader();syncRevCards();syncRevBar();
+};
+$('#r-sel').onclick=()=>{if(revBusy)return;if(revSelMode)exitRevSel();else enterRevSel()};
+$('#r-all').onclick=()=>{
+ if(revBusy||!revSelMode)return;
+ const allPicked=revItems.length&&revItems.every(it=>revSelected.has(it.id));
+ revSelected.clear();
+ if(!allPicked)revItems.forEach(it=>revSelected.add(it.id));
+ syncRevHeader();syncRevCards();syncRevBar();
+};
+addEventListener('adm:tab',()=>exitRevSel());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&revSelMode&&!revBusy&&!$('#dlg').open&&!$('#cat-dlg').open)exitRevSel()});
+
+async function bulkRevStatus(ids,status){
+ if(!ids.length||revBusy)return;
+ const verb=status==='approved'?'Menampilkan':'Menyembunyikan';
+ const label=status==='approved'?'tampil di web':'disembunyikan';
+ revBusy=true;let ok=0;
+ for(let i=0;i<ids.length;i++){
+  syncRevBar(`${verb} ${i+1}/${ids.length}…`);
+  const r=await call('/api/admin/reviews/'+ids[i],{method:'PATCH',body:JSON.stringify({status})});
+  if(r.status===401){revBusy=false;logout(why(r));return}
+  if(r.ok)ok++;else{toast((r.data&&r.data.message)||'Sebagian gagal disimpan.','err');break}
+ }
+ revBusy=false;exitRevSel();
+ if(ok){toast(`${ok} ulasan ${label}.`);lastDrawSig='';await load()}
+}
+async function bulkRevDelete(ids){
+ if(!ids.length||revBusy)return;
+ if(!await ask(`Hapus ${ids.length} ulasan terpilih?`,'Semua ulasan yang dipilih akan dihapus selamanya dan tidak bisa dikembalikan.','Ya, hapus',true))return;
+ revBusy=true;let ok=0;
+ for(let i=0;i<ids.length;i++){
+  syncRevBar(`Menghapus ${i+1}/${ids.length}…`);
+  const r=await call('/api/admin/reviews/'+ids[i],{method:'DELETE'});
+  if(r.status===401){revBusy=false;logout(why(r));return}
+  if(r.ok)ok++;else{toast((r.data&&r.data.message)||'Sebagian gagal dihapus.','err');break}
+ }
+ revBusy=false;exitRevSel();
+ if(ok){toast(`${ok} ulasan dihapus.`);lastDrawSig='';await load()}
+}
+
+const logout=m=>{exitRevSel();selBar.close();clearTok();tok='';cur='pending';lastDrawSig='';revItems=[];syncRevHeader();view('login');setLoginErr(m||'');const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');document.title='Deo Visual Dashboard';dispatchEvent(new Event('adm:logout'))};
 
 let lastDrawSig='';
 function draw(d){
@@ -40,7 +142,7 @@ function draw(d){
   tb.replaceChildren(...keys.map(k=>{
    const b=el('button',{type:'button',role:'tab',className:'tab'},[el('span',{className:'tl',text:STAT[k].lab}),el('span',{className:'tn'})]);
    b.dataset.k=k;
-   b.onclick=async()=>{if(k===cur)return;const prev=cur;cur=k;const r=await load();if(!r.ok){cur=prev;if(r.status===401)logout(why(r));else toast(why(r),'err')}};
+   b.onclick=async()=>{if(k===cur||revBusy)return;exitRevSel();const prev=cur;cur=k;const r=await load();if(!r.ok){cur=prev;if(r.status===401)logout(why(r));else toast(why(r),'err')}};
    return b;
   }));
  }
@@ -53,12 +155,17 @@ function draw(d){
  });
  document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Dashboard';
  $('#hint').textContent=STAT[cur].hint;
- const sig=cur+'|'+JSON.stringify(d.items.map(i=>[i.id,i.status,i.rating,i.name,i.text]));
- if(sig===lastDrawSig)return;
+ revItems=d.items||[];
+ const validIds=new Set(revItems.map(i=>i.id));
+ [...revSelected].forEach(id=>{if(!validIds.has(id))revSelected.delete(id)});
+ if(!revItems.length&&revSelMode)exitRevSel();
+ const sig=cur+'|'+JSON.stringify(revItems.map(i=>[i.id,i.status,i.rating,i.name,i.text]));
+ if(sig===lastDrawSig){syncRevHeader();syncRevCards();if(revSelMode)syncRevBar();return}
  lastDrawSig=sig;
  const ls=$('#list');ls.replaceChildren();
- if(!d.items.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));return}
- d.items.forEach(it=>ls.append(card(it)))}
+ if(!revItems.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));syncRevHeader();return}
+ revItems.forEach(it=>ls.append(card(it)));
+ syncRevHeader();syncRevCards();if(revSelMode)syncRevBar()}
 
 function card(it){
  const acts=el('div',{className:'acts'});
@@ -69,16 +176,24 @@ function card(it){
  if(it.status==='hidden')add('Tampilkan lagi di web','b-pri',()=>set(it,'approved','Ulasan dari '+it.name+' tampil lagi di web.'),'ic-check');
  const del=add('Hapus','b-del',()=>remove(it),'ic-trash');if(acts.children.length===2&&acts.firstChild.classList.contains('b-pri'))del.classList.add('wide');
  const st=STAT[it.status]||STAT.pending;
- return el('article',{className:'rc'},[
+ const art=el('article',{className:'rc'},[
   el('div',{className:'rc-h'},[
    el('div',{className:'rc-hl'},[
     el('span',{className:'stars',role:'img','aria-label':it.rating+' dari 5 bintang'},[document.createTextNode('\u2605'.repeat(it.rating)),el('i',{text:'\u2605'.repeat(5-it.rating)})]),
     el('span',{className:'st-pill '+st.cls,text:st.badge})
    ]),
-   el('span',{className:'rc-d',text:tgl(it.created_at)})
+   el('div',{className:'rc-hr'},[
+    el('span',{className:'rc-d',text:tgl(it.created_at)}),
+    el('span',{className:'sel-ck','aria-hidden':'true'})
+   ])
   ]),
   el('p',{className:'rc-t',text:it.text}),
-  el('p',{className:'rc-m'},[el('b',{text:it.name})]),acts])}
+  el('p',{className:'rc-m'},[el('b',{text:it.name})]),acts]);
+ art.dataset.id=String(it.id);
+ const toggle=()=>{if(!revSelMode||revBusy)return;if(revSelected.has(it.id))revSelected.delete(it.id);else revSelected.add(it.id);syncRevHeader();syncRevCards();syncRevBar()};
+ art.onclick=e=>{if(!revSelMode)return;e.preventDefault();toggle()};
+ art.onkeydown=e=>{if(revSelMode&&(e.key===' '||e.key==='Enter')){e.preventDefault();toggle()}};
+ return art}
 
 async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok){toast(msg);const l=await load();return l.ok}if(r.status===401){logout(why(r));return true}toast((r.data&&r.data.message)||'Gagal menyimpan. Coba lagi.','err');return false}
 const ask=(head,msg,yes,danger)=>new Promise(res=>{const dlg=$('#dlg');if(!dlg.showModal){res(confirm(head+' '+msg));return}
