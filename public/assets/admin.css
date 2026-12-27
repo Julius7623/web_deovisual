@@ -138,8 +138,8 @@ b{font-weight:500}
 @media(max-width:460px){.top-in .sub{display:none}.brand{margin-right:auto}}
 
 .lnk{
-  display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;
-  color:var(--mu);font:500 .8125rem var(--f);
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;
+  color:var(--mu);font:500 .84375rem var(--f);
   background:none;border:0;cursor:pointer;border-radius:var(--r);white-space:nowrap;
   transition:background-color var(--d1) var(--io),color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
@@ -149,10 +149,12 @@ b{font-weight:500}
 
 .ib{
   background:transparent;border:1px solid transparent;color:var(--mu);
-  width:34px;height:34px;border-radius:var(--r);cursor:pointer;
+  width:40px;height:40px;border-radius:var(--r);cursor:pointer;
   display:grid;place-items:center;flex:none;
   transition:background-color var(--d1) var(--io),color var(--d1) var(--io),border-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
+@media(max-width:740px){.lnk{min-height:42px}.ib{width:42px;height:42px}}
+@media(max-width:420px){.top-in{padding:0 14px;gap:4px}.top-in .lnk{padding:0 8px;font-size:.8125rem}}
 .ib:active{transform:scale(.93)}
 .ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .ib.pop svg{animation:rotPop var(--d2) var(--ease)}
@@ -196,7 +198,7 @@ h1.lt{font-size:2.1rem;margin:0 0 18px}
 /* ---------- Tombol ---------- */
 .b{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:42px;padding:0 18px;border-radius:var(--r);
+  min-height:44px;padding:0 18px;border-radius:var(--r);
   border:1px solid transparent;font:500 .875rem/1.2 var(--f);
   cursor:pointer;text-align:center;
   transition:opacity var(--d1) var(--io),background-color var(--d1) var(--io),border-color var(--d1) var(--io),color var(--d1) var(--io),transform var(--d0) var(--ease);
@@ -207,15 +209,15 @@ h1.lt{font-size:2.1rem;margin:0 0 18px}
 .b-sec{background:transparent;border-color:var(--line);color:var(--tx)}
 .b-del{background:transparent;color:var(--dg);border-color:transparent}
 .b-dg{background:var(--dg-solid);border-color:var(--dg-solid);color:var(--dgk)}
-.b-lg{width:100%;min-height:46px;font-size:.9rem}
+.b-lg{width:100%;min-height:48px;font-size:.9375rem}
 
-/* ---------- Form & Input (1:1 dengan style.css) ---------- */
+/* ---------- Form & Input (1:1 dengan style.css, 16px bebas auto-zoom iOS) ---------- */
 label{display:block;font-size:.8125rem;font-weight:500;color:var(--mu);margin:14px 0 6px}
 input[type=password],input[type=text],select{
-  width:100%;min-height:46px;padding:0 14px;
+  width:100%;min-height:48px;padding:0 14px;
   background:var(--bg);color:var(--tx);
   border:1px solid var(--line);border-radius:var(--r);
-  font:400 .9375rem var(--f);appearance:none;-webkit-appearance:none;
+  font:400 1rem var(--f);appearance:none;-webkit-appearance:none;
   transition:border-color var(--d1) var(--io),background-color var(--d1) var(--io);
 }
 input::placeholder{color:var(--subtle)}
@@ -237,10 +239,10 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 }
 .pw .lnk{position:static;flex:none}
 
-.chk{display:flex;align-items:center;gap:10px;min-height:38px;margin:12px 0 16px;font-size:.875rem;color:var(--tx);font-weight:400;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 16px;font-size:.9rem;color:var(--tx);font-weight:400;cursor:pointer}
 .chk input{
   appearance:none;-webkit-appearance:none;flex:none;
-  width:18px;height:18px;border:1.5px solid var(--mu);border-radius:5px;
+  width:20px;height:20px;border:1.5px solid var(--mu);border-radius:5px;
   display:grid;place-content:center;cursor:pointer;
   transition:background-color var(--d1) var(--io),border-color var(--d1) var(--io);
 }
@@ -262,7 +264,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .help{margin-top:18px;border-top:1px solid var(--hair);padding-top:12px}
 .help summary{
   display:flex;align-items:center;justify-content:space-between;
-  cursor:pointer;color:var(--mu);font-size:.8125rem;font-weight:500;min-height:34px;list-style:none;
+  cursor:pointer;color:var(--mu);font-size:.84375rem;font-weight:500;min-height:44px;list-style:none;
   transition:color var(--d1) var(--io);
 }
 .help summary::-webkit-details-marker{display:none}
@@ -296,8 +298,8 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 }
 .menu .tab{
   position:relative;display:flex;align-items:center;justify-content:center;gap:7px;
-  min-height:46px;border:0;border-radius:var(--r);
-  background:none;color:var(--mu);font:400 .875rem var(--f);cursor:pointer;
+  min-height:50px;border:0;border-radius:var(--r);
+  background:none;color:var(--mu);font:400 .9rem var(--f);cursor:pointer;
   transition:color var(--d1) var(--io),background-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 .menu .tab:active{transform:scale(.96)}
@@ -317,7 +319,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 }
 .tabs .tab{
   position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
-  min-height:42px;padding:0 8px 4px;border:0;
+  min-height:46px;padding:0 8px 4px;border:0;
   background:none;color:var(--mu);font:400 .875rem var(--f);cursor:pointer;
   transition:color var(--d1) var(--io);
 }
@@ -360,10 +362,11 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .rc-t{margin:0;font-size:.9375rem;line-height:1.62;white-space:pre-line;overflow-wrap:anywhere}
 .rc-m{margin:0;color:var(--mu);font-size:.84375rem}
 .rc-m b{color:var(--tx)}
-.acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:4px;padding-top:14px;border-top:1px solid var(--hair)}
-.acts .b{min-height:38px;padding:0 16px;width:auto}
-.acts .b-pri{width:100%;min-height:42px;margin-bottom:2px}
+.acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:4px;padding-top:14px;border-top:1px solid var(--hair)}
+.acts .b{min-height:44px;padding:0 16px;width:auto}
+.acts .b-pri{width:100%;min-height:46px;margin-bottom:2px}
 .acts .wide{width:100%}
+@media(max-width:480px){.acts .b:not(.b-pri){flex:1 1 auto}}
 
 .empty{text-align:center;padding:38px 22px;border:1px dashed var(--line);background:transparent;color:var(--mu);animation:fadeUp var(--d2) var(--ease)}
 .empty b{display:block;color:var(--tx);font-size:.96875rem;margin-bottom:4px}
@@ -372,7 +375,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 
 /* ---------- Karya ---------- */
 .add{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
-.add .pick,.add #vo{min-height:46px;margin:0;display:flex;align-items:center;justify-content:center}
+.add .pick,.add #vo{min-height:48px;margin:0;display:flex;align-items:center;justify-content:center}
 .pick{color:var(--ink);position:relative;overflow:hidden}
 .pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .add #vp{grid-column:1/-1;margin:0;animation:popIn var(--d2) var(--ease)}
@@ -394,31 +397,32 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .wi:last-child{border-bottom:0}
 .wi input{user-select:text;-webkit-user-select:text}
 .wi.drag{z-index:5;background:var(--sf2);border-radius:var(--r);border:1px solid var(--tx);box-shadow:0 12px 30px rgba(0,0,0,.28)}
-.wt{display:flex;align-items:center;gap:13px;padding:11px 0}
+.wt{display:flex;align-items:center;gap:12px;padding:12px 0}
 .wt img{width:54px;height:54px;flex:none;object-fit:cover;border-radius:var(--r-img);-webkit-user-drag:none;box-shadow:0 0 0 1px var(--hair)}
 .wt span{flex:1;min-width:0}
 .wt b{display:block;font-weight:500;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
 .wt small{display:block;color:var(--mu);font-size:.78125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-@media(max-width:420px){.wt{gap:10px}.wt img{width:46px;height:46px}}
+@media(max-width:420px){.wt{gap:10px}.wt img{width:48px;height:48px}}
 
 .ub{
-  flex:none;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);
-  background:transparent;color:var(--tx);font:500 .8125rem var(--f);cursor:pointer;
+  flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);
+  background:transparent;color:var(--tx);font:500 .84375rem var(--f);cursor:pointer;
   transition:background-color var(--d1) var(--io),border-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
 .ub:active{transform:scale(.95)}
 .grip{
-  flex:none;width:38px;height:42px;border:0;background:none;color:var(--mu);
+  flex:none;width:44px;height:46px;border:0;background:none;color:var(--mu);
   cursor:grab;touch-action:none;-webkit-touch-callout:none;display:grid;place-content:center;
   transition:color var(--d1) var(--io);
 }
+@media(max-width:740px){.ub{min-height:42px}}
 .grip::before{content:"";width:16px;height:1.5px;border-radius:2px;background:currentColor;box-shadow:0 -5px currentColor,0 5px currentColor}
 .drag .grip{cursor:grabbing;color:var(--tx)}
 
 .wx{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:4px 0 16px;animation:popIn var(--d2) var(--ease)}
 .wx label{margin:0}
 .wx input[type=text],.wx select{margin-top:6px}
-.wx .b{min-height:42px}
+.wx .b{min-height:46px}
 .wx .del{background:var(--dg-bg);border:1px solid var(--dg-bd);color:var(--dg)}
 
 /* ---------- Toast & Dialog (Identik 1:1 dengan website utama) ---------- */
@@ -450,10 +454,11 @@ dialog::backdrop{background:var(--backdrop)}
 dialog[open]::backdrop{animation:fi var(--d2) var(--io)}
 .dl{padding:24px}
 .dl-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.dl-b .b{min-height:46px}
 @media(max-width:600px){
   dialog#dlg{margin:auto auto calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:none}
-  .dl-b{display:flex;flex-direction:column-reverse;gap:8px}
-  .dl-b .b{width:100%;min-height:46px}
+  .dl-b{display:flex;flex-direction:column-reverse;gap:10px}
+  .dl-b .b{width:100%;min-height:48px}
 }
 
 /* Hover (hanya perangkat pointer agar mobile tidak lengket) */
