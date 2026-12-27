@@ -887,20 +887,15 @@ footer{
 .nx{right:var(--s4);top:50%;margin-top:-21px}
 #lb.one .pv,#lb.one .nx{display:none}
 
-/* View Transitions (lightbox foto & tema circular wave bebas grey-soup) */
+/* View Transitions (lightbox foto & tema atomic GPU cross-dissolve) */
 #lb.vt,#lb.vt #lbc{transition:none}#lb.vt #lbc>*{animation:none}
 ::view-transition-group(ph){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);overflow:clip;border-radius:var(--r-img)}
 ::view-transition-old(ph),::view-transition-new(ph){height:100%;object-fit:cover}
 html.vt-photo::view-transition-old(root),html.vt-photo::view-transition-new(root){animation-duration:.26s}
 
-html.vt-theme::view-transition-group(root),
-html.vt-theme::view-transition-old(root),
-html.vt-theme::view-transition-new(root){
-  animation:none;
-  mix-blend-mode:normal;
-}
-html.vt-theme::view-transition-old(root){z-index:1}
-html.vt-theme::view-transition-new(root){z-index:2}
+html.vt-theme::view-transition-group(root){animation:none}
+html.vt-theme::view-transition-old(root){animation:none;z-index:1;mix-blend-mode:normal}
+html.vt-theme::view-transition-new(root){animation:fi .22s var(--io) both;z-index:2;mix-blend-mode:normal}
 
 /* ---------- Hover ---------- */
 @media(hover:hover){

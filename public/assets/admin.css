@@ -449,15 +449,10 @@ dialog[open]::backdrop{animation:fi var(--d2) var(--io)}
   .rc:hover{border-color:var(--line-hi)}
 }
 
-/* View Transition tema circular wave (identik 1:1 dengan website utama) */
-html.vt-theme::view-transition-group(root),
-html.vt-theme::view-transition-old(root),
-html.vt-theme::view-transition-new(root){
-  animation:none;
-  mix-blend-mode:normal;
-}
-html.vt-theme::view-transition-old(root){z-index:1}
-html.vt-theme::view-transition-new(root){z-index:2}
+/* View Transition tema atomic GPU cross-dissolve (identik 1:1 dengan website utama) */
+html.vt-theme::view-transition-group(root){animation:none}
+html.vt-theme::view-transition-old(root){animation:none;z-index:1;mix-blend-mode:normal}
+html.vt-theme::view-transition-new(root){animation:fi .22s var(--io) both;z-index:2;mix-blend-mode:normal}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){.b,.tab{border-color:ButtonText}.tab.on{outline:2px solid Highlight}}

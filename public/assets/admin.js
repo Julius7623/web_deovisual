@@ -102,42 +102,33 @@ $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu ka
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else toast(why(r),'err')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load()});
 
-// tema dengan View Transition circular reveal dari tombol tema (identik 1:1 dengan website utama)
-const root=document.documentElement,tbtn=$('#tt'),tmeta=document.querySelector('meta[name=theme-color]');
+// tema dengan atomic GPU cross-dissolve & sinkronisasi langsung theme-color Safari (identik 1:1 dengan website utama)
+const root=document.documentElement,tbtn=$('#tt');
+const setMetaColor=light=>{
+ const col=light?'#f8f8f6':'#111110',cur=document.querySelector('meta[name=theme-color]');
+ if(cur&&cur.content===col)return;
+ document.querySelectorAll('meta[name=theme-color]').forEach(n=>n.remove());
+ const m=document.createElement('meta');m.name='theme-color';m.content=col;document.head.appendChild(m);
+};
 const syncTheme=()=>{
  const light=root.dataset.theme==='light';
- if(tmeta)tmeta.content=light?'#f8f8f6':'#111110';
+ setMetaColor(light);
  if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };syncTheme();
 const setTheme=(t,save)=>{root.dataset.theme=t;if(save){try{localStorage.setItem('theme',t)}catch(_){}}syncTheme()};
 let vtSeq=0;
-const switchTheme=(t,save,src)=>{
+const switchTheme=(t,save)=>{
  if(root.dataset.theme===t)return;
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){
-  setTheme(t,save);
-  if(src){src.classList.remove('pop');void src.offsetWidth;src.classList.add('pop')}
-  return;
- }
+ setMetaColor(t==='light');
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){setTheme(t,save);return}
  const seq=++vtSeq;
- let x=innerWidth-28,y=28;
- if(src&&src.getBoundingClientRect){const r=src.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
- const endR=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
  root.classList.add('vt-theme');
  const vt=document.startViewTransition(()=>setTheme(t,save));
- vt.ready.then(()=>{
-  if(seq!==vtSeq)return;
-  try{
-   root.animate(
-    {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${endR}px at ${x}px ${y}px)`]},
-    {duration:420,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'}
-   );
-  }catch(_){}
- },()=>{});
  const done=()=>{if(seq===vtSeq)root.classList.remove('vt-theme')};
  vt.finished.then(done,done);
 };
-matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false,tbtn)});
-if(tbtn)tbtn.onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true,tbtn);
+matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)switchTheme(e.matches?'light':'dark',false)});
+if(tbtn)tbtn.onclick=()=>switchTheme(root.dataset.theme==='light'?'dark':'light',true);
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false)});
 
 // fade tepi atas header saat halaman di-scroll (selaras dengan website utama)
