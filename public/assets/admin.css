@@ -375,7 +375,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 #vw.sel-mode .wi{cursor:pointer;margin:3px -6px;padding:0 8px;border-radius:14px;border-bottom-color:transparent;transition:background-color var(--d1) var(--io),transform var(--d0) var(--ease)}
 #vw.sel-mode .wi:active{transform:scale(.99)}
 #vw.sel-mode .wi .ub,#vw.sel-mode .wi .grip,#vw.sel-mode .wi .wx{display:none}
-#vw.sel-mode .wi .sel-ck{display:grid}
+#vw.sel-mode .wi .sel-ck{display:grid;flex:none;width:22px;height:22px;margin-right:4px}
 #vw.sel-mode .wi.is-sel{background:var(--sf2)}
 
 /* ---------- Tabs Status Ulasan (Apple UISegmentedControl) ---------- */
@@ -459,7 +459,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .wi.drag{z-index:5;background:var(--sf2);border-radius:var(--r);border:1px solid var(--tx);box-shadow:0 12px 30px rgba(0,0,0,.28)}
 .wt{display:flex;align-items:center;gap:12px;padding:12px 0}
 .wt img{width:54px;height:54px;flex:none;object-fit:cover;border-radius:10px;-webkit-user-drag:none;box-shadow:0 0 0 1px var(--hair)}
-.wt span{flex:1;min-width:0}
+.wt>span:not(.sel-ck){flex:1;min-width:0}
 .wt b{display:block;font-weight:500;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
 .wt small{display:block;color:var(--mu);font-size:.78125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 @media(max-width:420px){.wt{gap:10px}.wt img{width:48px;height:48px}}
