@@ -4,17 +4,24 @@ const auth=()=>({authorization:'Bearer '+tok});
 const markBad=inp=>{if(!inp)return;inp.classList.add('bad');shakeEl(inp);inp.focus()};
 // WebP sweet-spot untuk D1 5GB Free Tier: foto 1600px <= 380KB (q80), thumb 720px <= 120KB (q76)
 let enc;
-const encoder=()=>enc||(enc=Promise.all([import('/vendor/webp_enc.js'),import('/vendor/webp_meta.js')]).then(async([m,d])=>({lib:await m.default(),def:d.defaultOptions})));
+const encoder=()=>enc||(enc=Promise.all([import('/vendor/webp_enc.js'),import('/vendor/webp_meta.js')]).then(async([m,d])=>({lib:await m.default(),def:d.defaultOptions})).catch(()=>null));
+const toNativeWebp=(c,q)=>new Promise(res=>c.toBlob(b=>res(b&&b.type==='image/webp'?b:null),'image/webp',q/100));
 const shrink=async(file,side,limit,quality)=>{
- const {lib,def}=await encoder(),bm=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));
+ const wasm=await encoder(),bm=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));
  try{
   let s=Math.min(1,side/Math.max(bm.width,bm.height)),q=quality;
   for(let step=0;step<24;step++){
    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));
    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);
-   const out=lib.encode(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{...def,quality:q,use_sharp_yuv:1});
-   if(!out)throw new Error('encode');
-   if(out.length<=limit)return{blob:new Blob([out],{type:'image/webp'}),canvas:c};
+   let blob=null;
+   if(wasm){
+    const out=wasm.lib.encode(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{...wasm.def,quality:q,use_sharp_yuv:1});
+    if(out)blob=new Blob([out],{type:'image/webp'});
+   }else{
+    blob=await toNativeWebp(c,q);
+   }
+   if(!blob)throw new Error('encode');
+   if(blob.size<=limit)return{blob,canvas:c};
    if(q>66)q-=4;else s*=.85;
   }
   throw new Error('limit');
