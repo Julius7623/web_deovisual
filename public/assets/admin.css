@@ -490,9 +490,9 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 /* ---------- Karya Filter & Statistik Ringkas ---------- */
 .w-tools{margin:18px 0 4px;display:grid;gap:10px;animation:fadeUp var(--d2) var(--ease)}
 .w-stat{margin:0;font-size:.8125rem;color:var(--mu);font-variant-numeric:tabular-nums}
-.w-filt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:8px}
-.w-filt input[type=search],.w-filt select{min-height:44px;font-size:1rem;background:var(--sf)}
-@media(max-width:520px){.w-filt{grid-template-columns:minmax(0,1fr)}}
+.w-filt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,236px);gap:8px}
+.w-filt input[type=search],.w-filt select{min-height:44px;font-size:1rem;background-color:var(--sf)}
+@media(max-width:560px){.w-filt{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Tab Kelola (Jadwal Penuh & Harga/Promo) ---------- */
 .av-form{display:grid;gap:14px;margin-bottom:16px}
@@ -521,7 +521,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .pr-row-lab{font-size:.84375rem;font-weight:600;color:var(--tx)}
 .pr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .pr-cols label{margin:0;font-size:.75rem;color:var(--mu);display:grid;gap:4px}
-.pr-cols input[type=text]{min-height:44px;padding:0 12px;font-size:1rem;background:var(--sf)}
+.pr-cols input[type=text]{min-height:44px;padding:0 12px;font-size:1rem;background-color:var(--sf)}
 .pr-acts{display:grid;gap:10px;margin-top:18px}
 
 /* ---------- Toast & Dialog (Identik 1:1 dengan website utama) ---------- */
