@@ -1,4 +1,5 @@
 import { listWorks, photo, adminWorks } from './works.js';
+import { publicAvailability, adminAvailability, publicPackages, adminPackages } from './manage.js';
 // Deo Visual: API ulasan & karya (Cloudflare Worker + D1 + Edge Cache hemat kuota Free Tier).
 const LIMIT = { nameMin: 2, nameMax: 40, textMin: 10, textMax: 500, perIpPerDay: 2, perHour: 20, body: 4096 };
 const URLISH = /https?:\/\/|www\.|[a-z0-9]\.(com|net|org|id|io|xyz|ru|cn|top|info|biz|me|co|ly|gg|link)\b/i;
@@ -268,6 +269,31 @@ export default {
           return req.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
         }
         return fail(405, 'Metode tidak didukung.', { allow: 'GET, HEAD' });
+      }
+      if (path === '/api/availability') {
+        if (isRead) {
+          const res = await publicAvailability(req, url, env, ctx);
+          return req.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
+        }
+        return fail(405, 'Metode tidak didukung.', { allow: 'GET, HEAD' });
+      }
+      if (path === '/api/packages') {
+        if (isRead) {
+          const res = await publicPackages(req, url, env, ctx);
+          return req.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
+        }
+        return fail(405, 'Metode tidak didukung.', { allow: 'GET, HEAD' });
+      }
+      const avm = path.match(/^\/api\/admin\/availability(?:\/(\d{4}-\d{2}-\d{2}))?$/);
+      if (avm) {
+        const denied = await guard(req, url, env);
+        if (denied) return denied;
+        return await adminAvailability(req, url, env, ctx, avm[1] || null);
+      }
+      if (path === '/api/admin/packages') {
+        const denied = await guard(req, url, env);
+        if (denied) return denied;
+        return await adminPackages(req, url, env);
       }
       const wm = path.match(/^\/api\/admin\/works(?:\/(\d+))?$/);
       if (wm) {

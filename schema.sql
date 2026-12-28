@@ -33,3 +33,13 @@ CREATE TABLE IF NOT EXISTS auth_fail (
   at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_auth_fail_ip ON auth_fail (ip, at);
+
+CREATE TABLE IF NOT EXISTS booked_dates (
+  day  TEXT PRIMARY KEY,
+  note TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS kv (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+);

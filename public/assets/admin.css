@@ -170,7 +170,7 @@ b{font-weight:500}
 .head-row .lt{margin:0}
 .head-act{display:flex;align-items:center;gap:4px;flex:none}
 .lnk.is-done{background:var(--bt);color:var(--ink);padding:0 16px;font-weight:600}
-@media(max-width:420px){#rf span{display:none}#rf{width:40px;padding:0;justify-content:center}}
+@media(max-width:460px){#rf span,#r-copy span{display:none}#rf,#r-copy{width:40px;padding:0;justify-content:center}}
 h1.lt{font-size:1.85rem;margin:0 0 18px}
 .login h1,.center h1{font-size:1.625rem}
 .login>.mu{margin-bottom:16px;font-size:.875rem}
@@ -192,7 +192,7 @@ h1.lt{font-size:1.85rem;margin:0 0 18px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .shake{animation:shake .3s var(--ease)}
 
-#login:not([hidden]),#vr:not([hidden]),#vw:not([hidden]){
+#login:not([hidden]),#vr:not([hidden]),#vw:not([hidden]),#vm:not([hidden]){
   animation:fadeUp var(--d2) var(--ease);
 }
 #panel:not([hidden]) .menu,#panel:not([hidden]) .sel-bar{animation:fi var(--d2) var(--io)}
@@ -215,13 +215,14 @@ h1.lt{font-size:1.85rem;margin:0 0 18px}
 
 /* ---------- Form & Input (1:1 dengan style.css, 16px bebas auto-zoom iOS) ---------- */
 label{display:block;font-size:.8125rem;font-weight:500;color:var(--mu);margin:14px 0 6px}
-input[type=password],input[type=text],select{
+input[type=password],input[type=text],input[type=search],input[type=date],select{
   width:100%;min-height:48px;padding:0 14px;
   background:var(--bg);color:var(--tx);
   border:1px solid var(--line);border-radius:var(--r);
   font:400 1rem var(--f);appearance:none;-webkit-appearance:none;
   transition:border-color var(--d1) var(--io),background-color var(--d1) var(--io);
 }
+input[type=date]{padding:10px 14px;line-height:1.35}
 input::placeholder{color:var(--subtle)}
 select{
   background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);
@@ -282,8 +283,8 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 /* ---------- Navigasi Bawah Dashboard ---------- */
 .menu{
   position:fixed;left:0;right:0;bottom:-160px;z-index:45;
-  display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:8px;
-  padding:8px 16px calc(168px + env(safe-area-inset-bottom,0px));
+  display:grid;grid-template-columns:repeat(3,minmax(0,170px));justify-content:center;gap:6px;
+  padding:8px 14px calc(168px + env(safe-area-inset-bottom,0px));
   background:var(--bg);border-top:1px solid var(--hair);
   -webkit-transform:translateZ(0);
   transform:translateZ(0);
@@ -362,7 +363,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .is-sel .sel-ck::after{opacity:1;transform:translateY(-1px) rotate(45deg) scale(1)}
 
 /* Mode pilih pada Ulasan */
-#vr.sel-mode #rf{display:none}
+#vr.sel-mode #rf,#vr.sel-mode #r-copy{display:none}
 #vr.sel-mode .rc{cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color var(--d1) var(--io),background-color var(--d1) var(--io),transform var(--d0) var(--ease)}
 #vr.sel-mode .rc:active{transform:scale(.99)}
 #vr.sel-mode .rc .acts{display:none}
@@ -371,7 +372,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .rc-hr{display:flex;align-items:center;gap:10px}
 
 /* Mode pilih pada Karya */
-#vw.sel-mode .add,#vw.sel-mode #wq,#vw.sel-mode #wu{display:none}
+#vw.sel-mode .add,#vw.sel-mode #wq,#vw.sel-mode #wu,#vw.sel-mode #w-tools{display:none}
 #vw.sel-mode .wi{cursor:pointer;margin:3px -6px;padding:0 8px;border-radius:14px;border-bottom-color:transparent;transition:background-color var(--d1) var(--io),transform var(--d0) var(--ease)}
 #vw.sel-mode .wi:active{transform:scale(.99)}
 #vw.sel-mode .wi .ub,#vw.sel-mode .wi .grip,#vw.sel-mode .wi .wx{display:none}
@@ -384,6 +385,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   padding:4px;border-radius:14px;
   background:var(--sf2);border:1px solid var(--hair);
 }
+.tabs.tabs-2{grid-template-columns:repeat(2,1fr)}
 .tabs .tab{
   position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
   min-height:40px;padding:0 8px;border:0;border-radius:10px;
@@ -484,6 +486,43 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .wx input[type=text],.wx select{margin-top:6px}
 .wx .b{min-height:46px}
 .wx .del{background:var(--dg-bg);border:1px solid var(--dg-bd);color:var(--dg)}
+
+/* ---------- Karya Filter & Statistik Ringkas ---------- */
+.w-tools{margin:18px 0 4px;display:grid;gap:10px;animation:fadeUp var(--d2) var(--ease)}
+.w-stat{margin:0;font-size:.8125rem;color:var(--mu);font-variant-numeric:tabular-nums}
+.w-filt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:8px}
+.w-filt input[type=search],.w-filt select{min-height:44px;font-size:1rem;background:var(--sf)}
+@media(max-width:520px){.w-filt{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Tab Kelola (Jadwal Penuh & Harga/Promo) ---------- */
+.av-form{display:grid;gap:14px;margin-bottom:16px}
+.av-form label{margin:0 0 6px}
+.av-row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.av-row{grid-template-columns:minmax(0,1fr)}}
+.av-list{gap:10px}
+.av-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;background:var(--sf);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--sh-card);animation:fadeUp var(--d2) var(--ease);
+}
+.av-info{min-width:0;display:grid;gap:2px}
+.av-info b{font-size:.9375rem;color:var(--tx);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.av-info small{font-size:.8125rem;color:var(--mu);overflow:hidden;text-overflow:ellipsis}
+
+.pr-card{margin-bottom:14px}
+.pr-card>label:first-child{margin-top:0}
+.pr-var{margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+.pr-var-h{font-size:.875rem;font-weight:600;color:var(--tx);margin:0 0 10px}
+.pr-row{
+  display:grid;gap:8px;padding:12px 14px;margin-bottom:10px;
+  border-radius:var(--r);background:var(--bg);border:1px solid var(--hair);
+}
+.pr-row:last-child{margin-bottom:0}
+.pr-row-lab{font-size:.84375rem;font-weight:600;color:var(--tx)}
+.pr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.pr-cols label{margin:0;font-size:.75rem;color:var(--mu);display:grid;gap:4px}
+.pr-cols input[type=text]{min-height:44px;padding:0 12px;font-size:1rem;background:var(--sf)}
+.pr-acts{display:grid;gap:10px;margin-top:18px}
 
 /* ---------- Toast & Dialog (Identik 1:1 dengan website utama) ---------- */
 .toast{

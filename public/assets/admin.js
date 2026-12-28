@@ -215,6 +215,17 @@ $('#lg').onsubmit=async e=>{e.preventDefault();const v=$('#tk').value.trim(),b=$
  tok=v;b.disabled=true;b.textContent='Memeriksa\u2026';const r=await load();b.disabled=false;b.textContent='Masuk';
  if(r.ok){saveTok(tok,$('#rm').checked);const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');view('panel');toast('Berhasil masuk ke dashboard')}else{tok='';setLoginErr(why(r))}};
 $('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu kata sandi untuk masuk lagi.','Ya, keluar')){logout('');toast('Sudah keluar dari dashboard')}};
+$('#r-copy').onclick=async()=>{
+ const link=location.origin+'/#ulasan';
+ const msg=`Halo! Terima kasih sudah mempercayakan dokumentasi ke Deo Visual. Kalau berkenan, boleh bantu tulis ulasan singkat di sini ya:\n${link}`;
+ const b=$('#r-copy');
+ try{
+  await navigator.clipboard.writeText(msg);
+  b.replaceChildren(ic('ic-check','ic-s'),el('span',{text:'Disalin'}));
+  toast('Pesan & link minta ulasan disalin');
+  setTimeout(()=>b.replaceChildren(ic('ic-copy','ic-s'),el('span',{text:'Link'})),1800);
+ }catch(_){toast('Gagal menyalin link.','err')}
+};
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else if(r.status===401)logout(why(r));else toast(why(r),'err')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load().then(r=>{if(r&&r.status===401)logout(why(r))})});
 
