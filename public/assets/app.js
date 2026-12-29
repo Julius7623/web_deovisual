@@ -694,6 +694,10 @@ Promise.all([
    const sg=el('div',{className:'seg sg'}),box=el('div',{className:'sw'});
    pb.append(sg,box);
    seg(sg,vs.map(v=>trPkg(v.name)),(k,init)=>init?box.replaceChildren(view(c,vs[k])):swap(box,()=>box.replaceChildren(view(c,vs[k]))));
+  }else if(vs.length>1&&(c.columns||[]).length<=1){
+   const lg=el('div',{className:'ls-grid'});
+   vs.forEach(v=>lg.append(el('div',{className:'ls-grp'},[v.name?el('p',{className:'vn',text:trPkg(v.name)}):null,view(c,v)])));
+   pb.append(lg);
   }else{
    vs.forEach(v=>{if(v.name)pb.append(el('p',{className:'vn',text:trPkg(v.name)}));pb.append(view(c,v))});
   }

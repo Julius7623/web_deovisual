@@ -1,5 +1,5 @@
 // Deo Visual Service Worker — Cross-Platform PWA (iOS, Android, Desktop) & Offline-Friendly Cache
-const SHELL = 'dv-shell-v2';
+const SHELL = 'dv-shell-v3';
 const DATA = 'dv-data-v1';
 const MEDIA = 'dv-media-v1';
 const KEEP = new Set([SHELL, DATA, MEDIA]);
@@ -10,8 +10,8 @@ const PRECACHE = [
   '/offline',
   '/manifest.webmanifest?v=1',
   '/assets/theme.js?v=5',
-  '/assets/style.css?v=26',
-  '/assets/app.js?v=21',
+  '/assets/style.css?v=27',
+  '/assets/app.js?v=22',
   '/assets/favicon.svg?v=1',
   '/assets/apple-touch-icon.png?v=1',
   '/assets/icon-192.png',

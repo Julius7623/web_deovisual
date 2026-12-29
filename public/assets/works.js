@@ -225,9 +225,14 @@ const renderWorkList=()=>{
  const zone=(title,hint,rows,isAll)=>{const z=el('div',{className:'zone'},rows);z.dataset.all=isAll?'1':'';return[el('h3',{className:'zh',text:title}),el('p',{className:'zp',text:hint}),z]};
  const row=w=>{const title=nameBox(w.title),cat=catBox(w.category),btn=(text,cls,fn,iconId)=>{const b=el('button',{type:'button',className:cls},[iconId?ic(iconId,'ic-s'):null,el('span',{text})]);b.onclick=()=>fn(b);return b};
   const grip=filtering?null:el('button',{type:'button',className:'grip','aria-label':'Geser '+w.title+' (bisa juga pakai tombol panah)',title:'Geser untuk mengurutkan'});
-  const edit=el('div',{className:'wx'},[field('Nama',title),field('Kategori',cat),
-   btn('Simpan','b b-pri',b=>{if(!title.value.trim()){markBad(title);toast('Nama karya tidak boleh kosong.','err');return}send(w.id,'PATCH',{title:title.value.trim(),category:cat.value},'Perubahan disimpan.',b)},'ic-check'),
-   btn('Hapus dari web','b del',async b=>{if(await ask('Hapus "'+w.title+'"?','Akan hilang dari web dan tidak bisa dikembalikan.','Ya, hapus',true))send(w.id,'DELETE',null,'Sudah dihapus.',b)},'ic-trash')]);edit.hidden=true;
+  const edit=el('div',{className:'wx'},[
+   field('Nama',title),
+   field('Kategori',cat),
+   el('div',{className:'wx-acts'},[
+    btn('Hapus dari web','b del',async b=>{if(await ask('Hapus "'+w.title+'"?','Akan hilang dari web dan tidak bisa dikembalikan.','Ya, hapus',true))send(w.id,'DELETE',null,'Sudah dihapus.',b)},'ic-trash'),
+    btn('Simpan','b b-pri',b=>{if(!title.value.trim()){markBad(title);toast('Nama karya tidak boleh kosong.','err');return}send(w.id,'PATCH',{title:title.value.trim(),category:cat.value},'Perubahan disimpan.',b)},'ic-check')
+   ])
+  ]);edit.hidden=true;
   const ub=el('button',{type:'button',className:'ub',text:'Ubah','aria-expanded':'false'});
   ub.onclick=()=>{edit.hidden=!edit.hidden;ub.textContent=edit.hidden?'Ubah':'Tutup';ub.setAttribute('aria-expanded',String(!edit.hidden))};
   const ck=el('span',{className:'sel-ck','aria-hidden':'true'});

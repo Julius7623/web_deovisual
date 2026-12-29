@@ -174,9 +174,9 @@ const renderOverview=()=>{
   const up=items.filter(it=>!today||it.day>=today).slice(0,3);
   nodes.push(el('p',{className:'ov-sec-h',text:'Jadwal penuh terdekat'}));
   if(up.length){
-   up.forEach(it=>nodes.push(el('div',{className:'ov-row'},[el('b',{text:fmtDay(it.day)}),el('small',{text:it.note||'Penuh'})])));
+   nodes.push(el('div',{className:'ov-list'},up.map(it=>el('div',{className:'ov-row'},[el('b',{text:fmtDay(it.day)}),el('small',{text:it.note||'Penuh'})]))));
   }else{
-   nodes.push(el('div',{className:'ov-row'},[el('span',{className:'mu',text:'Belum ada tanggal penuh — semua jadwal terbuka.'})]));
+   nodes.push(el('div',{className:'ov-list'},[el('div',{className:'ov-row'},[el('span',{className:'mu',text:'Belum ada tanggal penuh — semua jadwal terbuka.'})])]));
   }
  }
  if(nodes.length)feed.replaceChildren(...nodes);
