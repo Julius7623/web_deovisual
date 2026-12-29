@@ -1,5 +1,5 @@
 // Deo Visual Service Worker — Cross-Platform PWA (iOS, Android, Desktop) & Offline-Friendly Cache
-const SHELL = 'dv-shell-v1';
+const SHELL = 'dv-shell-v2';
 const DATA = 'dv-data-v1';
 const MEDIA = 'dv-media-v1';
 const KEEP = new Set([SHELL, DATA, MEDIA]);
@@ -7,7 +7,7 @@ const MAX_MEDIA = 64;
 
 const PRECACHE = [
   '/',
-  '/offline.html',
+  '/offline',
   '/manifest.webmanifest?v=1',
   '/assets/theme.js?v=5',
   '/assets/style.css?v=26',
@@ -18,6 +18,12 @@ const PRECACHE = [
   '/content/settings.json',
   '/content/packages.json',
 ];
+
+const cleanRes = async (r) => {
+  if (!r || !r.redirected) return r;
+  const body = await r.arrayBuffer();
+  return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+};
 
 const fetchTimeout = (req, ms) => {
   const ac = new AbortController();
@@ -39,7 +45,7 @@ self.addEventListener('install', (e) => {
       Promise.all(
         PRECACHE.map((u) =>
           fetch(u, { cache: 'reload' })
-            .then((r) => (r.ok ? c.put(u, r) : null))
+            .then(async (r) => (r.ok ? c.put(u, await cleanRes(r)) : null))
             .catch(() => null)
         )
       )
@@ -66,26 +72,26 @@ self.addEventListener('fetch', (e) => {
   // Keamanan: jangan pernah cache API admin atau request ber-Authorization
   if (url.pathname.startsWith('/api/admin/') || req.headers.has('authorization')) return;
 
-  // Halaman admin: network-only agar selalu mutakhir, fallback offline.html jika benar-benar offline
+  // Halaman admin: network-only agar selalu mutakhir, fallback /offline jika benar-benar offline
   if (url.pathname === '/admin' || url.pathname === '/admin.html') {
     if (req.mode === 'navigate') {
-      e.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
+      e.respondWith(fetch(req).catch(() => caches.match('/offline')));
     }
     return;
   }
 
-  // Navigasi halaman publik: Network-First (timeout 4s) -> fallback cache '/' -> '/offline.html'
+  // Navigasi halaman publik: Network-First (timeout 4s) -> fallback cache '/' -> '/offline'
   if (req.mode === 'navigate') {
     e.respondWith(
       fetchTimeout(req, 4000)
-        .then((r) => {
-          if (r && r.ok && (url.pathname === '/' || url.pathname === '/index.html')) {
+        .then(async (r) => {
+          if (r && r.ok && !r.redirected && (url.pathname === '/' || url.pathname === '/index.html')) {
             const copy = r.clone();
             caches.open(SHELL).then((c) => c.put('/', copy));
           }
           return r;
         })
-        .catch(async () => (await caches.match('/')) || (await caches.match('/offline.html')))
+        .catch(async () => (await caches.match('/')) || (await caches.match('/offline')))
     );
     return;
   }
