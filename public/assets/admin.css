@@ -151,7 +151,7 @@ b{font-weight:500}
   display:grid;place-items:center;flex:none;
   transition:background-color var(--d1) var(--io),color var(--d1) var(--io),border-color var(--d1) var(--io),transform var(--d0) var(--ease);
 }
-@media(max-width:740px){.lnk{min-height:42px}.ib{width:42px;height:42px}.top-act{gap:2px}}
+@media(max-width:740px){.lnk{min-height:44px}.ib{width:44px;height:44px}.top-act{gap:2px}.brand{min-height:44px}}
 @media(max-width:420px){.top-in{padding:0 14px;gap:4px}.brand{gap:7px}.brand-mark{width:22.4px;height:14px}}
 .ib:active{transform:scale(.93)}
 .ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -170,7 +170,7 @@ b{font-weight:500}
 .head-row .lt{margin:0}
 .head-act{display:flex;align-items:center;gap:4px;flex:none}
 .lnk.is-done{background:var(--bt);color:var(--ink);padding:0 16px;font-weight:600}
-@media(max-width:460px){#rf span,#r-copy span{display:none}#rf,#r-copy{width:40px;padding:0;justify-content:center}}
+@media(max-width:460px){#rf span,#r-copy span{display:none}#rf,#r-copy{width:44px;height:44px;padding:0;justify-content:center}}
 h1.lt{font-size:1.85rem;margin:0 0 18px}
 .login h1,.center h1{font-size:1.625rem}
 .login>.mu{margin-bottom:16px;font-size:.875rem}
@@ -219,16 +219,19 @@ input[type=password],input[type=text],input[type=search],input[type=date],select
   width:100%;min-height:48px;padding:0 14px;
   background:var(--bg);color:var(--tx);
   border:1px solid var(--line);border-radius:var(--r);
-  font:400 1rem var(--f);appearance:none;-webkit-appearance:none;
+  font:400 1rem var(--f);appearance:none;-webkit-appearance:none;-moz-appearance:none;
   transition:border-color var(--d1) var(--io),background-color var(--d1) var(--io);
 }
 input[type=date]{padding:10px 14px;line-height:1.35}
 input::placeholder{color:var(--subtle)}
 select{
+  padding:11px 36px 11px 14px;line-height:1.35;
   background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);
   background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%;
-  background-size:5.5px 5.5px;background-repeat:no-repeat;padding-right:36px;cursor:pointer;
+  background-size:5.5px 5.5px;background-repeat:no-repeat;cursor:pointer;
 }
+select::picker-icon{display:none}
+select::-ms-expand{display:none}
 input:focus,select:focus,.pw:focus-within{border-color:var(--tx);outline:none}
 input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd);background:var(--dg-bg)}
 
@@ -388,10 +391,11 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 .tabs.tabs-2{grid-template-columns:repeat(2,1fr)}
 .tabs .tab{
   position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
-  min-height:40px;padding:0 8px;border:0;border-radius:10px;
+  min-height:42px;padding:0 8px;border:0;border-radius:10px;
   background:none;color:var(--mu);font:500 .84375rem var(--f);letter-spacing:-.01em;cursor:pointer;
   transition:color var(--d1) var(--io),background-color var(--d1) var(--io),box-shadow var(--d1) var(--io);
 }
+@media(max-width:740px){.tabs .tab{min-height:44px}}
 .tabs .tab.on{color:var(--tx);background:var(--seg-th);box-shadow:var(--sh-seg);font-weight:600}
 .tabs .tn{font-size:.78125rem;color:var(--subtle);font-variant-numeric:tabular-nums}
 .tabs .tab.on .tn{color:var(--mu)}
@@ -477,7 +481,7 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
   cursor:grab;touch-action:none;-webkit-touch-callout:none;display:grid;place-content:center;
   transition:color var(--d1) var(--io);
 }
-@media(max-width:740px){.ub{min-height:42px}}
+@media(max-width:740px){.ub{min-height:44px}}
 .grip::before{content:"";width:16px;height:1.5px;border-radius:2px;background:currentColor;box-shadow:0 -5px currentColor,0 5px currentColor}
 .drag .grip{cursor:grabbing;color:var(--tx)}
 
@@ -511,13 +515,31 @@ input.bad,input.bad:focus,.pw.bad,.pw.bad:focus-within{border-color:var(--dg-bd)
 
 .pr-card{margin-bottom:14px}
 .pr-card>label:first-child{margin-top:0}
-.pr-var{margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+.pr-meta{margin-top:14px;padding-top:10px;border-top:1px solid var(--hair)}
+.pr-meta summary,.pr-var-sum{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;cursor:pointer;list-style:none;
+  font-size:.84375rem;font-weight:500;color:var(--mu);
+  transition:color var(--d1) var(--io);
+}
+.pr-meta summary::-webkit-details-marker,.pr-var-sum::-webkit-details-marker{display:none}
+.pr-meta summary::after,.pr-var-sum::after{
+  content:"";flex:none;width:6px;height:6px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg);transition:transform var(--d1) var(--ease);
+}
+.pr-meta[open] summary::after,.pr-var[open] .pr-var-sum::after{transform:rotate(-135deg)}
+.pr-meta[open] .pr-meta-in,.pr-var[open] .pr-var-in{animation:popIn var(--d2) var(--ease)}
+.pr-meta-in{display:grid;gap:2px;padding-bottom:6px}
+.pr-meta-in label:first-child{margin-top:6px}
+.pr-var{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}
+.pr-var-sum{color:var(--tx);font-size:.9rem;font-weight:600}
+.pr-var-in{display:grid;gap:10px;padding-top:6px}
 .pr-var-h{font-size:.875rem;font-weight:600;color:var(--tx);margin:0 0 10px}
 .pr-row{
-  display:grid;gap:8px;padding:12px 14px;margin-bottom:10px;
+  display:grid;gap:8px;padding:12px 14px;
   border-radius:var(--r);background:var(--bg);border:1px solid var(--hair);
 }
-.pr-row:last-child{margin-bottom:0}
 .pr-row-lab{font-size:.84375rem;font-weight:600;color:var(--tx)}
 .pr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .pr-cols label{margin:0;font-size:.75rem;color:var(--mu);display:grid;gap:4px}
@@ -572,7 +594,7 @@ dialog[open]::backdrop{animation:fi var(--d2) var(--io)}
   .b-del:hover:not(:disabled){background:var(--dg-bg)}
   .sel-acts .b-del:hover:not(:disabled){border-color:var(--dg)}
   .b-dg:hover:not(:disabled){background:var(--dg-solid-hi);border-color:var(--dg-solid-hi)}
-  .help summary:hover,.menu .tab:hover,.tabs .tab:hover,.grip:hover{color:var(--tx)}
+  .help summary:hover,.pr-meta summary:hover,.pr-var-sum:hover,.menu .tab:hover,.tabs .tab:hover,.grip:hover{color:var(--tx)}
   .ub:hover{background:var(--sf2);border-color:var(--line-hi)}
   .wx .del:hover:not(:disabled){border-color:var(--dg)}
   .rc:hover{border-color:var(--line-hi)}

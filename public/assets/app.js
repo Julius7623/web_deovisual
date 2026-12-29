@@ -32,7 +32,7 @@ const I18N={
   rateLabs:['Pilih bintang','Kurang','Cukup','Bagus','Sangat bagus','Luar biasa'],
   secHarga:'Harga',pickPkg:'Pilih paket',pickThis:'Pilih paket ini',pickOpt:(o,p)=>`Pilih ${o} \u00B7 ${p}`,
   peopleUnit:'orang',minPeople:n=>`Minimal ${n} orang.`,estNote:(n,u)=>`${n} orang \u00D7 ${u}`,
-  faqTitle:'Pertanyaan umum & rincian layanan',
+  faqTitle:'Pertanyaan umum',faqSub:'Info singkat seputar pengerjaan, pembayaran, dan area layanan.',
   faq:[
    ['Sudah termasuk apa saja dalam paket?','Semua foto pilihan sudah melalui proses edit & color grading rapi, lalu dikirim dalam resolusi penuh via Google Drive tanpa watermark. Untuk paket video sudah mencakup editing sinematik dan color grading siap unggah.'],
    ['Berapa lama hasil foto dan video selesai?','Estimasi pengerjaan foto 3\u20135 hari kerja dan video 7\u201314 hari kerja menyesuaikan durasi acara. Preview beberapa foto pilihan bisa dikirim lebih awal jika dibutuhkan.'],
@@ -54,7 +54,10 @@ const I18N={
   other:'Lainnya',backTop:'Ke atas \u2191',minChars:n=>`Min. ${n} karakter`,
   waGreeting:'Halo Deo Visual, saya ingin tanya jasa foto/video.',
   titleSuffix:'Foto, Video & Produksi Kreatif',
-  langAria:'Switch language to English',langTitle:'Ganti bahasa ke English'
+  langAria:'Switch language to English',langTitle:'Ganti bahasa ke English',
+  themeToLight:'Ganti ke mode terang',themeToDark:'Ganti ke mode gelap',
+  prevWork:'Karya sebelumnya',nextWork:'Karya berikutnya',closePrev:'Tutup pratinjau',
+  clearDate:'Hapus tanggal',clearPkg:'Hapus paket dipilih',starOf:' dari 5 bintang'
  },
  en:{
   skip:'Skip to content',navKarya:'Portfolio',navUlasan:'Reviews',navHarga:'Pricing',navBooking:'Booking',
@@ -73,7 +76,7 @@ const I18N={
   rateLabs:['Select stars','Poor','Fair','Good','Very good','Excellent'],
   secHarga:'Pricing',pickPkg:'Select package',pickThis:'Select this package',pickOpt:(o,p)=>`Select ${o} \u00B7 ${p}`,
   peopleUnit:'people',minPeople:n=>`Minimum ${n} people.`,estNote:(n,u)=>`${n} people \u00D7 ${u}`,
-  faqTitle:'Common questions & deliverables',
+  faqTitle:'Common questions',faqSub:'Quick answers on deliverables, turnaround, deposit, and Bali coverage.',
   faq:[
    ['What is included in each package?','All curated photos are color-graded and edited, delivered in full resolution via Google Drive with no watermark. Video packages include cinematic editing and color grading ready to share.'],
    ['What is the turnaround time?','Photos typically take 3\u20135 business days and videos 7\u201314 business days depending on coverage length. Early preview photos can be provided upon request.'],
@@ -95,7 +98,10 @@ const I18N={
   other:'Other',backTop:'Back to top \u2191',minChars:n=>`Min. ${n} characters`,
   waGreeting:'Hello Deo Visual, I would like to inquire about photo/video services.',
   titleSuffix:'Photo, Video & Creative Production',
-  langAria:'Ganti bahasa ke Bahasa Indonesia',langTitle:'Switch language to Bahasa Indonesia'
+  langAria:'Ganti bahasa ke Bahasa Indonesia',langTitle:'Switch language to Bahasa Indonesia',
+  themeToLight:'Switch to light mode',themeToDark:'Switch to dark mode',
+  prevWork:'Previous work',nextWork:'Next work',closePrev:'Close preview',
+  clearDate:'Clear date',clearPkg:'Remove selected package',starOf:' of 5 stars'
  }
 };
 const T=k=>I18N[lang][k];
@@ -468,7 +474,7 @@ Promise.all([
    const cue=i.video
     ? el('span',{className:'play','aria-hidden':'true'},[ic('ic-play','ic-s'),el('span',{text:T('play')})])
     : el('span',{className:'exp-cue','aria-hidden':'true'},[ic('ic-expand','ic-s')]);
-   const ph=el('div',{className:'ph'},[img(src,i.title,k<2),cue]);
+   const ph=el('div',{className:'ph'},[img(src,i.title,k<6),cue]);
    const cap=el('div',{className:'item-cap'},[el('b',{text:i.title}),el('small',{text:trCat(i.category)})]);
    const b=el('button',{className:'item',type:'button','aria-label':(i.video?T('play')+' ':'')+(i.title||'karya')},[ph,cap]);
    btns[k]=b;
@@ -504,7 +510,7 @@ Promise.all([
   let line=lang==='en'
    ? (name?`Hello ${B}, I'm ${name}. I'd like to check availability & book for ${eventVal}`:`Hello ${B}, I'd like to check availability & book for ${eventVal}`)
    : (name?`Halo ${B}, saya ${name}. Saya ingin menanyakan jadwal & booking untuk ${eventVal}`:`Halo ${B}, saya ingin menanyakan jadwal & booking untuk ${eventVal}`);
-  if(selectedPkg)line+=lang==='en'?` — ${selectedPkg.summary}`:` — paket ${selectedPkg.summary}`;
+  if(selectedPkg)line+=lang==='en'?` — ${selectedPkg.format()}`:` — paket ${selectedPkg.format()}`;
   if(dateVal){
    line+=lang==='en'?` on ${tgl(dateVal)}`:` pada ${tgl(dateVal)}`;
    if(bookedDates.has(dateVal))line+=' '+T('dateBookedNote');
@@ -514,11 +520,16 @@ Promise.all([
   return line;
  };
  const syncPreview=()=>{if(wapTxt)wapTxt.textContent=buildWaMsg()};
+ const syncSelectedPkgChip=()=>{
+  if(!selectedPkg)return;
+  pkgVal.textContent=`${trCat(selectedPkg.catTitle)} \u00B7 ${selectedPkg.format()}`;
+ };
 
- const applyPkg=(catTitle,summary)=>{
-  selectedPkg={catTitle,summary};
+ const applyPkg=(catTitle,format)=>{
+  const fnFmt=typeof format==='function'?format:()=>String(format||'');
+  selectedPkg={catTitle,format:fnFmt};
   if(catTitle&&[...ev.options].some(o=>o.value===catTitle))ev.value=catTitle;
-  pkgVal.textContent=`${trCat(catTitle)} \u00B7 ${summary}`;
+  syncSelectedPkgChip();
   pkgChip.hidden=false;
   syncPreview();
   toast(T('pkgSelectToast'));
@@ -566,9 +577,8 @@ Promise.all([
      ctaBtn.replaceChildren(el('span',{text:T('pickOpt')(optName,priceTxt)}));
     };
     cols.forEach((n,i)=>{
-     const hl=/include/i.test(n);
      const optName=optLabel(n);
-     const rb=el('button',{type:'button',role:'radio',className:'pr-opt'+(hl?' is-rec':''),'aria-checked':String(i===picked)},[
+     const rb=el('button',{type:'button',role:'radio',className:'pr-opt','aria-checked':String(i===picked)},[
       el('span',{className:'rad','aria-hidden':'true'}),
       ic(optIcon(n),'ic-opt'),
       el('div',{className:'pr-k'},[el('span',{text:optName})]),
@@ -586,10 +596,8 @@ Promise.all([
      syncCard();rowBtns[picked].focus();
     };
     ctaBtn.onclick=()=>{
-     const optName=optLabel(cols[picked]);
-     const priceTxt=fmt(val(vs[picked]));
-     const summary=`${v.name?trPkg(v.name)+' \u00B7 ':''}${rowLab} \u00B7 ${optName} (${priceTxt})`;
-     applyPkg(c.title,summary);
+     const colKey=cols[picked],rawV=val(vs[picked]);
+     applyPkg(c.title,()=>`${v.name?trPkg(v.name)+' \u00B7 ':''}${nb(trPkg(r.label))} \u00B7 ${optLabel(colKey)} (${fmt(rawV)})`);
     };
     syncCard();
     const card=el('div',{className:'pc'},[el('h4',{text:rowLab}),rowsBox,ctaBtn]);
@@ -600,9 +608,9 @@ Promise.all([
   }else{
    const l=el('div',{className:'ls'});
    (v.rows||[]).forEach(r=>{
-    const rowLab=nb(trPkg(r.label)),priceTxt=fmt(val((r.values||[])[0]));
+    const rawV=val((r.values||[])[0]),rowLab=nb(trPkg(r.label)),priceTxt=fmt(rawV);
     const b=el('button',{type:'button',className:'btn sm ghost',text:T('pickPkg')});
-    b.onclick=()=>applyPkg(c.title,`${v.name?trPkg(v.name)+' \u00B7 ':''}${rowLab} (${priceTxt})`);
+    b.onclick=()=>applyPkg(c.title,()=>`${v.name?trPkg(v.name)+' \u00B7 ':''}${nb(trPkg(r.label))} (${fmt(rawV)})`);
     l.append(el('div',{className:'li'},[el('span',{text:rowLab}),el('b',{text:priceTxt}),b]));
    });
    box.append(l);
@@ -638,7 +646,7 @@ Promise.all([
     inc.onclick=()=>{qty+=5;syncCalc()};
     inp.oninput=()=>{const n=+inp.value;if(Number.isFinite(n)&&n>=minN&&n<=500){qty=Math.trunc(n);const est=fmtRp(qty*unitRp);bVal.textContent=est;estEl.textContent=T('estNote')(qty,priceTxt);cta.textContent=T('pickOpt')(qty+' '+T('peopleUnit'),est);dec.disabled=qty<=minN;inc.disabled=qty>=500}};
     inp.onblur=()=>{qty=+inp.value||minN;syncCalc()};
-    cta.onclick=()=>{const est=fmtRp(qty*unitRp);applyPkg(c.title,`${qty} ${T('peopleUnit')} (${est})`)};
+    cta.onclick=()=>{const n=qty;applyPkg(c.title,()=>`${n} ${T('peopleUnit')} (${fmtRp(n*unitRp)})`)};
     syncCalc();
     pb.append(el('div',{className:'one'},[
      el('div',{className:'one-info'},[
@@ -651,7 +659,7 @@ Promise.all([
     ]));
    }else{
     const b=el('button',{type:'button',className:'btn',text:T('pickThis')});
-    b.onclick=()=>applyPkg(c.title,`${nb(trPkg(r.label))} (${priceTxt})`);
+    b.onclick=()=>applyPkg(c.title,()=>`${nb(trPkg(r.label))} (${fmt(rawPrice)})`);
     pb.append(el('div',{className:'one'},[
      el('div',{className:'one-info'},[
       el('span',{text:nb(trPkg(r.label))}),
@@ -679,27 +687,32 @@ Promise.all([
  const renderFaq=()=>{
   const fq=$('#faq');if(!fq)return;
   const rows=T('faq').map(([q,a])=>el('details',{className:'faq-it'},[el('summary',{text:q}),el('p',{text:a})]));
-  fq.replaceChildren(el('h3',{className:'faq-h',text:T('faqTitle')}),el('div',{className:'faq-list'},rows));
+  fq.replaceChildren(
+   el('div',{className:'faq-intro'},[el('h3',{className:'faq-h',text:T('faqTitle')}),el('p',{className:'faq-sub',text:T('faqSub')})]),
+   el('div',{className:'faq-list'},rows)
+  );
  };
  renderFaq();
 
  // ulasan dengan validasi per field yang jelas
  const api=(u,o)=>fetch(u,o).then(async r=>{let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}).catch(()=>({ok:false,status:0,data:null}));
- let revData=null,syncRevLang=null;
+ let syncRevLang=null;
  (async()=>{
   const rsec=$('#ulasan'),ask=location.hash==='#ulasan',r0=await api('/api/reviews?limit=6');
   if(!r0.ok||!r0.data||!Array.isArray(r0.data.items))return;
-  const D=r0.data;revData=D;
+  const D=r0.data;
   rsec.hidden=false;
   const nvu=$('#nvu');if(nvu)nvu.hidden=false;
-  const stars=n=>el('span',{className:'stars',role:'img','aria-label':n+(lang==='en'?' of 5 stars':' dari 5 bintang')},[document.createTextNode('\u2605'.repeat(n)),el('i',{text:'\u2605'.repeat(5-n)})]);
+  const stars=n=>el('span',{className:'stars',role:'img','aria-label':n+T('starOf')},[document.createTextNode('\u2605'.repeat(n)),el('i',{text:'\u2605'.repeat(5-n)})]);
+  const revDateTxt=ts=>{const d=new Date(ts*1000);return ' \u00B7 '+(lang==='en'?BL_EN:BL_ID)[d.getMonth()].slice(0,3)+' '+d.getFullYear()};
   const card=r=>{
-   const d=new Date(r.date*1000),mon=(lang==='en'?BL_EN:BL_ID)[d.getMonth()].slice(0,3);
-   return el('article',{className:'rw-card'},[
+   const art=el('article',{className:'rw-card'},[
     stars(r.rating),
     el('p',{text:r.text}),
-    el('small',{},[el('b',{text:r.name}),document.createTextNode(' \u00B7 '+mon+' '+d.getFullYear())])
+    el('small',{},[el('b',{text:r.name}),document.createTextNode(revDateTxt(r.date))])
    ]);
+   art.dataset.ts=String(r.date);art.dataset.rt=String(r.rating);
+   return art;
   };
   let moreBtn=null,lessBtn=null;
   const paintRevStats=()=>{
@@ -751,6 +764,10 @@ Promise.all([
 
   syncRevLang=()=>{
    paintRevStats();
+   [...$('#rl').children].forEach(c=>{
+    if(c.dataset.ts){const sm=c.querySelector('small');if(sm&&sm.lastChild)sm.lastChild.nodeValue=revDateTxt(+c.dataset.ts)}
+    if(c.dataset.rt){const st=c.querySelector('.stars');if(st)st.setAttribute('aria-label',c.dataset.rt+T('starOf'))}
+   });
    if(!D.count){const rn=$('.rw-none');if(rn)rn.textContent=T('noReviews')}
    if(moreBtn)moreBtn.textContent=T('showMore');
    if(lessBtn)lessBtn.textContent=T('showLess');
@@ -873,8 +890,19 @@ Promise.all([
   const sbs=$('#sb span');if(sbs)sbs.textContent=T('waGo');
   const ftt=$('.ft-top');if(ftt)ftt.textContent=T('backTop');
   $$('textarea[maxlength]').forEach(t=>{const min=+(t.dataset.min||0),cc=t.nextElementSibling;if(min&&cc&&cc.classList.contains('cc'))cc.firstChild.textContent=T('minChars')(min)});
+  if(dcl){dcl.setAttribute('aria-label',T('clearDate'));dcl.title=T('clearDate')}
+  if(pkgClr){pkgClr.setAttribute('aria-label',T('clearPkg'));pkgClr.title=T('clearPkg')}
+  const lbx=$('#lb .x'),lbp=$('#lb .pv'),lbn=$('#lb .nx');
+  if(lbx){lbx.setAttribute('aria-label',T('closePrev'));lbx.title=T('closePrev')+' (Esc)'}
+  if(lbp){lbp.setAttribute('aria-label',T('prevWork'));lbp.title=T('prevWork')}
+  if(lbn){lbn.setAttribute('aria-label',T('nextWork'));lbn.title=T('nextWork')}
+  const hvp=$('.hv-ctrl button:first-of-type'),hvn=$('.hv-ctrl button:last-of-type');
+  if(hvp){hvp.setAttribute('aria-label',T('prevWork'));hvp.title=T('prevWork')}
+  if(hvn){hvn.setAttribute('aria-label',T('nextWork'));hvn.title=T('nextWork')}
+  sync();
   renderContacts();
   renderEventOptions();
+  syncSelectedPkgChip();
   renderFaq();
   syncDate();
   if(syncRevLang)syncRevLang();
@@ -974,7 +1002,7 @@ addEventListener('keydown',e=>{
 const root=document.documentElement,tbtn=$('#tt');
 const sync=()=>{
  const light=root.dataset.theme==='light';
- if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
+ if(tbtn){const lab=light?T('themeToDark'):T('themeToLight');tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
 };sync();
 let txRaf=0,txRaf2=0;
 const setTheme=(t,save,pop)=>{

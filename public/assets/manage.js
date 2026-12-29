@@ -87,24 +87,18 @@
  const renderCatFields=()=>{
   const box=$('#pr-fields');
   if(!box||!pkgData||!pkgData.items[curCatIdx])return;
-  const c=pkgData.items[curCatIdx];
+  const c=pkgData.items[curCatIdx],vs=c.variants||[],multiVar=vs.length>1;
   const subInp=el('input',{type:'text',maxlength:'120',placeholder:'Keterangan singkat kategori'});
   subInp.value=c.subtitle||'';
   subInp.oninput=()=>{c.subtitle=subInp.value};
 
-  const noteInp=el('input',{type:'text',maxlength:'160',placeholder:'Opsional, misal: Minimal 10 orang.'});
+  const noteInp=el('input',{type:'text',maxlength:'160',placeholder:'Mis. Minimal 10 orang.'});
   noteInp.value=c.note||'';
   noteInp.oninput=()=>{c.note=noteInp.value};
 
-  const nodes=[
-   el('label',{text:'Subjudul kategori'},[subInp]),
-   el('label',{text:'Catatan bawah kategori (opsional)'},[noteInp])
-  ];
-
-  (c.variants||[]).forEach(v=>{
-   const vBox=el('div',{className:'pr-var'});
-   if(v.name)vBox.append(el('p',{className:'pr-var-h',text:v.name}));
-   (v.rows||[]).forEach(r=>{
+  const nodes=[];
+  vs.forEach((v,vi)=>{
+   const rowNodes=(v.rows||[]).map(r=>{
     const colInputs=(c.columns||[]).map((colName,ci)=>{
      const inp=el('input',{type:'text',maxlength:'30',placeholder:'500k / 1,2jt'});
      const curVal=typeof r.values[ci]==='string'?r.values[ci]:((r.values[ci]&&r.values[ci].harga)||'');
@@ -113,13 +107,33 @@
      const labTxt=/include/i.test(colName)?'Foto + video':colName;
      return el('label',{text:labTxt},[inp]);
     });
-    vBox.append(el('div',{className:'pr-row'},[
+    return el('div',{className:'pr-row'},[
      el('div',{className:'pr-row-lab',text:r.label}),
      el('div',{className:'pr-cols'},colInputs)
-    ]));
+    ]);
    });
-   nodes.push(vBox);
+   if(multiVar&&v.name){
+    const det=el('details',{className:'pr-var'},[
+     el('summary',{className:'pr-var-sum',text:v.name}),
+     el('div',{className:'pr-var-in'},rowNodes)
+    ]);
+    if(vi===0)det.open=true;
+    nodes.push(det);
+   }else{
+    const vBox=el('div',{className:'pr-var'},[
+     v.name?el('p',{className:'pr-var-h',text:v.name}):null,
+     el('div',{className:'pr-var-in'},rowNodes)
+    ]);
+    nodes.push(vBox);
+   }
   });
+  nodes.push(el('details',{className:'pr-meta'},[
+   el('summary',{text:'Edit keterangan & catatan kategori'}),
+   el('div',{className:'pr-meta-in'},[
+    el('label',{text:'Keterangan singkat'},[subInp]),
+    el('label',{text:'Catatan bawah (opsional)'},[noteInp])
+   ])
+  ]));
   box.replaceChildren(...nodes);
  };
 

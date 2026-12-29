@@ -226,14 +226,14 @@ async function adminSet(req, url, env, ctx, id) {
   if (!STATUSES.includes(b.status)) return fail(400, 'Status tidak dikenal.');
   const r = await env.DB.prepare('UPDATE reviews SET status = ? WHERE id = ?').bind(b.status, id).run();
   if (!r.meta.changes) return fail(404, 'Ulasan tidak ditemukan.');
-  if (ctx) ctx.waitUntil(purgeReviewsCache(url.origin));
+  await purgeReviewsCache(url.origin);
   return json({ ok: true });
 }
 async function adminDelete(url, env, ctx, id) {
   if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) return fail(400, 'ID tidak valid.');
   const r = await env.DB.prepare('DELETE FROM reviews WHERE id = ?').bind(id).run();
   if (!r.meta.changes) return fail(404, 'Ulasan tidak ditemukan.');
-  if (ctx) ctx.waitUntil(purgeReviewsCache(url.origin));
+  await purgeReviewsCache(url.origin);
   return json({ ok: true });
 }
 

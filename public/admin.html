@@ -8,10 +8,10 @@
 <title>Deo Visual Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="/assets/admin.css?v=48">
-<script src="/assets/admin.js?v=26" defer></script>
-<script src="/assets/works.js?v=20" defer></script>
-<script src="/assets/manage.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/admin.css?v=49">
+<script src="/assets/admin.js?v=27" defer></script>
+<script src="/assets/works.js?v=21" defer></script>
+<script src="/assets/manage.js?v=2" defer></script>
 </head>
 <body>
 <svg class="hs" width="0" height="0" aria-hidden="true">
@@ -148,7 +148,7 @@
       </div>
 
       <div id="vm-av">
-        <p class="hint">Tandai tanggal yang sudah penuh agar muncul peringatan otomatis saat klien memilih tanggal di form booking.</p>
+        <p class="hint">Tandai tanggal penuh agar muncul peringatan di form booking.</p>
         <form class="card av-form" id="av-f" novalidate>
           <div class="av-row">
             <div>
@@ -156,8 +156,8 @@
               <input type="date" id="av-d" required>
             </div>
             <div>
-              <label for="av-n">Catatan (opsional, hanya untuk admin)</label>
-              <input type="text" id="av-n" maxlength="60" placeholder="Contoh: Ngaben Gianyar / Full booked">
+              <label for="av-n">Catatan internal (opsional)</label>
+              <input type="text" id="av-n" maxlength="60" placeholder="Mis. Ngaben Gianyar / Full booked">
             </div>
           </div>
           <button class="b b-pri b-lg" id="av-b" type="submit">Tandai tanggal penuh</button>
@@ -166,10 +166,10 @@
       </div>
 
       <div id="vm-pr" hidden>
-        <p class="hint">Ubah tarif atau pasang info promo langsung dari sini — perubahan langsung tampil di website utama.</p>
+        <p class="hint">Ubah tarif atau pasang banner promo; langsung tampil di web.</p>
         <div class="card pr-card">
-          <label for="pr-note">Banner promo / info umum (kosongkan jika tidak ada)</label>
-          <input type="text" id="pr-note" maxlength="180" placeholder="Contoh: Promo booking awal bulan — gratis highlight video">
+          <label for="pr-note">Banner promo (opsional)</label>
+          <input type="text" id="pr-note" maxlength="180" placeholder="Mis. Promo bulan ini, gratis cetak 10 foto">
         </div>
         <div class="card pr-card" id="pr-ed">
           <label for="pr-cat">Kategori paket</label>
