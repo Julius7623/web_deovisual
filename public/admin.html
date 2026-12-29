@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="/assets/theme.js?v=5"></script>
 <meta name="robots" content="noindex,nofollow">
-<title>Deo Visual Dashboard</title>
+<title>Deo Visual Studio</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1">
 <link rel="manifest" href="/admin.webmanifest?v=1">
@@ -13,36 +13,38 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Deo Admin">
-<link rel="stylesheet" href="/assets/admin.css?v=50">
-<script src="/assets/admin.js?v=28" defer></script>
-<script src="/assets/works.js?v=21" defer></script>
-<script src="/assets/manage.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/admin.css?v=51">
+<script src="/assets/admin.js?v=29" defer></script>
+<script src="/assets/works.js?v=22" defer></script>
+<script src="/assets/manage.js?v=3" defer></script>
 </head>
 <body>
 <svg class="hs" width="0" height="0" aria-hidden="true">
   <symbol id="brand-dv" viewBox="0 0 160 100"><path fill="currentColor" d="M 7.3 0 L 32.51 0 C 48.61 0 60.73 6.5 67.16 18.58 L 69.61 23.19 C 69.95 23.84 69.95 24.61 69.61 25.26 L 63.04 37.61 C 62.21 39.17 59.98 39.17 59.15 37.61 L 55.64 31.01 C 50.45 21.25 40.66 16 27.66 16 L 19.3 16 C 17.92 16 16.8 17.12 16.8 18.5 L 16.8 81.5 C 16.8 82.88 17.92 84 19.3 84 L 27.66 84 C 40.66 84 50.45 78.75 55.64 68.99 L 81.95 19.51 C 88.69 6.83 99.15 0 111.82 0 L 126.28 0 C 128.55 0 129.99 2.41 128.93 4.41 L 123.61 14.41 C 123.09 15.39 122.07 16 120.97 16 L 113.19 16 C 105.88 16 99.84 19.94 95.95 27.26 L 70.84 74.48 C 62.02 91.07 45.38 100 23.28 100 L 7.3 100 C 3.71 100 0.8 97.09 0.8 93.5 L 0.8 6.5 C 0.8 2.91 3.71 0 7.3 0 Z"/><path fill="currentColor" d="M 90.45 62.39 L 97.62 75.87 C 98.56 77.64 101.09 77.64 102.03 75.87 L 141.53 1.59 C 142.05 0.61 143.07 0 144.18 0 L 155.5 0 C 157.77 0 159.21 2.41 158.15 4.41 L 109.02 96.82 C 107.98 98.78 105.94 100 103.72 100 L 95.93 100 C 93.71 100 91.67 98.78 90.63 96.82 L 79.99 76.81 C 79.65 76.16 79.65 75.39 79.99 74.74 L 86.56 62.39 C 87.39 60.83 89.62 60.83 90.45 62.39 Z"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-6.5h-6v6.5H4.5A1.5 1.5 0 0 1 3 20v-9.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+  <symbol id="ic-msg" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 1 1 21 11.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h5.2a3 3 0 0 1 2.12.88l5.8 5.8a2.5 2.5 0 0 1 0 3.54l-5.9 5.9a2.5 2.5 0 0 1-3.54 0l-5.8-5.8A3 3 0 0 1 4 12.2V7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/></symbol>
   <symbol id="ic-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><ellipse cx="12" cy="12" rx="3.8" ry="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.55 9h16.9M3.55 15h16.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="ic-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
-  <symbol id="ic-msg" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 1 1 21 11.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
-  <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.3-2h5l1.3 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
-  <symbol id="ic-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.3-2h5l1.3 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+  <symbol id="ic-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="ic-ref" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8.5 12.5l2.3 2.3 4.7-5.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 8v5M12 16h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h5.2a3 3 0 0 1 2.12.88l5.8 5.8a2.5 2.5 0 0 1 0 3.54l-5.9 5.9a2.5 2.5 0 0 1-3.54 0l-5.8-5.8A3 3 0 0 1 4 12.2V7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/></symbol>
-  <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 1 0 4.2 4.2M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20l1-13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 1 0 4.2 4.2M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
-  <symbol id="ic-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
-  <symbol id="ic-sl" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+  <symbol id="ic-arr" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M12 20h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<header class="top">
+<header class="top" id="top">
   <div class="top-in">
     <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 160 100" aria-hidden="true"><use href="#brand-dv"/></svg><b>Deo Visual</b></a>
-    <span class="sub">Dashboard</span>
+    <span class="sub">Studio</span>
     <div class="top-act">
       <a class="ib" href="/" target="_blank" rel="noopener noreferrer" aria-label="Lihat website" title="Lihat website">
         <svg aria-hidden="true"><use href="#ic-web"/></svg>
@@ -65,14 +67,24 @@
   </div>
 </div>
 
-<main class="adm">
-  <noscript><p class="card">Halaman ini membutuhkan JavaScript. Aktifkan JavaScript di browser lalu muat ulang.</p></noscript>
+<noscript><main class="gate"><p class="card">Halaman ini membutuhkan JavaScript. Aktifkan JavaScript di browser lalu muat ulang.</p></main></noscript>
 
-  <section id="loading" class="card center" hidden><p class="mu">Memuat dashboard…</p></section>
+<section id="loading" class="gate" hidden>
+  <div class="card login center">
+    <span class="lg-badge"><svg class="brand-mark" viewBox="0 0 160 100" aria-hidden="true"><use href="#brand-dv"/></svg></span>
+    <p class="mu">Memuat workspace…</p>
+  </div>
+</section>
 
-  <section id="login" class="card login">
-    <h1>Masuk Dashboard</h1>
-    <p class="mu">Kelola karya dan ulasan.</p>
+<section id="login" class="gate">
+  <div class="card login">
+    <div class="lg-head">
+      <span class="lg-badge"><svg class="brand-mark" viewBox="0 0 160 100" aria-hidden="true"><use href="#brand-dv"/></svg></span>
+      <div>
+        <h1>Deo Visual Studio</h1>
+        <p class="mu">Masuk untuk kelola karya, ulasan, jadwal, dan harga.</p>
+      </div>
+    </div>
     <form id="lg" novalidate>
       <label for="tk">Kata sandi admin</label>
       <div class="pw" id="pwb">
@@ -87,122 +99,253 @@
       <summary>Lupa kata sandi?</summary>
       <p class="mu">Minta kata sandi ke pemilik web. Perhatikan huruf besar dan kecilnya.</p>
     </details>
-  </section>
+  </div>
+</section>
 
-  <section id="panel" hidden>
-    <div class="menu" role="tablist" aria-label="Menu dashboard">
-      <button type="button" class="tab on" id="mr" role="tab" aria-selected="true"><svg class="ic-s" aria-hidden="true"><use href="#ic-msg"/></svg><span>Ulasan</span></button>
-      <button type="button" class="tab" id="mw" role="tab" aria-selected="false"><svg class="ic-s" aria-hidden="true"><use href="#ic-grid"/></svg><span>Karya</span></button>
-      <button type="button" class="tab" id="mm" role="tab" aria-selected="false"><svg class="ic-s" aria-hidden="true"><use href="#ic-sl"/></svg><span>Kelola</span></button>
+<div id="panel" class="shell" hidden>
+  <aside class="side" aria-label="Navigasi workspace">
+    <div class="side-top">
+      <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 160 100" aria-hidden="true"><use href="#brand-dv"/></svg><b>Deo Visual</b></a>
+      <span class="side-tag">Studio</span>
     </div>
-
-    <div class="sel-bar" id="sel-bar" hidden role="region" aria-label="Aksi pilihan">
-      <div class="sel-in">
-        <span class="sel-cnt" id="sel-cnt">0 dipilih</span>
-        <div class="sel-acts" id="sel-acts"></div>
-      </div>
+    <nav class="side-nav" role="tablist" aria-label="Menu utama">
+      <button type="button" class="s-it on" data-tab="h" role="tab" aria-selected="true"><svg class="ic-n" aria-hidden="true"><use href="#ic-home"/></svg><span>Beranda</span></button>
+      <button type="button" class="s-it" data-tab="w" role="tab" aria-selected="false"><svg class="ic-n" aria-hidden="true"><use href="#ic-grid"/></svg><span>Karya</span><span class="nb" data-badge="w" hidden></span></button>
+      <button type="button" class="s-it" data-tab="r" role="tab" aria-selected="false"><svg class="ic-n" aria-hidden="true"><use href="#ic-msg"/></svg><span>Ulasan</span><span class="nb" data-badge="r" hidden></span></button>
+      <button type="button" class="s-it" data-tab="d" role="tab" aria-selected="false"><svg class="ic-n" aria-hidden="true"><use href="#ic-cal"/></svg><span>Jadwal</span><span class="nb" data-badge="d" hidden></span></button>
+      <button type="button" class="s-it" data-tab="m" role="tab" aria-selected="false"><svg class="ic-n" aria-hidden="true"><use href="#ic-tag"/></svg><span>Harga</span><span class="nb" data-badge="m" hidden></span></button>
+    </nav>
+    <div class="side-foot">
+      <a class="s-ut" href="/" target="_blank" rel="noopener noreferrer"><svg class="ic-s" aria-hidden="true"><use href="#ic-web"/></svg><span>Lihat website</span><svg class="ic-xs" aria-hidden="true"><use href="#ic-arr"/></svg></a>
+      <button type="button" class="s-ut" id="tt2">
+        <svg class="ic-s moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic-s sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span id="tt2-lab">Mode terang</span>
+      </button>
+      <button type="button" class="s-ut s-out" id="out2"><svg class="ic-s" aria-hidden="true"><use href="#ic-out"/></svg><span>Keluar</span></button>
     </div>
+  </aside>
 
-    <div id="vr">
-      <div class="head-row">
-        <h1 class="lt">Ulasan</h1>
-        <div class="head-act">
-          <button class="lnk" id="r-all" type="button" hidden>Pilih semua</button>
-          <button class="lnk" id="r-sel" type="button" hidden>Pilih</button>
-          <button class="lnk" id="r-copy" type="button" aria-label="Salin link minta ulasan" title="Salin pesan & link minta ulasan"><svg class="ic-s" aria-hidden="true"><use href="#ic-copy"/></svg><span>Link</span></button>
-          <button class="lnk" id="rf" type="button" aria-label="Perbarui ulasan" title="Perbarui"><svg class="ic-s" aria-hidden="true"><use href="#ic-ref"/></svg><span>Perbarui</span></button>
-        </div>
-      </div>
-      <div class="tabs" id="tabs" role="tablist" aria-label="Kelompok ulasan"></div>
-      <p class="hint" id="hint"></p>
-      <div class="list" id="list"></div>
-    </div>
-
-    <div id="vw" hidden>
-      <div class="head-row">
-        <h1 class="lt">Karya</h1>
-        <div class="head-act">
-          <button class="lnk" id="w-all" type="button" hidden>Pilih semua</button>
-          <button class="lnk" id="w-sel" type="button" hidden>Pilih</button>
-        </div>
-      </div>
-      <div class="add">
-        <label class="b b-pri b-lg pick"><svg class="ic-s" aria-hidden="true"><use href="#ic-cam"/></svg><span>Upload Foto</span><input type="file" id="wf" accept="image/*" multiple></label>
-        <button type="button" class="b b-sec b-lg" id="vo" aria-expanded="false" aria-controls="vp"><svg class="ic-s" aria-hidden="true"><use href="#ic-vid"/></svg><span>Upload Video</span></button>
-        <div class="card" id="vp" hidden>
-          <label for="vu">Link YouTube</label>
-          <input type="text" id="vu" inputmode="url" autocapitalize="off" placeholder="https://youtu.be/...">
-          <label for="vt">Nama video</label>
-          <input type="text" id="vt" maxlength="60" placeholder="Contoh: Cinematic Ngaben">
-          <label for="vc">Kategori</label>
-          <select id="vc"></select>
-          <button type="button" class="b b-pri b-lg" id="vb">Tambahkan video</button>
-        </div>
-      </div>
-      <div class="list" id="wq"></div>
-      <button type="button" class="b b-pri b-lg" id="wu" hidden></button>
-      <div class="w-tools" id="w-tools" hidden>
-        <p class="w-stat" id="w-stat"></p>
-        <div class="w-filt">
-          <input type="search" id="w-q" placeholder="Cari karya…" autocomplete="off">
-          <select id="w-cat" aria-label="Filter kategori karya"></select>
-        </div>
-      </div>
-      <div class="list" id="wl"></div>
-    </div>
-
-    <div id="vm" hidden>
-      <div class="head-row">
-        <h1 class="lt">Kelola</h1>
-      </div>
-      <div class="tabs tabs-2" id="mtabs" role="tablist" aria-label="Pengaturan studio">
-        <button type="button" class="tab on" id="mt-av" role="tab" aria-selected="true"><svg class="ic-s" aria-hidden="true"><use href="#ic-cal"/></svg><span>Jadwal</span></button>
-        <button type="button" class="tab" id="mt-pr" role="tab" aria-selected="false"><svg class="ic-s" aria-hidden="true"><use href="#ic-tag"/></svg><span>Harga &amp; Promo</span></button>
-      </div>
-
-      <div id="vm-av">
-        <p class="hint">Tandai tanggal penuh agar muncul peringatan di form booking.</p>
-        <form class="card av-form" id="av-f" novalidate>
-          <div class="av-row">
-            <div>
-              <label for="av-d">Tanggal penuh</label>
-              <input type="date" id="av-d" required>
-            </div>
-            <div>
-              <label for="av-n">Catatan internal (opsional)</label>
-              <input type="text" id="av-n" maxlength="60" placeholder="Mis. Ngaben Gianyar / Full booked">
-            </div>
+  <main class="work">
+    <div class="work-in">
+      <!-- 1. BERANDA (Studio Overview) -->
+      <section id="vh" class="vw">
+        <div class="pg-head">
+          <div>
+            <h1 class="lt" id="h-greet">Beranda</h1>
+            <p class="pg-sub" id="h-sub">Ringkasan studio Deo Visual hari ini.</p>
           </div>
-          <button class="b b-pri b-lg" id="av-b" type="submit">Tandai tanggal penuh</button>
-        </form>
-        <div class="list av-list" id="av-list"></div>
-      </div>
-
-      <div id="vm-pr" hidden>
-        <p class="hint">Ubah tarif atau pasang banner promo; langsung tampil di web.</p>
-        <div class="card pr-card">
-          <label for="pr-note">Banner promo (opsional)</label>
-          <input type="text" id="pr-note" maxlength="180" placeholder="Mis. Promo bulan ini, gratis cetak 10 foto">
-        </div>
-        <div class="card pr-card" id="pr-ed">
-          <label for="pr-cat">Kategori paket</label>
-          <select id="pr-cat"></select>
-          <div id="pr-fields"></div>
-          <div class="pr-acts">
-            <button type="button" class="b b-pri b-lg" id="pr-save">Simpan harga &amp; promo</button>
-            <button type="button" class="b b-sec" id="pr-reset" hidden>Reset ke default</button>
+          <div class="pg-act">
+            <button type="button" class="b b-pri" id="qa-up"><svg class="ic-s" aria-hidden="true"><use href="#ic-plus"/></svg><span>Upload Foto</span></button>
           </div>
         </div>
-      </div>
+
+        <div class="kpi-grid">
+          <button type="button" class="kpi" data-go="w">
+            <span class="kpi-top"><span>Karya</span><svg class="ic-s" aria-hidden="true"><use href="#ic-grid"/></svg></span>
+            <strong id="k-w">–</strong>
+            <small id="k-ws">Memuat…</small>
+          </button>
+          <button type="button" class="kpi" data-go="r">
+            <span class="kpi-top"><span>Ulasan</span><svg class="ic-s" aria-hidden="true"><use href="#ic-msg"/></svg></span>
+            <strong id="k-r">–</strong>
+            <small id="k-rs">Memuat…</small>
+          </button>
+          <button type="button" class="kpi" data-go="d">
+            <span class="kpi-top"><span>Jadwal Penuh</span><svg class="ic-s" aria-hidden="true"><use href="#ic-cal"/></svg></span>
+            <strong id="k-d">–</strong>
+            <small id="k-ds">Memuat…</small>
+          </button>
+          <button type="button" class="kpi" data-go="m">
+            <span class="kpi-top"><span>Harga &amp; Promo</span><svg class="ic-s" aria-hidden="true"><use href="#ic-tag"/></svg></span>
+            <strong id="k-m">–</strong>
+            <small id="k-ms">Memuat…</small>
+          </button>
+        </div>
+
+        <div class="ov-grid">
+          <div class="card ov-card">
+            <div class="ov-h">
+              <h2>Aksi cepat</h2>
+            </div>
+            <div class="qa-list">
+              <button type="button" class="qa-it" id="qa-photo">
+                <span class="qa-ic"><svg class="ic-s" aria-hidden="true"><use href="#ic-cam"/></svg></span>
+                <span class="qa-t"><b>Upload foto karya</b><small>Otomatis dikompres &amp; tampil di galeri</small></span>
+              </button>
+              <button type="button" class="qa-it" id="qa-copy">
+                <span class="qa-ic"><svg class="ic-s" aria-hidden="true"><use href="#ic-copy"/></svg></span>
+                <span class="qa-t"><b>Salin link minta ulasan</b><small>Kirim ke klien selesai acara lewat WA</small></span>
+              </button>
+              <button type="button" class="qa-it" data-go="d">
+                <span class="qa-ic"><svg class="ic-s" aria-hidden="true"><use href="#ic-cal"/></svg></span>
+                <span class="qa-t"><b>Tandai tanggal penuh</b><small>Cegah bentrok jadwal di form booking</small></span>
+              </button>
+              <button type="button" class="qa-it" data-go="m">
+                <span class="qa-ic"><svg class="ic-s" aria-hidden="true"><use href="#ic-tag"/></svg></span>
+                <span class="qa-t"><b>Ubah harga atau promo</b><small>Perbarui tarif &amp; banner info di web</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="ov-h">
+              <h2>Status &amp; jadwal terdekat</h2>
+            </div>
+            <div class="ov-body" id="ov-feed">
+              <p class="mu">Memuat ringkasan…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KARYA (Portfolio Manager) -->
+      <section id="vw" class="vw" hidden>
+        <div class="pg-head">
+          <div>
+            <h1 class="lt">Karya</h1>
+            <p class="pg-sub" id="w-stat">Kelola foto dan video portofolio.</p>
+          </div>
+          <div class="pg-act">
+            <button class="lnk" id="w-all" type="button" hidden>Pilih semua</button>
+            <button class="lnk" id="w-sel" type="button" hidden>Pilih</button>
+            <button type="button" class="b b-sec" id="vo" aria-expanded="false" aria-controls="vp"><svg class="ic-s" aria-hidden="true"><use href="#ic-vid"/></svg><span>Video</span></button>
+            <label class="b b-pri pick"><svg class="ic-s" aria-hidden="true"><use href="#ic-cam"/></svg><span>Upload Foto</span><input type="file" id="wf" accept="image/*" multiple></label>
+          </div>
+        </div>
+
+        <div class="card vp-card" id="vp" hidden>
+          <div class="vp-grid">
+            <div>
+              <label for="vu">Link YouTube</label>
+              <input type="text" id="vu" inputmode="url" autocapitalize="off" placeholder="https://youtu.be/...">
+            </div>
+            <div>
+              <label for="vt">Nama video</label>
+              <input type="text" id="vt" maxlength="60" placeholder="Contoh: Cinematic Ngaben">
+            </div>
+            <div>
+              <label for="vc">Kategori</label>
+              <select id="vc"></select>
+            </div>
+          </div>
+          <div class="vp-act">
+            <button type="button" class="b b-pri" id="vb">Tambahkan video</button>
+          </div>
+        </div>
+
+        <div class="wq-wrap" id="wq-wrap" hidden>
+          <div class="wq-bar">
+            <b id="wq-cnt">Siap diupload</b>
+            <button type="button" class="b b-pri" id="wu"></button>
+          </div>
+          <div class="wq-grid" id="wq"></div>
+        </div>
+
+        <div class="w-tools" id="w-tools" hidden>
+          <div class="w-filt">
+            <input type="search" id="w-q" placeholder="Cari judul karya…" autocomplete="off">
+            <select id="w-cat" aria-label="Filter kategori karya"></select>
+          </div>
+        </div>
+        <div class="list" id="wl"></div>
+      </section>
+
+      <!-- 3. ULASAN (Client Reviews Moderation) -->
+      <section id="vr" class="vw" hidden>
+        <div class="pg-head">
+          <div>
+            <h1 class="lt">Ulasan</h1>
+            <p class="pg-sub" id="hint">Kelola ulasan klien di website.</p>
+          </div>
+          <div class="pg-act">
+            <button class="lnk" id="r-all" type="button" hidden>Pilih semua</button>
+            <button class="lnk" id="r-sel" type="button" hidden>Pilih</button>
+            <button class="lnk" id="r-copy" type="button" aria-label="Salin link minta ulasan" title="Salin pesan & link minta ulasan"><svg class="ic-s" aria-hidden="true"><use href="#ic-copy"/></svg><span>Salin Link</span></button>
+            <button class="lnk" id="rf" type="button" aria-label="Perbarui ulasan" title="Perbarui"><svg class="ic-s" aria-hidden="true"><use href="#ic-ref"/></svg><span>Perbarui</span></button>
+          </div>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Kelompok ulasan"></div>
+        <div class="rev-grid" id="list"></div>
+      </section>
+
+      <!-- 4. JADWAL (Availability / Booked Dates) -->
+      <section id="vd" class="vw" hidden>
+        <div class="pg-head">
+          <div>
+            <h1 class="lt">Jadwal</h1>
+            <p class="pg-sub">Tandai tanggal penuh agar muncul peringatan otomatis di form booking.</p>
+          </div>
+        </div>
+        <div class="av-split">
+          <form class="card av-form" id="av-f" novalidate>
+            <h2>Tandai tanggal penuh</h2>
+            <label for="av-d">Tanggal</label>
+            <input type="date" id="av-d" required>
+            <label for="av-n">Catatan internal (opsional)</label>
+            <input type="text" id="av-n" maxlength="60" placeholder="Mis. Ngaben Gianyar / Full booked">
+            <button class="b b-pri b-lg" id="av-b" type="submit">Simpan tanggal penuh</button>
+          </form>
+          <div class="av-col">
+            <div class="list av-list" id="av-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HARGA & PROMO (Pricing Editor) -->
+      <section id="vm" class="vw" hidden>
+        <div class="pg-head">
+          <div>
+            <h1 class="lt">Harga &amp; Promo</h1>
+            <p class="pg-sub">Ubah tarif paket atau pasang banner promo; langsung tampil di website.</p>
+          </div>
+          <div class="pg-act">
+            <span class="dirty-pill" id="pr-dirty" hidden>Belum disimpan</span>
+            <button type="button" class="b b-sec" id="pr-reset" hidden>Reset default</button>
+            <button type="button" class="b b-pri" id="pr-save">Simpan perubahan</button>
+          </div>
+        </div>
+
+        <div class="card pr-promo">
+          <div class="pr-promo-h">
+            <label for="pr-note">Banner promo / info umum (opsional)</label>
+            <span class="st-pill ok" id="pr-promo-st" hidden>Aktif di web</span>
+          </div>
+          <input type="text" id="pr-note" maxlength="180" placeholder="Mis. Promo bulan ini — gratis cetak 10 foto">
+        </div>
+
+        <div class="pr-layout">
+          <nav class="pr-nav" id="pr-nav" aria-label="Pilih kategori paket"></nav>
+          <div class="card pr-card" id="pr-ed">
+            <div id="pr-fields"></div>
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
-</main>
+  </main>
+
+  <!-- Mobile Bottom Navigation (iOS HIG 5-Tab Bar) -->
+  <nav class="menu" role="tablist" aria-label="Menu dashboard">
+    <button type="button" class="tab on" data-tab="h" role="tab" aria-selected="true"><svg class="ic-m" aria-hidden="true"><use href="#ic-home"/></svg><span>Beranda</span></button>
+    <button type="button" class="tab" data-tab="w" role="tab" aria-selected="false"><svg class="ic-m" aria-hidden="true"><use href="#ic-grid"/></svg><span>Karya</span></button>
+    <button type="button" class="tab" data-tab="r" role="tab" aria-selected="false"><svg class="ic-m" aria-hidden="true"><use href="#ic-msg"/></svg><span>Ulasan</span><i class="m-dot" data-dot="r" hidden></i></button>
+    <button type="button" class="tab" data-tab="d" role="tab" aria-selected="false"><svg class="ic-m" aria-hidden="true"><use href="#ic-cal"/></svg><span>Jadwal</span></button>
+    <button type="button" class="tab" data-tab="m" role="tab" aria-selected="false"><svg class="ic-m" aria-hidden="true"><use href="#ic-tag"/></svg><span>Harga</span></button>
+  </nav>
+
+  <div class="sel-bar" id="sel-bar" hidden role="region" aria-label="Aksi pilihan">
+    <div class="sel-in">
+      <span class="sel-cnt" id="sel-cnt">0 dipilih</span>
+      <div class="sel-acts" id="sel-acts"></div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <dialog id="dlg" aria-labelledby="dt">
   <div class="dl">
-    <h2 id="dt">Hapus ulasan ini?</h2>
+    <h2 id="dt">Hapus item ini?</h2>
     <p id="dp" class="mu"></p>
     <div class="dl-b">
       <button class="b b-sec" id="dn" type="button">Batal</button>

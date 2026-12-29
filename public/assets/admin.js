@@ -1,17 +1,23 @@
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,o={},k=[])=>{const e=document.createElement(t);for(const a in o){if(a==='text')e.textContent=o[a];else if(a==='className')e.className=o[a];else e.setAttribute(a,o[a])}[].concat(k).forEach(c=>c&&e.append(c));return e};
 const ic=(id,cls='ic-s')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);s.append(u);return s};
-const KEY='adm';let tok='',cur='pending',firstTabPick=true;
+const KEY='adm';let tok='',cur='pending',firstTabPick=true,activeTab='h';
 const readTok=()=>{try{return localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||''}catch(_){return''}};
 const saveTok=(t,keep)=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);(keep?localStorage:sessionStorage).setItem(KEY,t)}catch(_){}};
 const clearTok=()=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch(_){}};
+
 /*API*/
 const call=async(p,o={})=>{try{const h={...(o.headers||{}),authorization:'Bearer '+tok};if(o.body&&!h['content-type'])h['content-type']='application/json';const r=await fetch(p,{cache:'no-store',...o,headers:h});let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok,status:r.status,data:d}}catch(_){return{ok:false,status:0,data:null}}};
 /*END API*/
+
 const STAT={
- pending:{lab:'Menunggu',badge:'Menunggu',cls:'wa',hint:'Ulasan baru, belum tampil di web.',empty:['Belum ada ulasan baru','Ulasan dari pengunjung akan muncul di sini.']},
- approved:{lab:'Tampil',badge:'Tampil di web',cls:'ok',hint:'Sedang tampil untuk pengunjung.',empty:['Belum ada ulasan tampil','Ulasan yang kamu setujui akan muncul di sini.']},
- hidden:{lab:'Tersembunyi',badge:'Disembunyikan',cls:'no',hint:'Tersimpan, tidak tampil di web.',empty:['Tidak ada yang disembunyikan','Ulasan yang disembunyikan masuk ke sini.']}};
+ pending:{lab:'Menunggu',hint:'Ulasan baru yang menunggu persetujuan.',empty:['Belum ada ulasan baru','Ulasan baru dari pengunjung akan muncul di sini.']},
+ approved:{lab:'Tampil',hint:'Ulasan aktif yang sedang tampil di website.',empty:['Belum ada ulasan tampil','Ulasan yang kamu setujui akan muncul di sini.']},
+ hidden:{lab:'Tersembunyi',hint:'Tersimpan di arsip, tidak tampil di website.',empty:['Tidak ada yang disembunyikan','Ulasan yang disembunyikan masuk ke sini.']}
+};
+const HR_ID=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BL_ID=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fmtDay=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return s;const d=new Date(+m[1],+m[2]-1,+m[3]);return `${HR_ID[d.getDay()]}, ${+m[3]} ${BL_ID[+m[2]-1]} ${m[1]}`};
 const tgl=t=>new Date(t*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const why=r=>r.status===429?'Terlalu banyak percobaan salah. Tunggu 15 menit.':r.status===401?'Kata sandi salah. Periksa lagi huruf besar dan kecilnya.':r.status===503?'Kata sandi admin belum diatur di Cloudflare. Hubungi pemilik web.':r.status===0?'Tidak bisa terhubung. Periksa internet kamu lalu coba lagi.':'Ada masalah di server. Coba lagi sebentar lagi.';
 
@@ -29,7 +35,14 @@ const setLoginErr=m=>{
  if(m){er.replaceChildren(ic('ic-alert','ic-s'),el('span',{text:m}));pw.classList.add('bad');shakeEl(pw)}
  else{er.replaceChildren();pw.classList.remove('bad')}
 };
-const view=v=>{$('#loading').hidden=v!=='loading';$('#login').hidden=v!=='login';$('#panel').hidden=v!=='panel';$('#out').hidden=v!=='panel'};
+const view=v=>{
+ $('#loading').hidden=v!=='loading';
+ $('#login').hidden=v!=='login';
+ $('#panel').hidden=v!=='panel';
+ $('#out').hidden=v!=='panel';
+ document.body.classList.toggle('in-app',v==='panel');
+};
+
 const selBar={
  open(count,actions,label){
   const bar=$('#sel-bar'),cnt=$('#sel-cnt'),box=$('#sel-acts'),menu=$('.menu'),pnl=$('#panel');
@@ -53,6 +66,143 @@ const selBar={
  }
 };
 
+// Navigasi terpadu (Sidebar Desktop + Tab Bar Mobile)
+const nav={
+ go(tab){
+  if(!['h','w','r','d','m'].includes(tab))return;
+  activeTab=tab;
+  exitRevSel();
+  dispatchEvent(new CustomEvent('adm:tab',{detail:tab}));
+  [['vh','h'],['vw','w'],['vr','r'],['vd','d'],['vm','m']].forEach(([id,k])=>{
+   const sec=$('#'+id);if(sec)sec.hidden=tab!==k;
+  });
+  $$('[data-tab]').forEach(b=>{
+   const on=b.dataset.tab===tab;
+   b.classList.toggle('on',on);
+   b.setAttribute('aria-selected',String(on));
+  });
+  if(tab==='r')load();
+  scrollTo({top:0,behavior:'instant'});
+ },
+ badge(tab,val,tone=''){
+  const b=$(`[data-badge="${tab}"]`);
+  if(b){
+   const show=val!==''&&val!=null&&val!==0&&val!=='0';
+   b.hidden=!show;
+   b.textContent=show?String(val):'';
+   b.className='nb'+(tone?' '+tone:'');
+  }
+  const d=$(`[data-dot="${tab}"]`);
+  if(d)d.hidden=tone!=='warn'||!val;
+ }
+};
+$$('[data-tab]').forEach(b=>{b.onclick=()=>nav.go(b.dataset.tab)});
+$$('[data-go]').forEach(b=>{b.onclick=()=>nav.go(b.dataset.go)});
+
+// Studio Overview (Beranda) — 100% real-time dari data D1
+const dashState={works:null,reviews:null,avail:null,pkg:null};
+const renderOverview=()=>{
+ const hr=new Date().getHours();
+ const greet=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
+ if($('#h-greet'))$('#h-greet').textContent=greet;
+
+ // 1. KPI Karya
+ if(dashState.works){
+  const ws=dashState.works,inAll=ws.filter(w=>w.inall!==0).length,vids=ws.filter(w=>w.video).length;
+  if($('#k-w'))$('#k-w').textContent=String(ws.length);
+  if($('#k-ws'))$('#k-ws').textContent=`${inAll} di Semua`+(vids?` \u00B7 ${vids} video`:'');
+  nav.badge('w',ws.length||'');
+ }
+ // 2. KPI Ulasan
+ if(dashState.reviews){
+  const {counts,items}=dashState.reviews;
+  if($('#k-r'))$('#k-r').textContent=String(counts.approved);
+  const krs=$('#k-rs');
+  if(krs){
+   if(counts.pending>0){krs.textContent=`${counts.pending} menunggu persetujuan`;krs.className='is-wa'}
+   else{krs.textContent='Semua ulasan terkelola';krs.className='is-ok'}
+  }
+  nav.badge('r',counts.pending>0?counts.pending:(counts.approved||''),counts.pending>0?'warn':'');
+ }
+ // 3. KPI Jadwal
+ if(dashState.avail){
+  const {items,today}=dashState.avail;
+  const up=items.filter(it=>!today||it.day>=today);
+  if($('#k-d'))$('#k-d').textContent=String(up.length);
+  if($('#k-ds'))$('#k-ds').textContent=up.length?fmtDay(up[0].day):'Semua tanggal tersedia';
+  nav.badge('d',up.length||'');
+ }
+ // 4. KPI Harga & Promo
+ if(dashState.pkg){
+  const {data,custom}=dashState.pkg;
+  const promo=(data&&data.note||'').trim(),cats=(data&&data.items&&data.items.length)||6;
+  if($('#k-m'))$('#k-m').textContent=promo?'Promo':`${cats} paket`;
+  const kms=$('#k-ms');
+  if(kms){
+   if(promo){kms.textContent=promo;kms.className='is-ok'}
+   else{kms.textContent=custom?'Tarif kustom aktif':'Tarif bawaan aktif';kms.className=''}
+  }
+  nav.badge('m',promo?'Promo':'',promo?'ok':'');
+ }
+
+ // Feed Status & Jadwal Terdekat
+ const feed=$('#ov-feed');if(!feed)return;
+ const nodes=[];
+ if(dashState.reviews){
+  const {counts,items}=dashState.reviews;
+  if(counts.pending>0){
+   const goBtn=el('button',{type:'button',className:'b b-pri',text:'Tinjau sekarang'});
+   goBtn.onclick=()=>{cur='pending';firstTabPick=false;nav.go('r')};
+   nodes.push(el('div',{className:'ov-alert'},[
+    el('div',{},[el('b',{text:`${counts.pending} ulasan baru menunggu`}),el('small',{text:'Setujui agar tampil di halaman utama.'})]),
+    goBtn
+   ]));
+  }else{
+   nodes.push(el('div',{className:'ov-ok'},[ic('ic-check','ic-s'),el('span',{text:'Tidak ada ulasan yang menunggu moderasi.'})]));
+  }
+  const sample=items&&items[0];
+  if(sample&&counts.pending===0){
+   nodes.push(el('p',{className:'ov-sec-h',text:'Ulasan terbaru'}));
+   nodes.push(el('div',{className:'ov-quote'},[
+    el('p',{text:'\u201C'+sample.text+'\u201D'}),
+    el('small',{text:`\u2605 ${sample.rating} \u00B7 ${sample.name}`})
+   ]));
+  }
+ }
+ if(dashState.avail){
+  const {items,today}=dashState.avail;
+  const up=items.filter(it=>!today||it.day>=today).slice(0,3);
+  nodes.push(el('p',{className:'ov-sec-h',text:'Jadwal penuh terdekat'}));
+  if(up.length){
+   up.forEach(it=>nodes.push(el('div',{className:'ov-row'},[el('b',{text:fmtDay(it.day)}),el('small',{text:it.note||'Penuh'})])));
+  }else{
+   nodes.push(el('div',{className:'ov-row'},[el('span',{className:'mu',text:'Belum ada tanggal penuh — semua jadwal terbuka.'})]));
+  }
+ }
+ if(nodes.length)feed.replaceChildren(...nodes);
+};
+const dash={set(k,v){dashState[k]=v;renderOverview()}};
+
+const copyReviewLink=async(btn,defTxt)=>{
+ const link=location.origin+'/#ulasan';
+ const msg=`Halo! Terima kasih sudah mempercayakan dokumentasi ke Deo Visual. Kalau berkenan, boleh bantu tulis ulasan singkat di sini ya:\n${link}`;
+ try{
+  await navigator.clipboard.writeText(msg);
+  if(btn&&defTxt){
+   btn.replaceChildren(ic('ic-check','ic-s'),el('span',{text:'Disalin'}));
+   setTimeout(()=>btn.replaceChildren(ic('ic-copy','ic-s'),el('span',{text:defTxt})),1800);
+  }
+  toast('Pesan & link minta ulasan disalin');
+ }catch(_){toast('Gagal menyalin link.','err')}
+};
+
+$('#r-copy').onclick=()=>copyReviewLink($('#r-copy'),'Salin Link');
+$('#qa-copy').onclick=()=>copyReviewLink();
+const triggerPhotoUpload=()=>{nav.go('w');$('#wf')?.click()};
+$('#qa-up').onclick=triggerPhotoUpload;
+$('#qa-photo').onclick=triggerPhotoUpload;
+
+// ---------- Ulasan (Moderasi & Multi-Select) ----------
 let revSelMode=false,revBusy=false,revItems=[];
 const revSelected=new Set();
 const syncRevHeader=()=>{
@@ -101,7 +251,6 @@ $('#r-all').onclick=()=>{
  if(!allPicked)revItems.forEach(it=>revSelected.add(it.id));
  syncRevHeader();syncRevCards();syncRevBar();
 };
-addEventListener('adm:tab',()=>exitRevSel());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&revSelMode&&!revBusy&&!$('#dlg').open&&!$('#cat-dlg').open)exitRevSel()});
 
 async function bulkRevStatus(ids,status){
@@ -132,7 +281,16 @@ async function bulkRevDelete(ids){
  if(ok){toast(`${ok} ulasan dihapus.`);lastDrawSig='';await load()}
 }
 
-const logout=m=>{exitRevSel();selBar.close();clearTok();tok='';cur='pending';firstTabPick=true;lastDrawSig='';revItems=[];syncRevHeader();view('login');setLoginErr(m||'');const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');document.title='Deo Visual Dashboard';dispatchEvent(new Event('adm:logout'))};
+const logout=m=>{
+ exitRevSel();selBar.close();clearTok();tok='';cur='pending';firstTabPick=true;lastDrawSig='';revItems=[];
+ dashState.works=dashState.reviews=dashState.avail=dashState.pkg=null;
+ ['w','r','d','m'].forEach(k=>nav.badge(k,''));
+ syncRevHeader();view('login');setLoginErr(m||'');
+ const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');
+ document.title='Deo Visual Studio';
+ dispatchEvent(new Event('adm:logout'));
+ nav.go('h');
+};
 
 let lastDrawSig='';
 function draw(d){
@@ -153,9 +311,10 @@ function draw(d){
   b.setAttribute('aria-selected',String(on));
   b.lastChild.textContent=String(c[k]);
  });
- document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Dashboard';
+ document.title=(c.pending?'('+c.pending+') ':'')+'Deo Visual Studio';
  $('#hint').textContent=STAT[cur].hint;
  revItems=d.items||[];
+ dash.set('reviews',{counts:c,items:revItems});
  const validIds=new Set(revItems.map(i=>i.id));
  [...revSelected].forEach(id=>{if(!validIds.has(id))revSelected.delete(id)});
  if(!revItems.length&&revSelMode)exitRevSel();
@@ -165,7 +324,8 @@ function draw(d){
  const ls=$('#list');ls.replaceChildren();
  if(!revItems.length){const [a,b]=STAT[cur].empty;ls.append(el('div',{className:'empty'},[el('b',{text:a}),el('p',{text:b})]));syncRevHeader();return}
  revItems.forEach(it=>ls.append(card(it)));
- syncRevHeader();syncRevCards();if(revSelMode)syncRevBar()}
+ syncRevHeader();syncRevCards();if(revSelMode)syncRevBar();
+}
 
 function card(it){
  const acts=el('div',{className:'acts'});
@@ -191,7 +351,8 @@ function card(it){
  const toggle=()=>{if(!revSelMode||revBusy)return;if(revSelected.has(it.id))revSelected.delete(it.id);else revSelected.add(it.id);syncRevHeader();syncRevCards();syncRevBar()};
  art.onclick=e=>{if(!revSelMode)return;e.preventDefault();toggle()};
  art.onkeydown=e=>{if(revSelMode&&(e.key===' '||e.key==='Enter')){e.preventDefault();toggle()}};
- return art}
+ return art;
+}
 
 async function set(it,status,msg){const r=await call('/api/admin/reviews/'+it.id,{method:'PATCH',body:JSON.stringify({status})});if(r.ok){toast(msg);const l=await load();return l.ok}if(r.status===401){logout(why(r));return true}toast((r.data&&r.data.message)||'Gagal menyimpan. Coba lagi.','err');return false}
 const ask=(head,msg,yes,danger)=>new Promise(res=>{const dlg=$('#dlg');if(!dlg.showModal){res(confirm(head+' '+msg));return}
@@ -215,32 +376,28 @@ async function load(){
  return r;
 }
 
+const enterWorkspace=()=>{view('panel');renderOverview();dispatchEvent(new Event('adm:ready'))};
+
 $('#tk').addEventListener('input',()=>{if($('#pwb').classList.contains('bad'))setLoginErr('')});
 $('#eye').onclick=()=>{const i=$('#tk'),s=i.type==='password';i.type=s?'text':'password';$('#eye').textContent=s?'Sembunyikan':'Tampilkan';$('#eye').setAttribute('aria-pressed',s)};
 $('#lg').onsubmit=async e=>{e.preventDefault();const v=$('#tk').value.trim(),b=$('#lgb');setLoginErr('');
  if(!v){setLoginErr('Isi kata sandi dulu.');$('#tk').focus();return}
  tok=v;b.disabled=true;b.textContent='Memeriksa\u2026';const r=await load();b.disabled=false;b.textContent='Masuk';
- if(r.ok){saveTok(tok,$('#rm').checked);const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');view('panel');toast('Berhasil masuk ke dashboard')}else{tok='';setLoginErr(why(r))}};
-$('#out').onclick=async()=>{if(await ask('Keluar dari Dashboard?','Kamu perlu kata sandi untuk masuk lagi.','Ya, keluar')){logout('');toast('Sudah keluar dari dashboard')}};
-$('#r-copy').onclick=async()=>{
- const link=location.origin+'/#ulasan';
- const msg=`Halo! Terima kasih sudah mempercayakan dokumentasi ke Deo Visual. Kalau berkenan, boleh bantu tulis ulasan singkat di sini ya:\n${link}`;
- const b=$('#r-copy');
- try{
-  await navigator.clipboard.writeText(msg);
-  b.replaceChildren(ic('ic-check','ic-s'),el('span',{text:'Disalin'}));
-  toast('Pesan & link minta ulasan disalin');
-  setTimeout(()=>b.replaceChildren(ic('ic-copy','ic-s'),el('span',{text:'Link'})),1800);
- }catch(_){toast('Gagal menyalin link.','err')}
-};
+ if(r.ok){saveTok(tok,$('#rm').checked);const tk=$('#tk'),ey=$('#eye');tk.value='';tk.type='password';ey.textContent='Tampilkan';ey.setAttribute('aria-pressed','false');enterWorkspace();toast('Selamat datang di Deo Visual Studio')}else{tok='';setLoginErr(why(r))}};
+const doLogout=async()=>{if(await ask('Keluar dari Studio?','Kamu perlu kata sandi untuk masuk lagi.','Ya, keluar')){logout('');toast('Sudah keluar dari dashboard')}};
+$('#out').onclick=doLogout;
+$('#out2').onclick=doLogout;
 $('#rf').onclick=async()=>{const b=$('#rf'),sp=b.querySelector('span');b.disabled=true;b.classList.add('spin');if(sp)sp.textContent='Memperbarui\u2026';const r=await load();b.disabled=false;b.classList.remove('spin');if(sp)sp.textContent='Perbarui';if(r.ok)toast('Daftar ulasan diperbarui');else if(r.status===401)logout(why(r));else toast(why(r),'err')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!$('#vr').hidden&&Date.now()-lastLoad>30000)load().then(r=>{if(r&&r.status===401)logout(why(r))})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&Date.now()-lastLoad>30000)load().then(r=>{if(r&&r.status===401)logout(why(r))})});
 
-// tema sinkron 1-frame (identik 1:1 dengan website utama, bebas desync Safari status/URL bar)
-const root=document.documentElement,tbtn=$('#tt');
+// Tema sinkron 1-frame (identik 1:1 dengan website utama, bebas desync Safari status/URL bar)
+const root=document.documentElement,tbtn=$('#tt'),tbtn2=$('#tt2');
 const syncTheme=()=>{
  const light=root.dataset.theme==='light';
- if(tbtn){const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
+ const lab=light?'Ganti ke mode gelap':'Ganti ke mode terang';
+ if(tbtn){tbtn.setAttribute('aria-label',lab);tbtn.title=lab}
+ if(tbtn2){tbtn2.setAttribute('aria-label',lab);tbtn2.title=lab}
+ if($('#tt2-lab'))$('#tt2-lab').textContent=light?'Mode gelap':'Mode terang';
 };syncTheme();
 let txRaf=0,txRaf2=0;
 const setTheme=(t,save,pop)=>{
@@ -255,15 +412,17 @@ const setTheme=(t,save,pop)=>{
  txRaf=requestAnimationFrame(()=>{txRaf2=requestAnimationFrame(()=>{txRaf=txRaf2=0;root.classList.remove('no-tx')})});
 };
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('theme')}catch(_){}if(!t)setTheme(e.matches?'light':'dark',false,false)});
-if(tbtn)tbtn.onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true,true);
+const toggleTheme=()=>setTheme(root.dataset.theme==='light'?'dark':'light',true,true);
+if(tbtn)tbtn.onclick=toggleTheme;
+if(tbtn2)tbtn2.onclick=toggleTheme;
 addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark')&&root.dataset.theme!==e.newValue)setTheme(e.newValue,false,false)});
 
-// fade tepi atas header saat halaman di-scroll (selaras dengan website utama)
-const topEl=$('.top');let scrTick=0;
+// Fade tepi atas header mobile saat scroll
+const topEl=$('#top');let scrTick=0;
 const onTopScr=()=>{scrTick=0;if(topEl)topEl.classList.toggle('s',scrollY>8)};
 addEventListener('scroll',()=>{if(!scrTick){scrTick=1;requestAnimationFrame(onTopScr)}},{passive:true});onTopScr();
 
-// status offline ramah di dashboard + registrasi SW (API admin tetap network-only)
+// Status offline ramah + registrasi SW (API admin tetap network-only)
 if('serviceWorker' in navigator){
  addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})});
 }
@@ -278,4 +437,4 @@ addEventListener('online',()=>syncNet(true));
 addEventListener('offline',()=>syncNet(false));
 
 tok=readTok();
-if(tok){view('loading');load().then(r=>{if(r.ok)view('panel');else{clearTok();tok='';view('login');setLoginErr(r.status===401?'Silakan masuk lagi.':why(r))}})}else view('login');
+if(tok){view('loading');load().then(r=>{if(r.ok)enterWorkspace();else{clearTok();tok='';view('login');setLoginErr(r.status===401?'Silakan masuk lagi.':why(r))}})}else view('login');

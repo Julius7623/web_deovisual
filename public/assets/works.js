@@ -30,7 +30,13 @@ const shrink=async(file,side,limit,quality)=>{
 const field=(text,node)=>el('label',{text},[node]);
 const nameBox=v=>{const i=el('input',{type:'text',maxlength:'60',placeholder:'Contoh: Wisuda Ayu'});i.value=v||'';i.addEventListener('input',()=>i.classList.remove('bad'));return i};
 const catBox=v=>{const c=el('select',{},[...new Set([...CATS,v||CATS[0]])].map(c=>el('option',{text:c})));c.value=v||CATS[0];return c};
-const paint=()=>{const q=$('#wq');q.replaceChildren(...queue.map(it=>it.node));$('#wu').hidden=!queue.length;$('#wu').textContent='Upload '+queue.length+' foto ke web'};
+const paint=()=>{
+ const q=$('#wq'),wrap=$('#wq-wrap'),cnt=$('#wq-cnt');
+ q.replaceChildren(...queue.map(it=>it.node));
+ if(wrap)wrap.hidden=!queue.length;
+ if(cnt)cnt.textContent=`Siap diupload (${queue.length} foto)`;
+ $('#wu').textContent='Upload '+queue.length+' foto';
+};
 $('#vc').append(...CATS.map(c=>el('option',{text:c})));
 $('#vu').addEventListener('input',()=>$('#vu').classList.remove('bad'));
 $('#vt').addEventListener('input',()=>$('#vt').classList.remove('bad'));
@@ -41,7 +47,11 @@ $('#vb').onclick=async()=>{const u=$('#vu'),t=$('#vt'),b=$('#vb');
  const r=await fetch('/api/admin/works',{method:'POST',headers:auth(),body:d}).catch(()=>null),x=r&&await r.json().catch(()=>null);
  b.disabled=false;b.textContent='Tambahkan video';
  if(r&&r.status===401){logout(why(r));return}
- if(!r||!r.ok){toast((x&&x.message)||'Gagal. Cek internet lalu coba lagi.','err');return}u.value=t.value='';toast('Video sudah tampil di web.');list()};
+ if(!r||!r.ok){toast((x&&x.message)||'Gagal. Cek internet lalu coba lagi.','err');return}
+ u.value=t.value='';$('#vp').hidden=true;$('#vo').setAttribute('aria-expanded','false');
+ const sp=$('#vo span');if(sp)sp.textContent='Video';
+ toast('Video sudah tampil di web.');list(true);
+};
 $('#wf').onchange=async e=>{const files=[...e.target.files];e.target.value='';
  if(!files.length)return;
  if(busy){toast('Tunggu upload selesai dulu.','err');return}
@@ -51,17 +61,18 @@ $('#wf').onchange=async e=>{const files=[...e.target.files];e.target.value='';
   if(f.size>25*1024*1024){toast('File "'+f.name+'" terlalu besar (maks 25 MB).','err');continue}
   try{const t=await shrink(f,720,120000,76),full=await shrink(f,1600,380000,80);
   const title=nameBox(),cat=catBox(),it={title,cat,full:full.blob,thumb:t.blob};t.canvas.className='prev';
-  const rm=el('button',{type:'button',className:'b b-del'},[ic('ic-trash','ic-s'),el('span',{text:'Batalkan foto ini'})]);rm.onclick=()=>{queue=queue.filter(x=>x!==it);paint()};
+  const rm=el('button',{type:'button',className:'b b-del'},[ic('ic-trash','ic-s'),el('span',{text:'Batalkan'})]);rm.onclick=()=>{queue=queue.filter(x=>x!==it);paint()};
   it.node=el('article',{className:'rc'},[t.canvas,field('Nama foto',title),field('Masuk ke kategori',cat),rm]);queue.push(it);paint()}
   catch(_){toast('Foto "'+f.name+'" tidak bisa dibuka. Coba format JPG.','err')}}
  if(pickLab)pickLab.textContent=prevTxt};
 $('#wu').onclick=async()=>{if(busy)return;const empty=queue.find(i=>!i.title.value.trim());if(empty){markBad(empty.title);toast('Isi nama foto dulu.','err');return}
  busy=true;const btn=$('#wu');btn.disabled=true;let ok=0;const total=queue.length;
- for(const it of [...queue]){btn.textContent=`Mengupload ${ok+1}/${total}… jangan tutup halaman`;const d=new FormData();d.append('title',it.title.value.trim());d.append('category',it.cat.value);d.append('full',it.full,'f.webp');d.append('thumb',it.thumb,'t.webp');
+ for(const it of [...queue]){btn.textContent=`Mengupload ${ok+1}/${total}…`;const d=new FormData();d.append('title',it.title.value.trim());d.append('category',it.cat.value);d.append('full',it.full,'f.webp');d.append('thumb',it.thumb,'t.webp');
   const r=await fetch('/api/admin/works',{method:'POST',headers:auth(),body:d}).catch(()=>null),x=r&&await r.json().catch(()=>null);
   if(r&&r.status===401){busy=false;btn.disabled=false;paint();logout(why(r));return}
   if(!r||!r.ok){toast((x&&x.message)||'Gagal upload. Cek internet lalu coba lagi.','err');break}queue=queue.filter(x=>x!==it);ok++}
- busy=false;btn.disabled=false;paint();if(ok){toast(ok+' foto sudah tampil di web.');list()}};
+ busy=false;btn.disabled=false;paint();if(ok){toast(ok+' foto sudah tampil di web.');list(true)}};
+
 let lastWorkSig='',workItems=[],wSelMode=false,wBulkBusy=false,listSeq=0,wQuery='',wCatFilter='';
 const wSelected=new Set();
 const visibleWorkItems=()=>{
@@ -189,6 +200,7 @@ const renderWorkList=()=>{
  const box=$('#wl'),tools=$('#w-tools'),stat=$('#w-stat'),catSelEl=$('#w-cat');
  if(!workItems.length){
   if(tools)tools.hidden=true;
+  if(stat)stat.textContent='Belum ada foto atau video portofolio.';
   box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Belum ada karya'}),el('p',{text:'Foto dan video yang kamu upload muncul di sini.'})]));
   syncWorkHeader();return;
  }
@@ -249,6 +261,7 @@ const list=async(force=false)=>{const box=$('#wl'),seq=++listSeq;
  if(!r.ok){lastWorkSig='';workItems=[];if($('#w-tools'))$('#w-tools').hidden=true;syncWorkHeader();const rt=el('button',{type:'button',className:'b b-sec',text:'Coba lagi'});rt.onclick=()=>list(true);box.replaceChildren(el('div',{className:'empty'},[el('b',{text:'Gagal memuat karya'}),el('p',{text:'Periksa internet kamu lalu coba lagi.'}),rt]));return}
  const items=(r.data&&r.data.items)||[];
  workItems=items;
+ dash.set('works',items);
  const valid=new Set(items.map(w=>w.id));
  [...wSelected].forEach(id=>{if(!valid.has(id))wSelected.delete(id)});
  if(!items.length&&wSelMode)exitWorkSel();
@@ -256,9 +269,10 @@ const list=async(force=false)=>{const box=$('#wl'),seq=++listSeq;
  if(!force&&sig===lastWorkSig&&box.querySelector('.zone')){syncWorkHeader();syncWorkRows();if(wSelMode)syncWorkBar();return}
  lastWorkSig=sig;
  renderWorkList()};
+
 let saving=Promise.resolve();
 const state=()=>{const rows=[...$('#wl').querySelectorAll('.wi')];return JSON.stringify({order:rows.map(r=>+r.dataset.id),all:rows.filter(r=>r.parentNode.dataset.all).map(r=>+r.dataset.id)})};
-const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok){lastWorkSig='';const p=JSON.parse(body),allSet=new Set(p.all);workItems.forEach(w=>{w.inall=allSet.has(w.id)?1:0});toast('Urutan disimpan.')}else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list(true)}})};
+const save=()=>{const body=state();saving=saving.then(async()=>{const x=await call('/api/admin/works',{method:'PATCH',body});if(x.status===401){logout(why(x));return}if(x.ok){lastWorkSig='';const p=JSON.parse(body),allSet=new Set(p.all);workItems.forEach(w=>{w.inall=allSet.has(w.id)?1:0});dash.set('works',workItems);toast('Urutan disimpan.')}else{toast((x.data&&x.data.message)||'Gagal menyimpan urutan.','err');list(true)}})};
 function drag(e,r,grip){if(e.button)return;e.preventDefault();const before=state(),off=e.clientY-r.getBoundingClientRect().top,id=e.pointerId;let y=e.clientY,raf;r.classList.add('drag');
  try{grip.setPointerCapture(id)}catch(_){}
  const place=()=>{r.style.transform='';const zones=[...$('#wl').querySelectorAll('.zone')];if(zones.length<2)return;const z=y<zones[1].previousElementSibling.previousElementSibling.getBoundingClientRect().top?zones[0]:zones[1];
@@ -270,22 +284,9 @@ function drag(e,r,grip){if(e.button)return;e.preventDefault();const before=state
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 function key(e,r,grip){const up=e.key==='ArrowUp';if(!up&&e.key!=='ArrowDown')return;e.preventDefault();const zones=[...$('#wl').querySelectorAll('.zone')],z=r.parentNode,sib=up?r.previousElementSibling:r.nextElementSibling;
  if(sib)z.insertBefore(r,up?sib:sib.nextSibling);else if(up&&z===zones[1])zones[0].append(r);else if(!up&&z===zones[0])zones[1].prepend(r);else return;grip.focus();save()}
-$('#vo').onclick=()=>{const p=$('#vp'),sp=$('#vo span');p.hidden=!p.hidden;$('#vo').setAttribute('aria-expanded',String(!p.hidden));if(sp)sp.textContent=p.hidden?'Upload Video':'Tutup Video'};
-const showTab=tab=>{
- exitWorkSel();
- dispatchEvent(new CustomEvent('adm:tab',{detail:tab}));
- $('#vr').hidden=tab!=='r';
- $('#vw').hidden=tab!=='w';
- $('#vm').hidden=tab!=='m';
- [['mr','r'],['mw','w'],['mm','m']].forEach(([id,k])=>{
-  const b=$('#'+id);if(!b)return;
-  b.className='tab'+(tab===k?' on':'');
-  b.setAttribute('aria-selected',String(tab===k));
- });
- if(tab==='w')list();
-};
-$('#mr').onclick=()=>showTab('r');
-$('#mw').onclick=()=>showTab('w');
-$('#mm').onclick=()=>showTab('m');
-addEventListener('adm:logout',()=>{exitWorkSel();lastWorkSig='';workItems=[];wQuery='';wCatFilter='';if($('#w-q'))$('#w-q').value='';if($('#w-tools'))$('#w-tools').hidden=true;syncWorkHeader();queue=[];paint();$('#wl').replaceChildren();const p=$('#vp'),sp=$('#vo span');p.hidden=true;$('#vo').setAttribute('aria-expanded','false');if(sp)sp.textContent='Upload Video';$('#vu').value=$('#vt').value='';$('#vu').classList.remove('bad');$('#vt').classList.remove('bad');showTab('r')});
+
+$('#vo').onclick=()=>{const p=$('#vp'),sp=$('#vo span');p.hidden=!p.hidden;$('#vo').setAttribute('aria-expanded',String(!p.hidden));if(sp)sp.textContent=p.hidden?'Video':'Tutup'};
+addEventListener('adm:ready',()=>list());
+addEventListener('adm:tab',e=>{exitWorkSel();if(e.detail==='w')list()});
+addEventListener('adm:logout',()=>{exitWorkSel();lastWorkSig='';workItems=[];wQuery='';wCatFilter='';if($('#w-q'))$('#w-q').value='';if($('#w-tools'))$('#w-tools').hidden=true;syncWorkHeader();queue=[];paint();$('#wl').replaceChildren();const p=$('#vp'),sp=$('#vo span');p.hidden=true;$('#vo').setAttribute('aria-expanded','false');if(sp)sp.textContent='Video';$('#vu').value=$('#vt').value='';$('#vu').classList.remove('bad');$('#vt').classList.remove('bad')});
 })();
