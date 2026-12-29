@@ -263,5 +263,19 @@ const topEl=$('.top');let scrTick=0;
 const onTopScr=()=>{scrTick=0;if(topEl)topEl.classList.toggle('s',scrollY>8)};
 addEventListener('scroll',()=>{if(!scrTick){scrTick=1;requestAnimationFrame(onTopScr)}},{passive:true});onTopScr();
 
+// status offline ramah di dashboard + registrasi SW (API admin tetap network-only)
+if('serviceWorker' in navigator){
+ addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})});
+}
+const netBar=$('#net-bar');
+const syncNet=notify=>{
+ const off=!navigator.onLine;
+ if(netBar)netBar.hidden=!off;
+ if(notify&&!off)toast('Kembali online');
+};
+syncNet(false);
+addEventListener('online',()=>syncNet(true));
+addEventListener('offline',()=>syncNet(false));
+
 tok=readTok();
 if(tok){view('loading');load().then(r=>{if(r.ok)view('panel');else{clearTok();tok='';view('login');setLoginErr(r.status===401?'Silakan masuk lagi.':why(r))}})}else view('login');

@@ -8,8 +8,13 @@
 <title>Deo Visual Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="/assets/admin.css?v=49">
-<script src="/assets/admin.js?v=27" defer></script>
+<link rel="manifest" href="/admin.webmanifest?v=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Deo Admin">
+<link rel="stylesheet" href="/assets/admin.css?v=50">
+<script src="/assets/admin.js?v=28" defer></script>
 <script src="/assets/works.js?v=21" defer></script>
 <script src="/assets/manage.js?v=2" defer></script>
 </head>
@@ -31,6 +36,7 @@
   <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
   <symbol id="ic-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="ic-sl" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+  <symbol id="ic-wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M12 20h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="top">
@@ -51,6 +57,13 @@
     </div>
   </div>
 </header>
+
+<div class="net-bar" id="net-bar" role="status" aria-live="polite" hidden>
+  <div class="net-in">
+    <svg class="ic-s" aria-hidden="true"><use href="#ic-wifi-off"/></svg>
+    <span>Sedang offline — sambungkan internet untuk mengelola data.</span>
+  </div>
+</div>
 
 <main class="adm">
   <noscript><p class="card">Halaman ini membutuhkan JavaScript. Aktifkan JavaScript di browser lalu muat ulang.</p></noscript>

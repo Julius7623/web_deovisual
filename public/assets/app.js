@@ -57,7 +57,17 @@ const I18N={
   langAria:'Switch language to English',langTitle:'Ganti bahasa ke English',
   themeToLight:'Ganti ke mode terang',themeToDark:'Ganti ke mode gelap',
   prevWork:'Karya sebelumnya',nextWork:'Karya berikutnya',closePrev:'Tutup pratinjau',
-  clearDate:'Hapus tanggal',clearPkg:'Hapus paket dipilih',starOf:' dari 5 bintang'
+  clearDate:'Hapus tanggal',clearPkg:'Hapus paket dipilih',starOf:' dari 5 bintang',
+  offlineBar:'Mode offline — menampilkan konten tersimpan. Pengiriman ulasan & WhatsApp butuh internet.',
+  backOnline:'Kembali online',
+  offlineWaCopied:'Sedang offline — pesan booking disalin, kirim di WhatsApp saat online.',
+  offlineWaNoCopy:'Sedang offline. Sambungkan internet untuk membuka WhatsApp.',
+  offlineRev:'Sedang offline. Sambungkan internet untuk mengirim ulasan.',
+  offlineVid:'Video YouTube membutuhkan koneksi internet.',
+  pwaBtn:'Pasang Aplikasi',pwaTitle:'Pasang Deo Visual',
+  pwaSub:'Buka langsung dari layar utama seperti aplikasi, tetap rapi walau offline.',
+  pwaSteps:['Ketuk ikon Bagikan (kotak panah ke atas) di Safari \u2014 jika dibuka dari WA/IG, pilih Buka di Safari dulu.','Pilih "Tambahkan ke Layar Utama" (Add to Home Screen).','Ketuk "Tambah" di pojok kanan atas.'],
+  pwaOk:'Mengerti',pwaInstalled:'Deo Visual terpasang di layar utama'
  },
  en:{
   skip:'Skip to content',navKarya:'Portfolio',navUlasan:'Reviews',navHarga:'Pricing',navBooking:'Booking',
@@ -101,7 +111,17 @@ const I18N={
   langAria:'Ganti bahasa ke Bahasa Indonesia',langTitle:'Switch language to Bahasa Indonesia',
   themeToLight:'Switch to light mode',themeToDark:'Switch to dark mode',
   prevWork:'Previous work',nextWork:'Next work',closePrev:'Close preview',
-  clearDate:'Clear date',clearPkg:'Remove selected package',starOf:' of 5 stars'
+  clearDate:'Clear date',clearPkg:'Remove selected package',starOf:' of 5 stars',
+  offlineBar:'Offline mode — viewing saved content. Sending reviews & WhatsApp needs internet.',
+  backOnline:'Back online',
+  offlineWaCopied:'Offline mode — booking message copied. Send it on WhatsApp once online.',
+  offlineWaNoCopy:'You are offline. Connect to the internet to open WhatsApp.',
+  offlineRev:'You are offline. Connect to the internet to submit your review.',
+  offlineVid:'YouTube videos require an internet connection.',
+  pwaBtn:'Install App',pwaTitle:'Install Deo Visual',
+  pwaSub:'Launch right from your Home Screen like a native app, with offline support.',
+  pwaSteps:['Tap the Share icon (square with upward arrow) in Safari \u2014 if opened from WhatsApp/IG, open in Safari first.','Scroll down and tap "Add to Home Screen".','Tap "Add" in the top-right corner.'],
+  pwaOk:'Got it',pwaInstalled:'Deo Visual installed to Home Screen'
  }
 };
 const T=k=>I18N[lang][k];
@@ -195,7 +215,7 @@ const img=(src,alt,eager,src2)=>{
 };
 
 // tab / filter dengan indikator garis geser & fade tepi dinamis saat bisa digeser
-const SEGS=new Set();addEventListener('resize',()=>SEGS.forEach(s=>{if(s.box.isConnected)s.fn();else SEGS.delete(s)}));
+const SEGS=new Map();addEventListener('resize',()=>SEGS.forEach((fn,box)=>{if(box.isConnected)fn();else SEGS.delete(box)}));
 const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('ready','fade-l','fade-r');box.setAttribute('role','tablist');const th=el('i',{className:'th'});box.append(th);
  const fade=()=>{const max=box.scrollWidth-box.clientWidth;box.classList.toggle('fade-l',max>2&&box.scrollLeft>2);box.classList.toggle('fade-r',max>2&&box.scrollLeft<max-2)};
  const mv=()=>{const b=box.querySelector('button.on');if(b){th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft}px)`}fade()};
@@ -204,7 +224,7 @@ const seg=(box,names,fn,first=0)=>{box.replaceChildren();box.classList.remove('r
  names.forEach((n,i)=>{const b=el('button',{type:'button',role:'tab',text:n});b.onclick=()=>{if(!b.classList.contains('on'))pick(i,true)};btns.push(b);box.append(b)});
  box.onkeydown=e=>{const k=btns.findIndex(x=>x.classList.contains('on'));let j=-1;if(e.key==='ArrowRight')j=(k+1)%btns.length;if(e.key==='ArrowLeft')j=(k-1+btns.length)%btns.length;if(e.key==='Home')j=0;if(e.key==='End')j=btns.length-1;if(j>=0){e.preventDefault();pick(j,true);btns[j].focus({preventScroll:true})}};
  box.addEventListener('scroll',fade,{passive:true});
- pick(first,false);fn(first,true);requestAnimationFrame(()=>{mv();requestAnimationFrame(()=>box.classList.add('ready'))});SEGS.add({box,fn:mv})};
+ pick(first,false);fn(first,true);requestAnimationFrame(()=>{mv();requestAnimationFrame(()=>box.classList.add('ready'))});SEGS.set(box,mv)};
 
 // scroll-reveal halus (mulai lebih awal saat mendekati layar agar tidak mendadak)
 const rvIO=('IntersectionObserver' in window)&&!matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -269,12 +289,13 @@ Promise.all([
  renderContacts();
 
  // tautan footer
- const fts=$('#fts');
+ const fts=$('#fts'),pwaRef=$('#pwa-btn');
  if(fts){
-  if(num)fts.append(el('a',{href:wa(S.wa_greeting||''),target:'_blank',rel:'noopener noreferrer',text:'WhatsApp'}));
-  if(safe(S.instagram))fts.append(el('a',{href:S.instagram,target:'_blank',rel:'noopener noreferrer',text:'Instagram'}));
-  if(safe(S.youtube))fts.append(el('a',{href:S.youtube,target:'_blank',rel:'noopener noreferrer',text:'YouTube'}));
-  if(safe(S.tiktok))fts.append(el('a',{href:S.tiktok,target:'_blank',rel:'noopener noreferrer',text:'TikTok'}));
+  const putFt=n=>pwaRef?fts.insertBefore(n,pwaRef):fts.append(n);
+  if(num)putFt(el('a',{href:wa(S.wa_greeting||''),target:'_blank',rel:'noopener noreferrer',text:'WhatsApp'}));
+  if(safe(S.instagram))putFt(el('a',{href:S.instagram,target:'_blank',rel:'noopener noreferrer',text:'Instagram'}));
+  if(safe(S.youtube))putFt(el('a',{href:S.youtube,target:'_blank',rel:'noopener noreferrer',text:'YouTube'}));
+  if(safe(S.tiktok))putFt(el('a',{href:S.tiktok,target:'_blank',rel:'noopener noreferrer',text:'TikTok'}));
  }
 
  const ld=el('script',{type:'application/ld+json'});
@@ -787,6 +808,7 @@ Promise.all([
    const tLen=f.t.value.trim().length;
    if(tLen<10){setErr(f.t,T('revErrText')(10-tLen));if(!bad)f.t.focus();bad=true}else setErr(f.t,'');
    if(bad)return;
+   if(!navigator.onLine){er.replaceChildren(ic('ic-alert','ic-s'),el('span',{text:T('offlineRev')}));return}
    btn.disabled=true;lb.textContent=T('revSending');
    const r=await api('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.n.value,rating:rate,text:f.t.value,website:f.website.value})});
    if(r.ok){
@@ -829,14 +851,20 @@ Promise.all([
  });
  fm.addEventListener('input',syncPreview);
 
- $('#f').onsubmit=e=>{
+ $('#f').onsubmit=async e=>{
   e.preventDefault();
   const v=fn.value.trim();
   if(!v){setErr(fn,T('errNameEmpty'));fn.focus();return}
   if(v.length<2){setErr(fn,T('errNameMin'));fn.focus();return}
   setErr(fn,'');
   if(!num){toast(T('waNoNum'),'err');return}
-  const sb=$('#sb'),st=sb.querySelector('span'),url=wa(buildWaMsg());
+  const msgText=buildWaMsg();
+  if(!navigator.onLine){
+   try{await navigator.clipboard.writeText(msgText);toast(T('offlineWaCopied'))}
+   catch(_){toast(T('offlineWaNoCopy'),'err')}
+   return;
+  }
+  const sb=$('#sb'),st=sb.querySelector('span'),url=wa(msgText);
   const win=window.open(url,'_blank','noopener,noreferrer');
   if(!win)location.href=url;
   st.textContent=T('waOpening');
@@ -889,6 +917,13 @@ Promise.all([
   const wps=$('.wa-prev summary span');if(wps)wps.textContent=T('waPrev');
   const sbs=$('#sb span');if(sbs)sbs.textContent=T('waGo');
   const ftt=$('.ft-top');if(ftt)ftt.textContent=T('backTop');
+  if($('#net-txt'))$('#net-txt').textContent=T('offlineBar');
+  if($('#pwa-lbl'))$('#pwa-lbl').textContent=T('pwaBtn');
+  if($('#pwa-t'))$('#pwa-t').textContent=T('pwaTitle');
+  if($('#pwa-sub'))$('#pwa-sub').textContent=T('pwaSub');
+  if($('#pwa-ok'))$('#pwa-ok').textContent=T('pwaOk');
+  const pwaSteps=$('#pwa-steps');
+  if(pwaSteps)pwaSteps.replaceChildren(...T('pwaSteps').map(s=>el('li',{text:s})));
   $$('textarea[maxlength]').forEach(t=>{const min=+(t.dataset.min||0),cc=t.nextElementSibling;if(min&&cc&&cc.classList.contains('cc'))cc.firstChild.textContent=T('minChars')(min)});
   if(dcl){dcl.setAttribute('aria-label',T('clearDate'));dcl.title=T('clearDate')}
   if(pkgClr){pkgClr.setAttribute('aria-label',T('clearPkg'));pkgClr.title=T('clearPkg')}
@@ -949,7 +984,11 @@ function show(n,dir=0){
  const i=list[cur],id=yt(i.video),im=el('img',{src:okimg(i.image)?i.image:'',alt:i.title||''});
  if(dir)im.classList.add(dir>0?'sl-r':'sl-l');
  $('#lbc').replaceChildren(
-  id?el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1',referrerpolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; fullscreen',title:i.title||'Video'}):im,
+  id
+   ? (navigator.onLine
+      ? el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1',referrerpolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; fullscreen',title:i.title||'Video'})
+      : el('div',{className:'lb-off'},[ic('ic-wifi-off','ic-s'),el('p',{text:T('offlineVid')})]))
+   : im,
   el('p',{id:'lbt',text:(i.title||'')+(i.category?(i.title?' \u00B7 ':'')+trCat(i.category):'')+(list.length>1?' \u00B7 '+(cur+1)+' / '+list.length:'')})
  );
  lb.classList.toggle('one',list.length<2);
@@ -1059,4 +1098,46 @@ addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(onScr)}},{pass
  ['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{lock=0;prefId=null},{passive:true}));
  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);
  spy();setTimeout(spy,600);
+}
+
+// PWA cross-platform (iOS, Android, Desktop): Service Worker, status offline, & opsi pasang aplikasi
+{
+ if('serviceWorker' in navigator){
+  addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})});
+ }
+ const netBar=$('#net-bar');
+ const syncNet=notify=>{
+  const off=!navigator.onLine;
+  if(netBar)netBar.hidden=!off;
+  if(notify&&!off)toast(T('backOnline'));
+ };
+ syncNet(false);
+ addEventListener('online',()=>syncNet(true));
+ addEventListener('offline',()=>syncNet(false));
+
+ const pwaBtn=$('#pwa-btn'),pwaDlg=$('#pwa-dlg'),pwaOk=$('#pwa-ok');
+ const isStandalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+ const ua=navigator.userAgent||'';
+ const isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let deferredPrompt=null;
+
+ if(pwaBtn&&!isStandalone){
+  if(isIOS)pwaBtn.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;pwaBtn.hidden=false});
+  addEventListener('appinstalled',()=>{deferredPrompt=null;pwaBtn.hidden=true;toast(T('pwaInstalled'))});
+  pwaBtn.onclick=async()=>{
+   if(deferredPrompt){
+    deferredPrompt.prompt();
+    const res=await deferredPrompt.userChoice.catch(()=>null);
+    deferredPrompt=null;
+    if(res&&res.outcome==='accepted')pwaBtn.hidden=true;
+    return;
+   }
+   if(pwaDlg&&pwaDlg.showModal){pwaDlg.showModal();pwaOk?.focus()}
+  };
+  if(pwaDlg){
+   pwaOk&&(pwaOk.onclick=()=>pwaDlg.close());
+   pwaDlg.onclick=e=>{if(e.target===pwaDlg)pwaDlg.close()};
+  }
+ }
 }

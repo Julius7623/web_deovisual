@@ -136,6 +136,42 @@ button{font-family:inherit}
 }
 @media(max-width:600px){:root{--gut:18px;--hdr:54px}}
 
+@media(display-mode:standalone){
+  html,body{overscroll-behavior-y:contain}
+}
+
+/* Status offline non-intrusif (tersembunyi penuh saat online) */
+.net-bar{
+  background:var(--wa-bg);color:var(--wa);
+  border-bottom:1px solid var(--hair);
+  animation:popIn var(--d2) var(--ease);
+}
+.net-in{
+  display:flex;align-items:center;gap:8px;
+  padding-top:9px;padding-bottom:9px;
+  font-size:.8125rem;font-weight:500;line-height:1.4;
+}
+
+/* Halaman fallback offline.html */
+.off-page{
+  min-height:100dvh;display:grid;place-items:center;
+  padding:24px max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+}
+.off-card{
+  width:100%;max-width:420px;padding:30px 26px;text-align:center;
+  background:var(--sf);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--sh-card);display:grid;gap:14px;justify-items:center;
+}
+.off-brand{
+  display:inline-flex;align-items:center;gap:9px;
+  font:600 1.03125rem/1 var(--fd);letter-spacing:-.022em;color:var(--text);
+}
+.off-brand .brand-mark{width:24px;height:15px}
+.off-card h1{font:600 1.5rem/1.15 var(--fd);letter-spacing:-.026em}
+.off-card p{font-size:.9rem;line-height:1.58;color:var(--mute);max-width:34ch}
+.off-act{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;margin-top:4px}
+.off-act .btn{flex:1 1 140px}
+.off-meta{font-size:.78125rem;color:var(--subtle);margin-top:4px}
 section{padding:0}
 .sec-in{
   padding-top:var(--sec);
@@ -1076,9 +1112,51 @@ footer{
 }
 .ft-links{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4)}
 .ft-links:empty{display:none}
-.ft-links a,.ft-top{
-  display:inline-flex;align-items:center;min-height:40px;
+.ft-links a,.ft-top,.ft-inst{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;
   color:var(--mute);transition:color var(--d1) var(--io);
+}
+.ft-inst{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+@media(max-width:740px){.ft-inst{min-height:44px}}
+
+/* Dialog panduan pasang PWA (iOS Safari / manual) */
+dialog#pwa-dlg{
+  margin:auto;border:1px solid var(--line);padding:0;border-radius:var(--r-lg);
+  background:var(--sf);color:var(--text);width:min(92vw,410px);
+  box-shadow:0 20px 48px rgba(0,0,0,.32);
+}
+dialog#pwa-dlg[open]{animation:fadeUp var(--d2) var(--ease)}
+dialog#pwa-dlg::backdrop{background:rgba(0,0,0,.68)}
+dialog#pwa-dlg[open]::backdrop{animation:fi var(--d2) var(--io)}
+.pwa-dl{padding:24px;display:grid;gap:18px}
+.pwa-h{display:flex;align-items:center;gap:14px}
+.pwa-ic{
+  width:48px;height:48px;flex:none;border-radius:12px;
+  background:#0c0c0b;color:#f2f1ed;border:1px solid var(--line);
+  display:grid;place-items:center;
+}
+.pwa-ic .brand-mark{width:28px;height:17.5px}
+.pwa-h h2{font:600 1.125rem/1.2 var(--fd);letter-spacing:-.02em}
+.pwa-h p{font-size:.84375rem;line-height:1.45;color:var(--mute);margin-top:3px}
+.pwa-steps{
+  list-style:none;display:grid;gap:10px;counter-reset:st;
+  padding:14px 16px;border-radius:var(--r);background:var(--bg);border:1px solid var(--hair);
+}
+.pwa-steps li{
+  counter-increment:st;display:flex;align-items:flex-start;gap:10px;
+  font-size:.875rem;line-height:1.48;color:var(--text);
+}
+.pwa-steps li::before{
+  content:counter(st);flex:none;width:22px;height:22px;border-radius:50%;
+  background:var(--sf2);border:1px solid var(--line);color:var(--text);
+  font:600 .75rem/1 var(--f);display:grid;place-content:center;margin-top:1px;
+}
+.pwa-ok{width:100%}
+@media(max-width:600px){
+  dialog#pwa-dlg{
+    margin:auto auto calc(12px + env(safe-area-inset-bottom,0px));
+    width:calc(100% - 20px);max-width:none;border-radius:24px;
+  }
 }
 
 /* ---------- Lightbox ---------- */
@@ -1099,6 +1177,12 @@ footer{
 #lb.on #lbc{transform:none}
 #lb img{max-height:80dvh;max-width:100%;object-fit:contain;margin:0 auto;border-radius:var(--r-img)}
 #lb iframe{width:min(92vw,960px);aspect-ratio:16/9;border:0;border-radius:var(--r-img)}
+.lb-off{
+  width:min(88vw,420px);padding:28px 24px;border-radius:var(--r-lg);
+  background:#141413;border:1px solid rgba(242,241,237,.16);color:#f2f1ed;
+  display:grid;gap:10px;justify-items:center;text-align:center;
+}
+.lb-off p{font-size:.9rem;line-height:1.5;color:#a9a69d}
 #lbt{color:#d8d6cf;margin-top:16px;font-size:.84375rem;letter-spacing:-.006em}
 #lb button{
   position:absolute;z-index:2;
@@ -1151,7 +1235,7 @@ html.no-tx,html.no-tx *,html.no-tx *::before,html.no-tx *::after{transition:none
   .seg:not(.sg) button:not(.on):hover{color:var(--text)}
   .seg.sg button:not(.on):hover{color:var(--text);border-color:var(--line-hi)}
   .ext-lnk:hover{background:var(--sf2);border-color:var(--line-hi)}
-  .ft-links a:hover,.ft-top:hover{color:var(--text)}
+  .ft-links a:hover,.ft-top:hover,.ft-inst:hover{color:var(--text)}
   .cg-row a:hover{text-decoration-color:var(--text)}
   .cp-btn:hover{color:var(--text);border-color:var(--line-hi);background:var(--sf2)}
   .pkg-x:hover{color:var(--text);background:var(--sf2)}
