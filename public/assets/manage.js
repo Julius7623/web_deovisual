@@ -70,6 +70,7 @@
  const syncPrDirty=()=>{
   const dirty=Boolean(pkgData&&JSON.stringify(pkgData)!==pkgSnap);
   if($('#pr-dirty'))$('#pr-dirty').hidden=!dirty;
+  if($('#pr-dock'))$('#pr-dock').hidden=!dirty||activeTab!=='m';
   if($('#pr-promo-st'))$('#pr-promo-st').hidden=!(pkgData&&(pkgData.note||'').trim());
  };
 
@@ -169,7 +170,7 @@
   paintPackages();
  };
 
- $('#pr-save').onclick=async()=>{
+ const savePackages=async()=>{
   if(!pkgData)return;
   for(let ci=0;ci<pkgData.items.length;ci++){
    const c=pkgData.items[ci];
@@ -182,9 +183,10 @@
     }
    }
   }
-  const btn=$('#pr-save');btn.disabled=true;btn.textContent='Menyimpan\u2026';
+  const btns=[$('#pr-save'),$('#pr-dock-save')].filter(Boolean);
+  btns.forEach(b=>{b.disabled=true;b.textContent='Menyimpan\u2026'});
   const r=await call('/api/admin/packages',{method:'PUT',body:JSON.stringify(pkgData)});
-  btn.disabled=false;btn.textContent='Simpan perubahan';
+  btns.forEach(b=>{b.disabled=false;b.textContent='Simpan perubahan'});
   if(r.status===401){logout(why(r));return}
   if(r.ok){
    pkgCustom=true;
@@ -195,6 +197,8 @@
    toast('Harga & promo disimpan ke web.');
   }else toast((r.data&&r.data.message)||'Gagal menyimpan harga.','err');
  };
+ $('#pr-save').onclick=savePackages;
+ if($('#pr-dock-save'))$('#pr-dock-save').onclick=savePackages;
 
  $('#pr-reset').onclick=async()=>{
   if(!await ask('Reset harga ke default?','Semua perubahan harga & promo yang disimpan di dashboard akan dikembalikan ke daftar harga bawaan.','Ya, reset',true))return;
@@ -207,6 +211,6 @@
  };
 
  addEventListener('adm:ready',()=>{loadAvail();loadPackages()});
- addEventListener('adm:tab',e=>{if(e.detail==='d')loadAvail();else if(e.detail==='m')loadPackages()});
- addEventListener('adm:logout',()=>{avLoaded=false;prLoaded=false;pkgData=null;pkgSnap='';pkgCustom=false;curCatIdx=0;if($('#av-list'))$('#av-list').replaceChildren();if($('#pr-fields'))$('#pr-fields').replaceChildren();if($('#pr-nav'))$('#pr-nav').replaceChildren();if(avDate)avDate.value='';if(avNote)avNote.value='';if($('#pr-dirty'))$('#pr-dirty').hidden=true;if($('#pr-promo-st'))$('#pr-promo-st').hidden=true});
+ addEventListener('adm:tab',e=>{if(e.detail==='d')loadAvail();else if(e.detail==='m')loadPackages();syncPrDirty()});
+ addEventListener('adm:logout',()=>{avLoaded=false;prLoaded=false;pkgData=null;pkgSnap='';pkgCustom=false;curCatIdx=0;if($('#av-list'))$('#av-list').replaceChildren();if($('#pr-fields'))$('#pr-fields').replaceChildren();if($('#pr-nav'))$('#pr-nav').replaceChildren();if(avDate)avDate.value='';if(avNote)avNote.value='';if($('#pr-dirty'))$('#pr-dirty').hidden=true;if($('#pr-dock'))$('#pr-dock').hidden=true;if($('#pr-promo-st'))$('#pr-promo-st').hidden=true});
 })();

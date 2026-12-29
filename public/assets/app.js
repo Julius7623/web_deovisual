@@ -655,20 +655,21 @@ Promise.all([
     const dec=el('button',{type:'button',className:'calc-b','aria-label':'Kurangi jumlah',text:'\u2212'});
     const inc=el('button',{type:'button',className:'calc-b','aria-label':'Tambah jumlah',text:'+'});
     const inp=el('input',{type:'number',className:'calc-n',min:String(minN),max:'500',inputmode:'numeric','aria-label':T('peopleUnit')});
-    const syncCalc=()=>{
+    const syncCalc=pulse=>{
      qty=Math.min(500,Math.max(minN,Math.trunc(qty)||minN));
      inp.value=String(qty);dec.disabled=qty<=minN;inc.disabled=qty>=500;
      const est=fmtRp(qty*unitRp);
      bVal.textContent=est;
+     if(pulse){bVal.classList.remove('num-tick');void bVal.offsetWidth;bVal.classList.add('num-tick')}
      estEl.textContent=T('estNote')(qty,priceTxt);
      cta.textContent=T('pickOpt')(qty+' '+T('peopleUnit'),est);
     };
-    dec.onclick=()=>{qty-=5;syncCalc()};
-    inc.onclick=()=>{qty+=5;syncCalc()};
+    dec.onclick=()=>{qty-=5;syncCalc(true)};
+    inc.onclick=()=>{qty+=5;syncCalc(true)};
     inp.oninput=()=>{const n=+inp.value;if(Number.isFinite(n)&&n>=minN&&n<=500){qty=Math.trunc(n);const est=fmtRp(qty*unitRp);bVal.textContent=est;estEl.textContent=T('estNote')(qty,priceTxt);cta.textContent=T('pickOpt')(qty+' '+T('peopleUnit'),est);dec.disabled=qty<=minN;inc.disabled=qty>=500}};
-    inp.onblur=()=>{qty=+inp.value||minN;syncCalc()};
+    inp.onblur=()=>{qty=+inp.value||minN;syncCalc(false)};
     cta.onclick=()=>{const n=qty;applyPkg(c.title,()=>`${n} ${T('peopleUnit')} (${fmtRp(n*unitRp)})`)};
-    syncCalc();
+    syncCalc(false);
     pb.append(el('div',{className:'one'},[
      el('div',{className:'one-info'},[
       el('span',{text:nb(trPkg(r.label))+' \u00B7 '+priceTxt}),
